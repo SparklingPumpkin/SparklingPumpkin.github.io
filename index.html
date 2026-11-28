@@ -3,62 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17121f">
+  <meta name="theme-color" content="#091118">
   <meta name="description" content="Jianan Fu researches 3D scene understanding and works on Gaussian splatting for reconstruction and simulation.">
   <meta property="og:title" content="Jianan Fu — 3D scene understanding">
   <meta property="og:description" content="Research and engineering in 3D scene understanding, Gaussian splatting, and simulation.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sparklingpumpkin.github.io/">
-  <meta property="og:image" content="https://sparklingpumpkin.github.io/assets/scene.webp">
+  <meta property="og:image" content="https://sparklingpumpkin.github.io/assets/world/earth.webp">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/scene.js" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=2">
+  <script src="assets/world.js" defer></script>
   <title>Jianan Fu — 3D scene understanding</title>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="dark">
-    <header class="site-header">
+  <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
         <nav aria-label="Main navigation">
           <a href="#work">Work</a>
+          <a href="#knowledge">Distill the World</a>
           <a href="#background">Background</a>
           <a class="external" href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
-    </header>
+  </header>
     <main id="main">
-      <section class="hero shell" aria-labelledby="name">
-        <div class="hero-copy">
-          <p class="eyebrow hero-field"><span aria-hidden="true"></span> 3D scene understanding</p>
-          <h1 id="name">Jianan <em>Fu</em></h1>
-          <p class="native-name" lang="zh-Hans">傅迦南</p>
-          <p class="intro">I’m an AI master’s student at Shanghai University. I build 3D scenes that you can explore and query in natural language, and work on making dynamic scenes faster to reconstruct for driving simulation.</p>
-          <a class="down-link" href="#work"><span aria-hidden="true">↓</span> Selected work</a>
+      <section class="hero" aria-labelledby="name">
+        <div class="shell hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow hero-field"><span aria-hidden="true"></span> 3D scene understanding</p>
+            <h1 id="name">Jianan <em>Fu</em></h1>
+            <p class="native-name" lang="zh-Hans">傅迦南</p>
+            <p class="intro">I’m an AI master’s student at Shanghai University. I build 3D scenes you can query in natural language and work on faster reconstruction for driving simulation.</p>
+            <a class="down-link" href="#work">Selected work <span aria-hidden="true">↓</span></a>
+          </div>
+          <figure class="world" data-state="earth">
+            <div class="star-field" aria-hidden="true"></div>
+            <div class="orbit orbit-one" aria-hidden="true"></div>
+            <div class="orbit orbit-two" aria-hidden="true"></div>
+            <div class="world-stage">
+              <img class="world-frame" src="assets/world/earth.webp" srcset="assets/world/earth-small.webp 570w, assets/world/earth.webp 1140w" sizes="(max-width: 720px) 110vw, 730px" width="1140" height="1140" alt="The whole Earth, with Africa, Europe and Asia visible above a blue atmospheric rim." fetchpriority="high">
+            </div>
+            <figcaption class="world-caption" aria-live="polite">
+              <span class="world-coordinate eyebrow">12,742 km across</span>
+              <span class="world-title">Earth</span>
+              <span class="world-note">One planet, from orbit to the objects we make.</span>
+            </figcaption>
+          </figure>
+          <div class="journey" aria-labelledby="journey-title">
+            <div class="journey-heading">
+              <h2 id="journey-title">Distill <em>the World</em></h2>
+              <p class="eyebrow">The physical world</p>
+            </div>
+            <div class="scale-selector" role="group" aria-label="Physical scale" hidden>
+              <button type="button" data-scale="earth" aria-pressed="true"><span aria-hidden="true"></span>Earth</button>
+              <button type="button" data-scale="eurasia" aria-pressed="false"><span aria-hidden="true"></span>Eurasia</button>
+              <button type="button" data-scale="shanghai" aria-pressed="false"><span aria-hidden="true"></span>Shanghai</button>
+              <button type="button" data-scale="forest" aria-pressed="false"><span aria-hidden="true"></span>Forest</button>
+              <button type="button" data-scale="chair" aria-pressed="false"><span aria-hidden="true"></span>Chair</button>
+            </div>
+            <details class="scale-fallback">
+              <summary>Read the scale journey</summary>
+              <ol>
+                <li data-detail="earth" data-coordinate="12,742 km across"><strong>Earth</strong><span>One planet, from orbit to the objects we make.</span></li>
+                <li data-detail="eurasia" data-coordinate="31° N · 121° E" data-alt="Satellite view of Eurasia and the western Pacific, oriented around eastern China."><strong>Eurasia</strong><span>Follow the landmass east to the coast of China.</span><a href="assets/world/eurasia.webp">View Eurasia</a></li>
+                <li data-detail="shanghai" data-coordinate="Yangtze River Delta" data-alt="The Pudong skyline across the Huangpu River in Shanghai."><strong>Shanghai</strong><span>At the Yangtze delta, the Huangpu runs through Shanghai.</span><a href="assets/world/shanghai.webp">View Shanghai</a></li>
+                <li data-detail="forest" data-coordinate="Gongqing Forest Park" data-alt="Trees and their reflections beside a lake in Shanghai’s Gongqing Forest Park."><strong>Forest</strong><span>Farther along the Huangpu, a city woodland brings us to the trees that give wood its structure.</span><a href="assets/world/forest.webp">View the forest</a></li>
+                <li data-detail="chair" data-coordinate="About 1 m tall" data-alt="An amber point cloud of a wooden chair, with four legs, a flat seat and a slatted back."><strong>Chair</strong><span>A point cloud captures its shape. Grain, joints, and design explain how it was made.</span><a href="assets/world/chair.webp">View the chair</a></li>
+              </ol>
+            </details>
+            <a class="knowledge-link" href="#knowledge">Human knowledge <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <figure class="sculpture">
-          <figcaption>
-            <div class="figure-heading">
-              <span class="eyebrow figure-title">Distill the World</span>
-              <span class="figure-description">A study in turning many observations into one scene.</span>
-            </div>
-            <span class="figure-corner" aria-hidden="true"></span>
-          </figcaption>
-          <div class="scene-stage">
-            <img class="scene-poster" src="assets/scene.webp" width="1000" height="800" alt="A room reconstructed as violet and rose points, with a reading chair highlighted in coral." fetchpriority="high">
-            <canvas class="scene-canvas" aria-hidden="true" hidden></canvas>
-          </div>
-          <div class="figure-footer">
-            <div class="scene-controls" role="group" aria-label="Point cloud view" hidden>
-              <button type="button" data-view="observations" aria-pressed="false">Observations</button>
-              <button type="button" data-view="scene" aria-pressed="true">Scene</button>
-            </div>
-            <span class="figure-key"><i aria-hidden="true"></i> Query <span aria-hidden="true">/</span> “reading chair”</span>
-          </div>
-        </figure>
       </section>
       <section class="work light" id="work" aria-labelledby="work-title">
         <div class="shell section-inner">
@@ -107,6 +126,56 @@
           </div>
         </div>
       </section>
+      <section class="knowledge" id="knowledge" aria-labelledby="knowledge-title">
+        <div class="shell section-inner">
+          <div class="knowledge-heading">
+            <div>
+              <p class="eyebrow">Distill the World / Human knowledge</p>
+              <h2 id="knowledge-title">Inside a <em>chair</em></h2>
+            </div>
+            <p>Follow one object through material science, craft, engineering, and design.</p>
+          </div>
+          <div class="knowledge-tabs" aria-label="Chair studies" hidden></div>
+          <div class="knowledge-plates">
+            <article class="plate" id="grain" data-tab="Grain">
+              <figure><img src="assets/world/grain.webp" width="860" height="630" loading="lazy" alt="A board with horizontal wood fibers and arrows along and across the grain."></figure>
+              <div class="plate-copy">
+                <p class="eyebrow">Material science</p>
+                <h3>Wood has a direction.</h3>
+                <p>Wood is much stiffer along its fibers than across them. A maker orients the grain down each chair leg, along the direction it carries weight.</p>
+                <a href="https://en.wikipedia.org/wiki/Orthotropic_material">Orthotropic materials <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="plate" id="joinery" data-tab="Joinery">
+              <figure><img src="assets/world/joint.webp" width="860" height="630" loading="lazy" alt="The projecting end of a wooden rail aligns with a rectangular slot in the leg."></figure>
+              <div class="plate-copy">
+                <p class="eyebrow">Woodworking</p>
+                <h3>A rail fits into a leg.</h3>
+                <p>A tenon is a projecting tongue cut into the end of a rail. It fits a matching socket, called a mortise, in the leg. The joint helps keep the frame square.</p>
+                <a href="https://en.wikipedia.org/wiki/Mortise_and_tenon">Mortise and tenon <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="plate" id="structure" data-tab="Structure">
+              <figure><img src="assets/world/structure.webp" width="860" height="630" loading="lazy" alt="A technical drawing of the chair with downward arrows above the seat and upward arrows at its four feet."></figure>
+              <div class="plate-copy">
+                <p class="eyebrow">Structural mechanics</p>
+                <h3>Follow the load.</h3>
+                <p>When you sit, the seat passes your weight into the rails and legs. The floor pushes back at the feet. Lean sideways and the joints also have to resist the frame twisting out of square.</p>
+                <a href="https://en.wikipedia.org/wiki/Structural_analysis">Structural analysis <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="plate" id="design" data-tab="Design">
+              <figure><img src="assets/world/design.webp" width="860" height="630" loading="lazy" alt="An early Eames molded-plywood lounge chair seen from below, showing its curved seat and supports."></figure>
+              <div class="plate-copy">
+                <p class="eyebrow">Design history</p>
+                <h3>Shape the seat itself.</h3>
+                <p>Charles and Ray Eames took a different route in their 1946 LCW lounge chair. Thin layers of wood, molded together, let the seat and back curve around the body.</p>
+                <a href="https://en.wikipedia.org/wiki/Eames_Lounge_Chair_Wood">Eames Lounge Chair Wood <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
       <section class="background light" id="background" aria-labelledby="background-title">
         <div class="shell section-inner background-inner">
           <div class="section-heading">
@@ -142,9 +211,11 @@
       <div class="shell footer-inner">
         <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
         <a class="external" href="https://github.com/SparklingPumpkin">SparklingPumpkin on GitHub <span aria-hidden="true">↗</span></a>
-        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+        <div class="footer-links">
+          <a href="assets/world/credits.html">Image credits</a>
+          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+        </div>
       </div>
     </footer>
-  </div>
 </body>
 </html>
