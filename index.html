@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17121f">
+  <meta name="description" content="Jianan Fu researches 3D scene understanding and works on Gaussian splatting for reconstruction and simulation.">
+  <meta property="og:title" content="Jianan Fu — 3D scene understanding">
+  <meta property="og:description" content="Research and engineering in 3D scene understanding, Gaussian splatting, and simulation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sparklingpumpkin.github.io/">
+  <meta property="og:image" content="https://sparklingpumpkin.github.io/assets/scene.webp">
+  <link rel="canonical" href="https://sparklingpumpkin.github.io/">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/scene.js" defer></script>
+  <title>Jianan Fu — 3D scene understanding</title>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="dark">
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
+        <nav aria-label="Main navigation">
+          <a href="#work">Work</a>
+          <a href="#background">Background</a>
+          <a class="external" href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero shell" aria-labelledby="name">
+        <div class="hero-copy">
+          <p class="eyebrow hero-field"><span aria-hidden="true"></span> 3D scene understanding</p>
+          <h1 id="name">Jianan <em>Fu</em></h1>
+          <p class="native-name" lang="zh-Hans">傅迦南</p>
+          <p class="intro">I’m an AI master’s student at Shanghai University. I build 3D scenes that you can explore and query in natural language, and work on making dynamic scenes faster to reconstruct for driving simulation.</p>
+          <a class="down-link" href="#work"><span aria-hidden="true">↓</span> Selected work</a>
+        </div>
+        <figure class="sculpture">
+          <figcaption>
+            <div class="figure-heading">
+              <span class="eyebrow figure-title">Distill the World</span>
+              <span class="figure-description">A study in turning many observations into one scene.</span>
+            </div>
+            <span class="figure-corner" aria-hidden="true"></span>
+          </figcaption>
+          <div class="scene-stage">
+            <img class="scene-poster" src="assets/scene.webp" width="1000" height="800" alt="A room reconstructed as violet and rose points, with a reading chair highlighted in coral." fetchpriority="high">
+            <canvas class="scene-canvas" aria-hidden="true" hidden></canvas>
+          </div>
+          <div class="figure-footer">
+            <div class="scene-controls" role="group" aria-label="Point cloud view" hidden>
+              <button type="button" data-view="observations" aria-pressed="false">Observations</button>
+              <button type="button" data-view="scene" aria-pressed="true">Scene</button>
+            </div>
+            <span class="figure-key"><i aria-hidden="true"></i> Query <span aria-hidden="true">/</span> “reading chair”</span>
+          </div>
+        </figure>
+      </section>
+      <section class="work light" id="work" aria-labelledby="work-title">
+        <div class="shell section-inner">
+          <div class="section-heading">
+            <h2 id="work-title">Selected <em>work</em></h2>
+            <p>Scene semantics, reconstruction, and simulation.</p>
+          </div>
+          <article class="featured">
+            <div>
+              <p class="eyebrow project-meta">First author <span>·</span> NeurIPS 2026</p>
+              <h3>MSR-3D</h3>
+              <p class="project-name">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
+              <p>How do you find the object a person describes in a reconstructed room? We combined evidence from 2D and 3D segmentation, compressed multiple views into compact semantic prototypes, and trained a matcher to select the corresponding 3D instance.</p>
+              <div class="project-links">
+                <a class="external" href="https://sparklingpumpkin.github.io/MSR-3D/">Project &amp; demo <span aria-hidden="true">↗</span></a>
+                <a class="external" href="https://github.com/SparklingPumpkin/MSR-3D">Repository <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <aside class="result" aria-label="MSR-3D benchmark result">
+              <div class="result-label eyebrow">LERF-OVS benchmark</div>
+              <div class="result-number">+6.69</div>
+              <p>points in scene-averaged mIoU over OpenSplat3D across 67 queries.</p>
+            </aside>
+          </article>
+          <div class="project-grid">
+            <article>
+              <p class="eyebrow project-meta">Algorithm intern <span>·</span> 51WORLD</p>
+              <h3>Feed-forward 4D reconstruction</h3>
+              <p>For SimOne, I worked on using LiDAR depth anchors and combining evidence across cameras in world coordinates. In our internship evaluation, we reduced scene reconstruction time from about 10 hours to about 10 minutes.</p>
+            </article>
+            <article>
+              <p class="eyebrow project-meta">Algorithm contributor <span>·</span> Shanghai University</p>
+              <h3>Generative scene reconstruction</h3>
+              <p>I worked on a 3D Gaussian Splatting pipeline that starts with a text prompt or one reference image. I used initial point clouds to constrain Gaussian growth and projected sparse depth from earlier views to help keep new views consistent.</p>
+            </article>
+            <article>
+              <p class="eyebrow project-meta">Second author <span>·</span> Shanghai University</p>
+              <h3>Texture detail in Mesh Splatting</h3>
+              <p>We preserved mesh connectivity and added an implicit appearance model to recover fine texture within triangles. In our evaluation across 13 scenes, average LPIPS decreased by 18.7%.</p>
+            </article>
+            <article>
+              <p class="eyebrow project-meta">Algorithm intern <span>·</span> 51WORLD</p>
+              <h3>Adaptive vehicle relighting</h3>
+              <p>I worked on a physically based relighting pipeline that uses a 2D Gaussian Splatting proxy for vehicle assets and estimates the scene’s sunlight from vehicle shadows.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="background light" id="background" aria-labelledby="background-title">
+        <div class="shell section-inner background-inner">
+          <div class="section-heading">
+            <h2 id="background-title">Background</h2>
+          </div>
+          <div class="cv">
+            <div class="cv-group">
+              <h3 class="eyebrow">Experience</h3>
+              <article class="cv-entry">
+                <p class="cv-date">Jun – Sep 2026</p>
+                <h4>51WORLD <span>4D Gaussian Splatting algorithm intern</span></h4>
+                <p>Dynamic scene reconstruction and relighting for the SimOne driving simulation platform.</p>
+              </article>
+            </div>
+            <div class="cv-group">
+              <h3 class="eyebrow">Education</h3>
+              <article class="cv-entry">
+                <p class="cv-date">2024 – 2027 (expected)</p>
+                <h4>Shanghai University <span>Master’s in Artificial Intelligence</span></h4>
+                <p>National Key Laboratory of Maritime Unmanned Swarm Intelligence. Advised by Xiaomao Li.</p>
+              </article>
+              <article class="cv-entry">
+                <p class="cv-date">2020 – 2024</p>
+                <h4>Zhejiang University of Technology <span>Bachelor’s in Mathematics and Applied Mathematics</span></h4>
+                <p>Top 10% overall. Led a team that earned first prize in the 2023 Interdisciplinary Contest in Modeling.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
+        <a class="external" href="https://github.com/SparklingPumpkin">SparklingPumpkin on GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
