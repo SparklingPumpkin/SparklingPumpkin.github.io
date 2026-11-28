@@ -1,132 +1,123 @@
-(() => {
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+import { createRenderer } from "./renderer.js";
 
-  const selector = document.querySelector(".scale-selector");
-  const fallback = document.querySelector(".scale-fallback");
-  const scaleButtons = [...selector.querySelectorAll("button")];
-  const world = document.querySelector(".world");
-  const stage = world.querySelector(".world-stage");
-  const coordinate = world.querySelector(".world-coordinate");
-  const title = world.querySelector(".world-title");
-  const note = world.querySelector(".world-note");
-  let frame = stage.querySelector("img");
-  const earthTemplate = frame.cloneNode();
-  let request = 0;
+const descriptions = {
+  earth: ["12,742 km across", "Earth", "Continents emerge where the light meets the planet."],
+  eurasia: ["31° N · 121° E", "Eurasia", "Follow Asia’s eastern coast to the Yangtze delta."],
+  shanghai: ["Yangtze River Delta", "Shanghai", "The Oriental Pearl Tower and Shanghai Tower rise above Pudong."],
+  forest: ["Gongqing Forest Park", "Forest", "Farther along the Huangpu, the city gives way to trees."],
+  chair: ["About 1 m tall", "Chair", "Wood grain and joinery turn raw material into a seat."],
+  grain: ["Material science", "Grain", "Wood is stiffer along its fibers. Run the grain down the legs to carry the load."],
+  joinery: ["Woodworking", "Joinery", "A tongue cut into the rail fits a socket in the leg."],
+  structure: ["Structural mechanics", "Structure", "Follow the load from the seat, through the legs and into the floor."],
+  design: ["Charles and Ray Eames · 1946", "Design", "The LCW chair used molded layers of plywood to curve the seat and back."],
+};
 
-  async function showScale(button) {
-    const sequence = ++request;
-    const scale = button.dataset.scale;
-    const previous = scaleButtons.findIndex(item => item.getAttribute("aria-pressed") === "true");
-    if (world.dataset.state === scale) return;
+const canvas = document.querySelector(".field");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let paused = motion.matches;
+const renderer = createRenderer(canvas, () => !paused);
+if (renderer) start();
 
-    const detail = fallback.querySelector(`[data-detail="${scale}"]`);
-    const next = scale === "earth" ? earthTemplate.cloneNode() : new Image();
-    if (scale !== "earth") {
-      next.className = "world-frame";
-      next.dataset.scale = scale;
-      next.alt = detail.dataset.alt;
-      next.src = detail.querySelector("a").href;
-      if (scale !== "chair") next.classList.add("is-detail");
-    }
+function start() {
+  const composition = document.querySelector(".composition");
+  const explore = composition.querySelector(".explore");
+  const playback = composition.querySelector(".playback");
+  const motionButton = playback.querySelector(".motion-toggle");
+  const fallback = composition.querySelector(".fallback-orbit");
+  const notes = document.querySelector(".field-notes");
+  const caption = [
+    composition.querySelector(".scene-context"),
+    composition.querySelector(".scene-name"),
+    composition.querySelector(".scene-note"),
+  ];
+  const layers = [...explore.querySelectorAll("[data-layer]")];
+  const chapters = [...explore.querySelectorAll("[data-chapters]")];
+  const selection = { physical: "earth", knowledge: "grain" };
+  let layer = "physical";
 
-    try {
-      await next.decode();
-    } catch {
-      if (sequence === request) {
-        fallback.hidden = false;
-        fallback.open = true;
+  function updateMotion() {
+    document.body.dataset.motion = paused ? "paused" : "playing";
+    motionButton.textContent = paused ? "Resume motion" : "Pause motion";
+    renderer.syncMotion();
+  }
+
+  function select(scene) {
+    selection[layer] = scene;
+    for (const group of chapters) {
+      for (const button of group.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", button.dataset.scene === selection[group.dataset.chapters]);
       }
-      return;
     }
-    if (sequence !== request) return;
-
-    const direction = Math.sign(scaleButtons.indexOf(button) - previous);
-    const outgoing = frame;
-    stage.replaceChildren(outgoing, next);
-    outgoing.alt = "";
-    outgoing.setAttribute("aria-hidden", "true");
-    frame = next;
-    world.dataset.state = scale;
-    coordinate.textContent = detail.dataset.coordinate;
-    title.textContent = detail.querySelector("strong").textContent;
-    note.textContent = detail.querySelector("span").textContent;
-    for (const control of scaleButtons) control.setAttribute("aria-pressed", control === button);
-
-    if (motion.matches || !next.animate) {
-      outgoing.remove();
-      return;
-    }
-
-    outgoing.getAnimations().forEach(animation => animation.cancel());
-    outgoing.animate([
-      { opacity: 1, transform: "scale(1)" },
-      { opacity: 0, transform: `scale(${1 + direction * .32})` },
-    ], { duration: 440, easing: "cubic-bezier(.32, .01, .34, 1)", fill: "forwards" })
-      .finished.then(() => outgoing.remove(), () => outgoing.remove());
-    next.animate([
-      { opacity: 0, transform: `scale(${1 - direction * .24})`, filter: "blur(6px)" },
-      { opacity: 1, transform: "scale(1)", filter: "blur(0)" },
-    ], { duration: 670, easing: "cubic-bezier(.17, .72, .25, 1)" });
+    for (const [i, part] of caption.entries()) part.textContent = descriptions[scene][i];
+    renderer.select(scene);
   }
 
-  function navigateKeys(event, controls, activate) {
-    const index = controls.indexOf(event.target);
-    if (index < 0) return;
-    const destinations = {
-      ArrowLeft: (index + controls.length - 1) % controls.length,
-      ArrowRight: (index + 1) % controls.length,
+  function showLayer(name) {
+    layer = name;
+    for (const button of layers) button.setAttribute("aria-pressed", button.dataset.layer === name);
+    for (const group of chapters) group.hidden = group.dataset.chapters !== name;
+    select(selection[name]);
+  }
+
+  function navigate(event, buttons, action) {
+    const index = buttons.indexOf(event.target);
+    if (index === -1) return;
+    const keys = {
+      ArrowLeft: (index + buttons.length - 1) % buttons.length,
+      ArrowRight: (index + 1) % buttons.length,
       Home: 0,
-      End: controls.length - 1,
+      End: buttons.length - 1,
     };
-    const destination = destinations[event.key];
-    if (typeof destination !== "number") return;
+    const next = keys[event.key];
+    if (typeof next !== "number") return;
     event.preventDefault();
-    controls[destination].focus();
-    activate(controls[destination]);
+    const button = buttons[next];
+    button.focus();
+    action(button);
   }
 
-  for (const button of scaleButtons) button.addEventListener("click", () => showScale(button));
-  selector.addEventListener("keydown", event => navigateKeys(event, scaleButtons, showScale));
-  fallback.hidden = true;
-  selector.hidden = false;
+  for (const button of layers) button.addEventListener("click", () => showLayer(button.dataset.layer));
+  explore.querySelector(".layers").addEventListener("keydown", event =>
+    navigate(event, layers, button => showLayer(button.dataset.layer)));
+  for (const group of chapters) {
+    const buttons = [...group.querySelectorAll("button")];
+    for (const button of buttons) button.addEventListener("click", () => select(button.dataset.scene));
+    group.addEventListener("keydown", event => navigate(event, buttons, button => select(button.dataset.scene)));
+  }
 
-  const tabList = document.querySelector(".knowledge-tabs");
-  const plates = [...document.querySelectorAll(".knowledge-plates .plate")];
-  const tabs = plates.map((plate, index) => {
-    const tab = document.createElement("button");
-    tab.type = "button";
-    tab.id = `tab-${plate.id}`;
-    tab.textContent = plate.dataset.tab;
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", plate.id);
-    tab.setAttribute("aria-selected", index === 0);
-    tab.tabIndex = index === 0 ? 0 : -1;
-    plate.setAttribute("role", "tabpanel");
-    plate.setAttribute("aria-labelledby", tab.id);
-    plate.tabIndex = 0;
-    plate.hidden = index !== 0;
-    tabList.append(tab);
-    return tab;
+  canvas.addEventListener("keydown", event => {
+    const vector = {
+      ArrowLeft: [-.21, 0], ArrowRight: [.21, 0], ArrowUp: [0, -.17], ArrowDown: [0, .17],
+    }[event.key];
+    if (!Array.isArray(vector)) return;
+    event.preventDefault();
+    renderer.nudge(...vector);
+  });
+  motionButton.addEventListener("click", () => {
+    paused = !paused;
+    updateMotion();
+  });
+  motion.addEventListener("change", event => {
+    paused = event.matches;
+    updateMotion();
   });
 
-  function showPlate(tab) {
-    if (tab.getAttribute("aria-selected") === "true") return;
-    for (const [index, control] of tabs.entries()) {
-      const selected = control === tab;
-      control.setAttribute("aria-selected", selected);
-      control.tabIndex = selected ? 0 : -1;
-      plates[index].hidden = !selected;
+  function followHash() {
+    if (location.hash === "#knowledge") {
+      showLayer("knowledge");
+      composition.parentElement.scrollIntoView();
     }
-    const picture = document.getElementById(tab.getAttribute("aria-controls")).querySelector("img");
-    if (!motion.matches && picture.animate) {
-      picture.getAnimations().forEach(animation => animation.cancel());
-      picture.animate([{ opacity: .5, transform: "scale(1.04)" }, { opacity: 1, transform: "scale(1)" }],
-        { duration: 330, easing: "ease-out" });
-    }
+    if (chapters[1].querySelector(`[data-scene="${CSS.escape(location.hash.slice(1))}"]`)) notes.open = true;
   }
 
-  for (const tab of tabs) tab.addEventListener("click", () => showPlate(tab));
-  tabList.addEventListener("keydown", event => navigateKeys(event, tabs, showPlate));
-  tabList.setAttribute("role", "tablist");
-  tabList.hidden = false;
-})();
+  canvas.hidden = false;
+  fallback.hidden = true;
+  playback.hidden = false;
+  explore.hidden = false;
+  notes.open = false;
+  document.querySelector(".reference").removeAttribute("id");
+  composition.parentElement.id = "knowledge";
+  window.addEventListener("hashchange", followHash);
+  followHash();
+  updateMotion();
+}
