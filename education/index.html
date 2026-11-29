@@ -4,16 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b14">
+  <meta name="description" content="Jianan Fu’s education at Zhejiang University of Technology and Shanghai University.">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/education/">
   <link rel="icon" href="data:,">
+  <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=10">
   <link rel="stylesheet" href="../assets/sections.css?v=1">
+  <link rel="stylesheet" href="../assets/reading.css?v=1">
+  <link rel="stylesheet" href="../assets/education.css?v=1">
   <title>Education — Jianan Fu</title>
 </head>
-<body>
+<body class="reading-page education-page">
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell site-header section-header">
-    <a class="brand" href="../">Jianan Fu</a>
+    <a class="brand" href="../" aria-label="Jianan Fu, home">Jianan Fu</a>
     <nav class="section-nav" aria-label="Portfolio sections">
       <a href="../research/">Research</a>
       <a href="../experience/">Experience</a>
@@ -22,18 +26,33 @@
     </nav>
   </header>
   <main class="shell section" id="main" tabindex="-1">
-    <h1>Education</h1>
-    <article class="entry" aria-labelledby="zjut-title">
-      <p class="entry-meta"><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time></p>
-      <h2 id="zjut-title">Zhejiang University of Technology</h2>
-      <p class="entry-subtitle">Bachelor’s in Mathematics and Applied Mathematics</p>
-    </article>
-    <article class="entry" aria-labelledby="shu-title">
-      <p class="entry-meta"><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
-      <h2 id="shu-title">Shanghai University</h2>
-      <p class="entry-subtitle">Master’s in Artificial Intelligence</p>
-      <p>Currently enrolled.</p>
-    </article>
+    <h1 class="page-title">Education</h1>
+    <ol class="education-timeline" aria-label="Education timeline" role="list">
+      <li class="education-stop">
+        <article class="timeline-entry" aria-labelledby="zjut-title">
+          <div class="timeline-period">
+            <p><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time></p>
+            <p class="education-status">Completed</p>
+          </div>
+          <div class="timeline-details">
+            <h2 id="zjut-title">Zhejiang University of Technology</h2>
+            <p class="timeline-subtitle">Bachelor’s in Mathematics and Applied Mathematics</p>
+          </div>
+        </article>
+      </li>
+      <li class="education-stop">
+        <article class="timeline-entry" aria-labelledby="shu-title">
+          <div class="timeline-period">
+            <p><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
+            <p class="education-status">Currently enrolled.</p>
+          </div>
+          <div class="timeline-details">
+            <h2 id="shu-title">Shanghai University</h2>
+            <p class="timeline-subtitle">Master’s in Artificial Intelligence</p>
+          </div>
+        </article>
+      </li>
+    </ol>
   </main>
   <footer class="shell section-footer">
     <a class="back-link" href="../"><span aria-hidden="true">←</span> Back to home</a>
