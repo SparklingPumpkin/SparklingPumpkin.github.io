@@ -224,7 +224,7 @@ button:not([disabled]) { cursor: pointer; }
 .overview-link, .sections-link { display: none; }
 [data-mode="reading"] .sections-link { display: inline-flex; margin-top: 2rem; }
 .section { overflow-wrap: anywhere; }
-.section + .section { margin-top: 2.75rem; }
+.section:not([hidden]) + .section:not([hidden]) { margin-top: 2.75rem; }
 .section h2 {
   scroll-margin-top: 1.25rem;
   font: 400 clamp(2.75rem, 6vw, 4.2rem)/1 var(--display);
