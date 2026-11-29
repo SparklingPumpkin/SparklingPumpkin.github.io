@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080B14">
+  <meta name="theme-color" content="#05070D">
   <meta name="description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
   <meta property="og:title" content="Distill the World — Jianan Fu">
   <meta property="og:description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
@@ -11,9 +11,12 @@
   <meta property="og:url" content="https://sparklingpumpkin.github.io/">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/site.css?v=10">
-  <link rel="stylesheet" href="assets/home.css?v=3">
-  <link rel="modulepreload" href="assets/globe-renderer.js?v=3">
+  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css?v=11">
+  <link rel="stylesheet" href="assets/home.css?v=4">
+  <link rel="modulepreload" href="assets/globe-gl.js?v=1">
+  <link rel="modulepreload" href="assets/globe-data.js?v=1">
   <link rel="modulepreload" href="assets/land.js?v=2">
   <script>
     (() => {
@@ -31,12 +34,33 @@
       }
       redirectSection();
       addEventListener("hashchange", redirectSection);
+
+      // Decide before first paint whether to play the entrance, return from
+      // a section (restoring the globe angle) or show the settled page.
+      const root = document.documentElement;
+      let seen = null;
+      let state = null;
+      try {
+        seen = sessionStorage.getItem("distill:intro");
+        state = sessionStorage.getItem("distill:globe");
+        sessionStorage.setItem("distill:intro", "1");
+      } catch {}
+      const navigation = performance.getEntriesByType?.("navigation")[0];
+      let fromSite = false;
+      try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let entry = "none";
+      if (state && (navigation?.type === "back_forward" || fromSite)) entry = "return";
+      else if (!seen && !reduce) entry = "intro";
+      root.dataset.entry = entry;
+      if (entry === "intro") root.classList.add("intro");
     })();
   </script>
-  <script src="assets/home.js?v=2" type="module"></script>
+  <script src="assets/home.js?v=3" type="module"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
 <body class="home">
+  <canvas class="sky" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell site-header">
     <div class="identity">
@@ -44,29 +68,29 @@
       <p class="intro">3D vision &amp; simulation</p>
     </div>
     <nav class="profiles" aria-label="Profiles">
-      <a href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
-      <a href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a class="draw-link" href="https://github.com/SparklingPumpkin"><span class="link-text">GitHub</span> <span aria-hidden="true">↗</span></a>
+      <a class="draw-link" href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/"><span class="link-text">LinkedIn</span> <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main class="composition" id="main" tabindex="-1">
     <div class="home-scene">
       <div class="artwork">
-        <canvas class="field" tabindex="0" aria-label="Interactive globe" aria-describedby="globe-gesture" hidden></canvas>
+        <div class="field" tabindex="0" role="group" aria-label="Interactive globe" aria-describedby="globe-gesture"></div>
         <div class="fallback-orbit" aria-hidden="true"><div class="fallback-globe"></div></div>
-        <h1 id="title">Distill the World</h1>
+        <h1 id="title">Distill the <em>World</em></h1>
         <p class="visually-hidden" id="globe-gesture">Drag or use the arrow keys to rotate the globe.</p>
         <p class="globe-hint" aria-hidden="true">Drag to rotate <span>·</span> Select a planet to explore</p>
       </div>
       <nav class="sections" aria-label="Portfolio sections">
-        <a class="planet-link" href="research/"><span class="star" aria-hidden="true"></span><span class="planet-label">Research</span></a>
-        <a class="planet-link" href="experience/"><span class="star" aria-hidden="true"></span><span class="planet-label">Experience</span></a>
-        <a class="planet-link" href="education/"><span class="star" aria-hidden="true"></span><span class="planet-label">Education</span></a>
-        <a class="planet-link" href="beyond-research/"><span class="star" aria-hidden="true"></span><span class="planet-label">Beyond Research</span></a>
+        <a class="planet-link" href="research/" data-color="#6FF3E6"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Research</span></span></a>
+        <a class="planet-link" href="experience/" data-color="#8AB4FF"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Experience</span></span></a>
+        <a class="planet-link" href="education/" data-color="#A9BCD6"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Education</span></span></a>
+        <a class="planet-link" href="beyond-research/" data-color="#B48CFF"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Beyond Research</span></span></a>
       </nav>
     </div>
   </main>
   <footer class="shell site-footer">
-    <a href="assets/world/credits.html">Globe credits</a>
+    <a class="draw-link" href="assets/world/credits.html"><span class="link-text">Globe credits</span></a>
     <button type="button" class="motion-toggle" hidden>
       <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
     </button>

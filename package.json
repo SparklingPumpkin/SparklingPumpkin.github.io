@@ -1,0 +1,12 @@
+{
+  "name": "sparklingpumpkin-site-tests",
+  "private": true,
+  "description": "Browser tests for the static site. The site itself has no build step.",
+  "scripts": {
+    "serve": "node tests/serve.mjs",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

@@ -1,0 +1,49 @@
+// Minimal static server for local preview and tests. HTML is never cached;
+// versioned assets may be, mirroring how GitHub Pages is used here.
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".webp": "image/webp",
+  ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8",
+};
+
+export function startServer(port = 0) {
+  const server = createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, "http://localhost");
+      let path = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+      if (!path.startsWith(ROOT) || /[\\/](node_modules|\.git|tests)([\\/]|$)/.test(path.slice(ROOT.length))) {
+        response.writeHead(404).end("Not found");
+        return;
+      }
+      const info = await stat(path).catch(() => null);
+      if (info?.isDirectory()) {
+        if (!url.pathname.endsWith("/")) {
+          response.writeHead(301, { Location: url.pathname + "/" + url.search }).end();
+          return;
+        }
+        path = join(path, "index.html");
+      }
+      const body = await readFile(path);
+      const type = TYPES[extname(path)] || "application/octet-stream";
+      response.writeHead(200, {
+        "Content-Type": type,
+        "Cache-Control": type.startsWith("text/html") ? "no-cache" : "max-age=600",
+      });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end("Not found");
+    }
+  });
+  return new Promise(done => server.listen(port, "127.0.0.1", () => done(server)));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const port = Number(process.argv[2] || process.env.PORT || 8640);
+  startServer(port).then(server => console.log(`Serving ${ROOT} at http://127.0.0.1:${server.address().port}/`));
+}
