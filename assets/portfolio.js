@@ -3,7 +3,8 @@ const navigation = composition.querySelector(".sections");
 const links = [...navigation.querySelectorAll("a")];
 const reading = composition.querySelector(".reading");
 const sections = [...reading.querySelectorAll(".section")];
-const desktop = matchMedia("(min-width: 1000px) and (min-height: 680px)");
+const wide = matchMedia("(min-width: 1000px)");
+const splitReading = matchMedia("(min-width: 1000px) and (min-height: 680px)");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = composition.querySelector(".field");
 const motionButton = composition.querySelector(".motion-toggle");
@@ -29,7 +30,7 @@ function updateMotion() {
 function focusSection() {
   const heading = activeSection.querySelector("h2");
   heading.focus({ preventScroll: true });
-  if (!desktop.matches) heading.scrollIntoView({ block: "start" });
+  if (!splitReading.matches) heading.scrollIntoView({ block: "start" });
 }
 
 function showRoute() {
@@ -53,7 +54,7 @@ function showRoute() {
     focusSection();
   } else if (previous) {
     overviewLink.focus({ preventScroll: true });
-    if (desktop.matches) window.scrollTo(0, 0);
+    if (wide.matches) window.scrollTo(0, 0);
     else navigation.scrollIntoView({ block: "nearest" });
   }
 }
