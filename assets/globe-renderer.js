@@ -6,7 +6,7 @@ const velocityWindow = 100;
 const maxVelocity = .0028;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function createRenderer(canvas, { ambient, interactive, onGesture }) {
+export function createRenderer(canvas, { ambient, onGesture }) {
   const context = canvas.getContext("2d");
   if (!context) return null;
 
@@ -103,7 +103,7 @@ export function createRenderer(canvas, { ambient, interactive, onGesture }) {
   }
 
   canvas.addEventListener("pointerdown", event => {
-    if (!interactive() || !event.isPrimary || event.button !== 0 || !onGlobe(event)) return;
+    if (!event.isPrimary || event.button !== 0 || !onGlobe(event)) return;
     const touch = event.pointerType === "touch";
     yawSpeed = pitchSpeed = 0;
     const point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
@@ -112,7 +112,7 @@ export function createRenderer(canvas, { ambient, interactive, onGesture }) {
   });
 
   canvas.addEventListener("pointermove", event => {
-    if (!interactive() || !event.isPrimary) return;
+    if (!event.isPrimary) return;
     if (event.pointerType !== "touch") canvas.classList.toggle("is-over-globe", onGlobe(event));
     if (gesture?.id !== event.pointerId) return;
     const point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
@@ -161,7 +161,7 @@ export function createRenderer(canvas, { ambient, interactive, onGesture }) {
   canvas.addEventListener("pointerleave", () => canvas.classList.remove("is-over-globe"));
   canvas.addEventListener("keydown", event => {
     const nudge = { ArrowLeft: [.17, 0], ArrowRight: [-.17, 0], ArrowUp: [0, -.14], ArrowDown: [0, .14] }[event.key];
-    if (!nudge || !interactive()) return;
+    if (!nudge) return;
     event.preventDefault();
     yaw = wrapYaw(yaw + nudge[0]);
     pitch = tilt(pitch + nudge[1]);
@@ -193,11 +193,6 @@ export function createRenderer(canvas, { ambient, interactive, onGesture }) {
     if (!ambient()) {
       yawSpeed = pitchSpeed = 0;
       resumeAt = 0;
-    }
-    if (!interactive() && gesture) {
-      if (canvas.hasPointerCapture(gesture.id)) canvas.releasePointerCapture(gesture.id);
-      gesture = undefined;
-      canvas.classList.remove("is-grabbing", "is-over-globe");
     }
     last = 0;
     requestFrame();

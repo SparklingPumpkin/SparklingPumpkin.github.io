@@ -1,0 +1,81 @@
+.section-header { gap: .65rem 2rem; }
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem clamp(.8rem, 2.7vw, 1.8rem);
+}
+
+.section-nav a, .back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.section-nav a:hover, .section-nav a[aria-current], .back-link:hover { color: var(--cyan); }
+.section-nav a[aria-current] { text-decoration: underline; }
+
+.section, .section-footer { max-width: 54rem; }
+.section {
+  margin-top: clamp(2.1rem, 8vh, 5rem);
+  overflow-wrap: anywhere;
+}
+
+.section h1 {
+  font: 400 clamp(2.35rem, 7vw, 5rem)/1 var(--display);
+}
+
+.section-intro {
+  margin-top: .85rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.entry {
+  display: grid;
+  gap: .625rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.entry:first-of-type { margin-top: 1.3rem; }
+.entry h2 { font: 400 clamp(1.65rem, 3.8vw, 2.55rem)/1.08 var(--display); }
+.entry-featured h2 { font-size: clamp(2.35rem, 4.9vw, 4rem); }
+.entry p { max-width: 65ch; color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.entry .entry-subtitle { color: var(--ink); font-weight: 500; }
+.entry .entry-meta { color: var(--cyan); font: .75rem/1.5 var(--mono); }
+.entry-meta span { margin-inline: .15em; }
+.entry-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .2rem .35rem; }
+
+.entry-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding: .5rem .8rem;
+  min-height: 44px;
+  border: 1px solid #455874;
+  border-radius: 4px;
+  color: var(--cyan);
+  background: #101a29;
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.entry-links a:hover { border-color: var(--cyan); }
+.entry .entry-result { padding-inline-start: .8rem; border-inline-start: 2px solid #5b92ad; }
+.entry-result strong { color: var(--ink); }
+.submissions { margin: 0; padding: 0; list-style: none; }
+
+.submissions li {
+  padding-block: .8rem;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+
+.submissions span { color: var(--muted); }
+.section-footer { padding-block: 1.5rem 2rem; }
+.back-link { gap: .55em; color: var(--cyan); }
