@@ -51,7 +51,7 @@ for (const device of [
     await wait(1800);
     await shot("05-next-star-hover");
     await smoothScroll(page, 0, 2200);
-    const card = await page.locator(".paper-feature").boundingBox();
+    const card = await page.locator(".paper-feature, main .glass").first().boundingBox();
     await page.mouse.move(card.x + card.width * .3, card.y + card.height * .4, { steps: 20 });
     await wait(1400);
     await shot("06-feature-hover");

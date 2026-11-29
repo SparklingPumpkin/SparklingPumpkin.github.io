@@ -66,9 +66,9 @@ export function createTableScene(total) {
   }
   // A faint perspective lattice for the floor, fading with distance.
   const floor = [];
-  for (let x = -3.2; x <= 3.2; x += .1) {
-    for (let z = -1.4; z <= 2.6; z += .1) {
-      if (random() < Math.exp(-(x * x / 5 + (z - .4) * (z - .4) / 3))) floor.push(x, -.92, z, .1 + random() * .9, 2, .3, random());
+  for (let x = -3.2; x <= 3.2; x += .075) {
+    for (let z = -1.4; z <= 2.6; z += .075) {
+      if (random() < Math.exp(-(x * x / 6 + (z - .4) * (z - .4) / 3.5))) floor.push(x, -.92, z, .1 + random() * .9, 2, .6, random());
     }
   }
   const all = new Float32Array(data.length + floor.length);

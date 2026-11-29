@@ -27,12 +27,16 @@ void main() {
   float glow = (0.32 + 0.6 * bright) * (0.85 + 0.15 * sin(uTime * 1.3 + seed * 40.0));
   // The match lights the cat warm and steps everything else back.
   color = mix(color, mix(AMBER, vec3(1.0, 0.9, 0.78), 0.25), cat * uMatch);
-  glow *= mix(1.0, 1.0 - 0.45 * uMatch, 1.0 - cat) * (1.0 + cat * uMatch * 0.6);
-  glow *= mix(1.0, 0.55, floorPoint);
+  glow *= mix(mix(1.0, 1.0 - 0.45 * uMatch, 1.0 - cat) * (1.0 + cat * uMatch * 0.6), 0.75, floorPoint);
   // Depth cue: far points are smaller and dimmer.
   float fog = pow(smoothstep(mix(6.8, 8.0, floorPoint), 2.4, clip.w), 1.4);
   vColor = color * glow * k * fog;
   gl_PointSize = uPx * (1.0 + bright * 0.8 + keypoint * 0.9) * mix(2.4, 1.0, k) / (clip.w * clip.w * 0.32);
+  if (floorPoint > 0.5) {
+    // Floor lattice: an even, faint grid that fades into the distance.
+    vColor = ICE * 0.42 * k * smoothstep(9.5, 3.2, clip.w);
+    gl_PointSize = uPx * 0.42 * (5.0 / clip.w);
+  }
   gl_Position = clip;
 }`, `
 in vec3 vColor;

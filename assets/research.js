@@ -3,7 +3,7 @@ import { motion, idle } from "./section.js?v=1";
 
 idle(async () => {
   try {
-    const { createResearchScene } = await import("./research-scene.js?v=3");
+    const { createResearchScene } = await import("./research-scene.js?v=7");
     const stage = document.querySelector(".scene-stage");
     if (stage && !createResearchScene(stage, motion)) throw new Error("WebGL2 unavailable");
   } catch (error) {

@@ -8,6 +8,7 @@
 }
 .page > :is(header, main, footer) { position: relative; z-index: 1; }
 .page main { overflow-wrap: anywhere; }
+.page main p { hyphens: auto; }
 
 .topbar {
   display: flex;
