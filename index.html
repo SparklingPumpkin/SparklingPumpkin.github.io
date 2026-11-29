@@ -3,210 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080910">
-  <meta name="description" content="Distill the World, a procedural planet and research portfolio by Jianan Fu.">
+  <meta name="theme-color" content="#080b15">
+  <meta name="description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
   <meta property="og:title" content="Distill the World — Jianan Fu">
-  <meta property="og:description" content="A chair, a planet, and the knowledge between. A research portfolio by Jianan Fu.">
+  <meta property="og:description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sparklingpumpkin.github.io/">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/fonts/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=3">
-  <script src="assets/world.js?v=3" type="module"></script>
+  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <script src="assets/portfolio.js?v=4" type="module"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
-<body id="top">
+<body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
-      <nav aria-label="Main navigation">
-        <a href="#work">Work</a>
-        <a href="#background">Background</a>
-        <a href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
+  <header class="shell site-header" id="overview">
+    <a class="brand" href="#overview" data-overview>Jianan Fu</a>
+    <nav class="profiles" aria-label="Profiles">
+      <a href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    <p class="intro">I study how machines understand and simulate 3D scenes.</p>
   </header>
-<main id="main">
-    <section class="hero" aria-labelledby="title">
-      <div class="shell composition">
-        <div class="hero-heading">
-          <h1 id="title">DISTILL <span>THE WORLD</span></h1>
-          <p>A chair. A planet. The knowledge between.</p>
-        </div>
-        <figure class="artwork">
-          <div class="art-space">
-            <div class="fallback-orbit" aria-hidden="true">
-              <div class="fallback-globe"><i></i><i></i><i></i></div>
-            </div>
-            <canvas class="field" tabindex="0" aria-label="Rotatable particle sculpture" aria-describedby="gesture" hidden></canvas>
-          </div>
-          <figcaption class="art-caption" aria-live="polite">
-            <span class="scene-context">12,742 km across</span>
-            <strong class="scene-name">Earth</strong>
-            <span class="scene-note">Continents emerge where the light meets the planet.</span>
-          </figcaption>
-        </figure>
-        <div class="playback" hidden>
-          <span id="gesture">Drag or use arrow keys to rotate.</span>
-          <button type="button" class="motion-toggle">Pause motion</button>
-        </div>
-        <div class="explore" hidden>
-          <div class="layers" role="group" aria-label="Distillation layers">
-            <button type="button" data-layer="physical" aria-pressed="true">Physical world</button>
-            <button type="button" data-layer="knowledge" aria-pressed="false">Human knowledge</button>
-          </div>
-          <div class="chapters" data-chapters="physical" role="group" aria-label="Physical scales">
-            <button type="button" data-scene="chair" aria-pressed="false">Chair</button>
-            <button type="button" data-scene="forest" aria-pressed="false">Forest</button>
-            <button type="button" data-scene="shanghai" aria-pressed="false">Shanghai</button>
-            <button type="button" data-scene="eurasia" aria-pressed="false">Eurasia</button>
-            <button type="button" data-scene="earth" aria-pressed="true">Earth</button>
-          </div>
-          <div class="chapters" data-chapters="knowledge" role="group" aria-label="Knowledge studies" hidden>
-            <button type="button" data-scene="grain" aria-pressed="true">Grain</button>
-            <button type="button" data-scene="joinery" aria-pressed="false">Joinery</button>
-            <button type="button" data-scene="structure" aria-pressed="false">Structure</button>
-            <button type="button" data-scene="design" aria-pressed="false">Design</button>
-          </div>
-        </div>
+  <main class="shell composition" id="main" tabindex="-1">
+    <div class="artwork">
+      <div class="fallback-orbit" aria-hidden="true">
+        <div class="fallback-globe"><i></i><i></i><i></i></div>
       </div>
-    </section>
-    <section class="about" aria-label="About Jianan Fu">
-      <div class="shell about-inner">
-        <h2>Jianan Fu <span lang="zh-Hans">傅迦南</span></h2>
-        <p>I build 3D scenes you can query in natural language.</p>
-        <div class="about-links">
-          <a href="#work">Selected work <span aria-hidden="true">↓</span></a>
-          <a href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
-        </div>
+      <canvas class="field" tabindex="0" aria-label="Interactive globe" aria-describedby="globe-gesture" hidden></canvas>
+      <h1 id="title">Distill the World</h1>
+      <p class="visually-hidden" id="globe-gesture">Drag or use the arrow keys to rotate the globe.</p>
+      <button type="button" class="motion-toggle" hidden>Pause rotation</button>
+    </div>
+
+    <nav class="sections" aria-label="Portfolio sections">
+      <a href="#research"><span class="star" aria-hidden="true"></span>Research</a>
+      <a href="#experience"><span class="star" aria-hidden="true"></span>Experience</a>
+      <a href="#education"><span class="star" aria-hidden="true"></span>Education</a>
+      <a href="#beyond-research"><span class="star" aria-hidden="true"></span>Beyond Research</a>
+    </nav>
+
+    <div class="reading">
+      <div class="reading-inner">
+        <a class="back-link overview-link" href="#overview" data-overview><span aria-hidden="true">←</span> Back to overview</a>
+        <section class="section" id="research" aria-labelledby="research-title">
+          <h2 id="research-title" tabindex="-1">Research</h2>
+        </section>
+        <section class="section" id="experience" aria-labelledby="experience-title">
+          <h2 id="experience-title" tabindex="-1">Experience</h2>
+        </section>
+        <section class="section" id="education" aria-labelledby="education-title">
+          <h2 id="education-title" tabindex="-1">Education</h2>
+        </section>
+        <section class="section" id="beyond-research" aria-labelledby="beyond-research-title">
+          <h2 id="beyond-research-title" tabindex="-1">Beyond Research</h2>
+        </section>
+        <a class="back-link sections-link" href="#overview" data-overview><span aria-hidden="true">↑</span> Back to sections</a>
       </div>
-    </section>
-    <section class="reference" id="knowledge" aria-label="Distill the World reading guide">
-      <div class="shell">
-        <details class="field-notes" open>
-          <summary>Read about the physical world and human knowledge</summary>
-          <div class="reading-grid">
-            <div class="reading-scales">
-              <h2>Physical world</h2>
-              <ul>
-                <li><strong>Chair.</strong> Wood grain and joinery turn raw material into a seat.</li>
-                <li><strong>Forest.</strong> Shanghai’s Gongqing Forest Park is a stop along the Huangpu River.</li>
-                <li><strong>Shanghai.</strong> The Oriental Pearl Tower and Shanghai Tower rise above Pudong.</li>
-                <li><strong>Eurasia.</strong> Follow the landmass east to the Yangtze delta.</li>
-                <li><strong>Earth.</strong> Land and ocean occupy a globe roughly 12,742 km across.</li>
-              </ul>
-            </div>
-            <div class="reading-studies">
-              <h2>Human knowledge</h2>
-              <article id="grain">
-                <h3>Grain</h3>
-                <p>Wood is stiffer along its fibers. A maker can run the grain down a chair leg, along the direction it carries weight. <a href="https://en.wikipedia.org/wiki/Orthotropic_material">Orthotropic materials ↗</a></p>
-              </article>
-              <article id="joinery">
-                <h3>Joinery</h3>
-                <p>A tongue cut into the rail, the tenon, slides into a socket in the leg, the mortise. The fit helps keep the frame square. <a href="https://en.wikipedia.org/wiki/Mortise_and_tenon">Mortise and tenon ↗</a></p>
-              </article>
-              <article id="structure">
-                <h3>Structure</h3>
-                <p>Weight moves from the seat through the rails and legs. The floor pushes back at the feet. <a href="https://en.wikipedia.org/wiki/Structural_analysis">Structural analysis ↗</a></p>
-              </article>
-              <article id="design">
-                <h3>Design</h3>
-                <p>Charles and Ray Eames molded thin layers of wood to give the seat and back of their 1946 LCW lounge chair a curve. <a href="https://en.wikipedia.org/wiki/Eames_Lounge_Chair_Wood">Eames Lounge Chair Wood ↗</a></p>
-              </article>
-            </div>
-          </div>
-        </details>
-      </div>
-    </section>
-      <section class="work" id="work" aria-labelledby="work-title">
-        <div class="shell section-inner">
-          <div class="section-heading">
-            <h2 id="work-title">Selected <em>work</em></h2>
-          </div>
-          <article class="featured">
-            <div>
-              <p class="eyebrow project-meta">First author <span>·</span> NeurIPS 2026</p>
-              <h3>MSR-3D</h3>
-              <p class="project-name">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
-              <p>How do you find the object a person describes in a reconstructed room? We combined evidence from 2D and 3D segmentation, compressed multiple views into compact semantic prototypes, and trained a matcher to select the corresponding 3D instance.</p>
-              <div class="project-links">
-                <a class="external" href="https://sparklingpumpkin.github.io/MSR-3D/">Project &amp; demo <span aria-hidden="true">↗</span></a>
-                <a class="external" href="https://github.com/SparklingPumpkin/MSR-3D">Repository <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-            <aside class="result" aria-label="MSR-3D benchmark result">
-              <div class="result-label eyebrow">LERF-OVS benchmark</div>
-              <div class="result-number">+6.69</div>
-              <p>points in scene-averaged mIoU over OpenSplat3D across 67 queries.</p>
-            </aside>
-          </article>
-          <div class="project-grid">
-            <article>
-              <p class="eyebrow project-meta">Algorithm intern <span>·</span> 51WORLD</p>
-              <h3>Feed-forward 4D reconstruction</h3>
-              <p>For SimOne, I worked on using LiDAR depth anchors and combining evidence across cameras in world coordinates. In our internship evaluation, we reduced scene reconstruction time from about 10 hours to about 10 minutes.</p>
-            </article>
-            <article>
-              <p class="eyebrow project-meta">Algorithm contributor <span>·</span> Shanghai University</p>
-              <h3>Generative scene reconstruction</h3>
-              <p>I worked on a 3D Gaussian Splatting pipeline that starts with a text prompt or one reference image. I used initial point clouds to constrain Gaussian growth and projected sparse depth from earlier views to help keep new views consistent.</p>
-            </article>
-            <article>
-              <p class="eyebrow project-meta">Second author <span>·</span> Shanghai University</p>
-              <h3>Texture detail in Mesh Splatting</h3>
-              <p>We preserved mesh connectivity and added an implicit appearance model to recover fine texture within triangles. In our evaluation across 13 scenes, average LPIPS decreased by 18.7%.</p>
-            </article>
-            <article>
-              <p class="eyebrow project-meta">Algorithm intern <span>·</span> 51WORLD</p>
-              <h3>Adaptive vehicle relighting</h3>
-              <p>I worked on a physically based relighting pipeline that uses a 2D Gaussian Splatting proxy for vehicle assets and estimates the scene’s sunlight from vehicle shadows.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-      <section class="background" id="background" aria-labelledby="background-title">
-        <div class="shell section-inner background-inner">
-          <div class="section-heading">
-            <h2 id="background-title">Background</h2>
-          </div>
-          <div class="cv">
-            <div class="cv-group">
-              <h3 class="eyebrow">Experience</h3>
-              <article class="cv-entry">
-                <p class="cv-date">Jun – Sep 2026</p>
-                <h4>51WORLD <span>4D Gaussian Splatting algorithm intern</span></h4>
-                <p>Dynamic scene reconstruction and relighting for the SimOne driving simulation platform.</p>
-              </article>
-            </div>
-            <div class="cv-group">
-              <h3 class="eyebrow">Education</h3>
-              <article class="cv-entry">
-                <p class="cv-date">2024 – 2027 (expected)</p>
-                <h4>Shanghai University <span>Master’s in Artificial Intelligence</span></h4>
-                <p>National Key Laboratory of Maritime Unmanned Swarm Intelligence. Advised by Xiaomao Li.</p>
-              </article>
-              <article class="cv-entry">
-                <p class="cv-date">2020 – 2024</p>
-                <h4>Zhejiang University of Technology <span>Bachelor’s in Mathematics and Applied Mathematics</span></h4>
-                <p>Top 10% overall. Led a team that earned first prize in the 2023 Interdisciplinary Contest in Modeling.</p>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div class="shell footer-inner">
-        <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Jianan Fu</a>
-        <a class="external" href="https://github.com/SparklingPumpkin">SparklingPumpkin on GitHub <span aria-hidden="true">↗</span></a>
-        <div class="footer-links">
-          <a href="assets/world/credits.html">Artwork credits</a>
-          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-        </div>
-      </div>
-    </footer>
+    </div>
+  </main>
+  <footer class="shell site-footer">
+    <a href="assets/world/credits.html">Globe credits</a>
+  </footer>
 </body>
 </html>
