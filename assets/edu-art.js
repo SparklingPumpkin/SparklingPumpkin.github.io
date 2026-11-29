@@ -64,7 +64,7 @@ export function createMorph(canvas, motion) {
       return toScreen(u * u * ax + 2 * u * t * cx + t * t * node.bx, u * u * ay + 2 * u * t * cy + t * t * node.by);
     });
 
-    const formed = smooth(.55, .9, p);
+    const formed = smooth(.79, .95, p);   // edges only once the symbols have landed
     const cycle = (clock % PULSE) / PULSE * (LAYERS.length - 1);  // 0..3 across the three gaps
     if (formed > .01) {
       context.lineWidth = .8;
@@ -88,14 +88,17 @@ export function createMorph(canvas, motion) {
       context.stroke();
     }
 
-    const glyphs = 1 - smooth(.55, .82, p);
-    const dots = smooth(.62, .85, p);
+    // Symbols keep their full shape in flight and only collapse into the
+    // node in the last few percent of the journey.
+    const shrink = smooth(.74, .8, p);
+    const glyphs = 1 - smooth(.77, .8, p);
+    const dots = smooth(.75, .82, p);
     context.textAlign = "center";
     context.textBaseline = "middle";
     nodes.forEach((node, index) => {
       const [x, y] = points[index];
       if (glyphs > .01) {
-        const size = [15, 22, 32][node.tier] * (1 - .6 * morph);
+        const size = [15, 22, 32][node.tier] * (1 - .85 * shrink);
         context.font = `italic ${size.toFixed(1)}px ${FONT}`;
         context.shadowColor = "rgba(111, 243, 230, .55)";
         context.shadowBlur = 8 + node.tier * 3;

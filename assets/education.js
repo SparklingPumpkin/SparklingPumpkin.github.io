@@ -122,7 +122,7 @@ if (path) {
   motion.reduced.addEventListener("change", request);
   idle(async () => {
     try {
-      const { createMorph } = await import("./edu-art.js?v=4");
+      const { createMorph } = await import("./edu-art.js?v=5");
       morphs = [...document.querySelectorAll(".morph canvas")].map(canvas => createMorph(canvas, motion)).filter(Boolean);
       update();
       addEventListener("scroll", () => morphs.forEach(morph => morph.request()), { passive: true });

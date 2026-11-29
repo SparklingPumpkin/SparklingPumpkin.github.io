@@ -10,7 +10,7 @@
   <link rel="preload" href="../assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=15">
   <link rel="stylesheet" href="../assets/skeleton.css?v=2">
-  <link rel="stylesheet" href="../assets/beyond.css?v=1">
+  <link rel="stylesheet" href="../assets/beyond.css?v=2">
   <script>
     try {
       const root = document.documentElement;
@@ -28,7 +28,7 @@
     } catch {}
   </script>
   <script src="../assets/transition.js?v=1" type="module"></script>
-  <script src="../assets/beyond.js?v=1" type="module"></script>
+  <script src="../assets/beyond.js?v=6" type="module"></script>
   <title>Beyond Research — Jianan Fu</title>
 </head>
 <body class="page beyond-page">
@@ -52,13 +52,16 @@
     <section class="pastime pastime-go glass" aria-labelledby="go-title" data-reveal>
       <canvas class="go-board" aria-hidden="true"></canvas>
       <h2 id="go-title" class="eyebrow">Go</h2>
+      <!-- An illustrative opening, not a specific recorded game. -->
+      <ol class="go-log" aria-hidden="true"></ol>
     </section>
 
     <section class="pastime pastime-drawing glass" aria-labelledby="drawing-title" data-reveal>
+      <canvas class="enso" aria-hidden="true"></canvas>
       <canvas class="ink" aria-hidden="true"></canvas>
       <h2 id="drawing-title" class="eyebrow">Digital drawing</h2>
-      <!-- TODO: drawings to be supplied by the owner; the frames stay empty until then. -->
-      <div class="frames" aria-hidden="true"><span></span><span></span><span></span></div>
+      <!-- TODO: drawings to be supplied by the owner; add them here when available. -->
+      <p class="draw-hint" aria-hidden="true"><span class="hint-pointer">Move to draw</span><span class="hint-touch">Touch to draw</span></p>
     </section>
 
     <a class="next-star glass" href="../research/" data-planet="0" style="--next: #6ff3e6" data-reveal>

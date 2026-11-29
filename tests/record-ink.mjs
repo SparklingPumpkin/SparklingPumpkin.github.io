@@ -21,7 +21,7 @@ for (const device of [
   await page.goto(base + "beyond-research/");
   await wait(9000); // watch the opening fall on the board
   await page.locator(".pastime-drawing").evaluate(el => el.scrollIntoView({ block: "center", behavior: "smooth" }));
-  await wait(1200);
+  await wait(7600); // one full ensō: painted in 2.4 s, held 3 s, faded, repainted
   const box = await page.locator(".pastime-drawing").boundingBox();
   for (let stroke = 0; stroke < 3; stroke++) {
     const y0 = box.y + box.height * (.3 + stroke * .2);
