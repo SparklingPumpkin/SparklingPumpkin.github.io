@@ -72,15 +72,20 @@ export function createMorph(canvas, motion) {
       context.beginPath();
       for (const [a, b] of edges) { context.moveTo(...points[a]); context.lineTo(...points[b]); }
       context.stroke();
-      // The pulse: bright points run along every edge of the active gap.
+      // The pulse: a short bright streak runs along every edge of the active
+      // gap, fading in and out so the streaks never pile up at a node.
       const gap = Math.floor(cycle), along = cycle - gap;
-      context.fillStyle = `rgba(214, 255, 250, ${.85 * formed})`;
+      const head = Math.min(1, along * 1.1), back = Math.max(0, head - .16);
+      context.lineWidth = 1.2;
+      context.strokeStyle = `rgba(214, 255, 250, ${.75 * formed * Math.pow(Math.sin(Math.PI * Math.min(1, along * 1.05)), .8)})`;
+      context.beginPath();
       for (const [a, b] of edges) {
         if (nodes[a].layer !== gap) continue;
-        context.beginPath();
-        context.arc(points[a][0] + (points[b][0] - points[a][0]) * along, points[a][1] + (points[b][1] - points[a][1]) * along, 1.5, 0, Math.PI * 2);
-        context.fill();
+        const dx = points[b][0] - points[a][0], dy = points[b][1] - points[a][1];
+        context.moveTo(points[a][0] + dx * back, points[a][1] + dy * back);
+        context.lineTo(points[a][0] + dx * head, points[a][1] + dy * head);
       }
+      context.stroke();
     }
 
     const glyphs = 1 - smooth(.55, .82, p);
