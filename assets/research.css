@@ -73,6 +73,10 @@
 }
 .paper-feature:has(.paper-link:hover) .paper-link { color: var(--cyan); }
 
+.no-scene { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.no-scene .scene-stage { display: none; }
+.no-scene .paper-figure { width: min(100%, 28rem); }
+
 /* The two submitted papers: static, never look clickable. */
 .paper-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 1.2rem); margin-top: clamp(.8rem, 2vw, 1.2rem); }
 .paper-static { display: flex; flex-direction: column; gap: .65rem; cursor: default; }
@@ -89,7 +93,8 @@
 
 @media (max-width: 52rem) {
   .paper-feature { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .scene-stage { grid-area: 1 / 1; min-height: clamp(13rem, 52vw, 18rem); }
+  .scene-stage { grid-area: 1 / 1; min-height: clamp(200px, 58vw, 290px); }
+  .query { top: 12px; right: auto; bottom: auto; left: 12px; min-height: 0; padding: .35rem .6rem; font-size: .6875rem; }
   .scene-stage canvas { inset: -6% -6% -10%; width: 112%; height: 116%; }
   .paper-copy { grid-area: 2 / 1; padding-top: .4rem; }
   .paper-row { grid-template-columns: minmax(0, 1fr); }
