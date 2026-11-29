@@ -7,7 +7,9 @@ const wide = matchMedia("(min-width: 1000px)");
 const splitReading = matchMedia("(min-width: 1000px) and (min-height: 680px)");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = composition.querySelector(".field");
-const motionButton = composition.querySelector(".motion-toggle");
+const motionButton = document.querySelector(".motion-toggle");
+const motionLabel = motionButton.querySelector(".motion-label");
+const hint = composition.querySelector(".globe-hint");
 let activeSection;
 let overviewLink;
 let renderer;
@@ -21,8 +23,9 @@ function getSection() {
 
 function updateMotion() {
   composition.dataset.motion = motion.matches || paused || activeSection ? "paused" : "playing";
-  motionButton.textContent = motion.matches ? "Rotation off" : paused ? "Resume rotation" : "Pause rotation";
+  motionLabel.textContent = motion.matches ? "Rotation off" : paused ? "Resume rotation" : "Pause rotation";
   motionButton.disabled = motion.matches || Boolean(activeSection);
+  motionButton.dataset.playing = composition.dataset.motion === "playing";
   canvas.tabIndex = activeSection ? -1 : 0;
   renderer?.syncMotion();
 }
@@ -67,7 +70,14 @@ function navigate(event, url) {
   showRoute();
 }
 
-for (const link of links) link.addEventListener("click", event => navigate(event, new URL(link.href)));
+function dismissHint() {
+  hint.classList.add("is-dismissed");
+}
+
+for (const link of links) link.addEventListener("click", event => {
+  dismissHint();
+  navigate(event, new URL(link.href));
+});
 for (const link of document.querySelectorAll("[data-overview]")) {
   link.addEventListener("click", event => {
     const url = new URL(location.href);
@@ -98,11 +108,11 @@ showRoute();
 
 async function loadGlobe() {
   try {
-    const { createRenderer } = await import("./renderer.js");
+    const { createRenderer } = await import("./globe-renderer.js?v=1");
     renderer = createRenderer(canvas, {
       ambient: () => !motion.matches && !paused && !activeSection,
       interactive: () => !activeSection,
-      reduced: () => motion.matches,
+      onGesture: dismissHint,
     });
     if (!renderer) return;
     canvas.hidden = false;

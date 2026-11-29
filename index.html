@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b15">
+  <meta name="theme-color" content="#080B14">
   <meta name="description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
   <meta property="og:title" content="Distill the World — Jianan Fu">
   <meta property="og:description" content="Jianan Fu studies how machines understand and simulate 3D scenes.">
@@ -11,38 +11,39 @@
   <meta property="og:url" content="https://sparklingpumpkin.github.io/">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=8">
-  <script src="assets/portfolio.js?v=5" type="module"></script>
+  <link rel="stylesheet" href="assets/site.css?v=9">
+  <link rel="stylesheet" href="assets/home.css?v=1">
+  <script src="assets/portfolio.js?v=6" type="module"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell site-header" id="overview">
-    <a class="brand" href="#overview" data-overview>Jianan Fu</a>
+    <div class="identity">
+      <a class="brand" href="#overview" data-overview>Jianan Fu</a>
+      <p class="intro">3D vision &amp; simulation</p>
+    </div>
     <nav class="profiles" aria-label="Profiles">
       <a href="https://github.com/SparklingPumpkin">GitHub <span aria-hidden="true">↗</span></a>
       <a href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/">LinkedIn <span aria-hidden="true">↗</span></a>
     </nav>
-    <p class="intro">I study how machines understand and simulate 3D scenes.</p>
   </header>
   <main class="shell composition" id="main" tabindex="-1">
-    <div class="artwork">
-      <div class="fallback-orbit" aria-hidden="true">
-        <div class="fallback-globe"><i></i><i></i><i></i></div>
+    <div class="home-scene">
+      <div class="artwork">
+        <canvas class="field" tabindex="0" aria-label="Interactive globe" aria-describedby="globe-gesture" hidden></canvas>
+        <div class="fallback-orbit" aria-hidden="true"><div class="fallback-globe"></div></div>
+        <h1 id="title">Distill the World</h1>
+        <p class="visually-hidden" id="globe-gesture">Drag or use the arrow keys to rotate the globe.</p>
+        <p class="globe-hint" aria-hidden="true">Drag to rotate <span>·</span> Select a planet to explore</p>
       </div>
-      <canvas class="field" tabindex="0" aria-label="Interactive globe" aria-describedby="globe-gesture" hidden></canvas>
-      <h1 id="title">Distill the World</h1>
-      <p class="visually-hidden" id="globe-gesture">Drag or use the arrow keys to rotate the globe.</p>
-      <button type="button" class="motion-toggle" hidden>Pause rotation</button>
+      <nav class="sections" aria-label="Portfolio sections">
+        <a class="planet-link" href="#research"><span class="star" aria-hidden="true"></span><span class="planet-label">Research</span></a>
+        <a class="planet-link" href="#experience"><span class="star" aria-hidden="true"></span><span class="planet-label">Experience</span></a>
+        <a class="planet-link" href="#education"><span class="star" aria-hidden="true"></span><span class="planet-label">Education</span></a>
+        <a class="planet-link" href="#beyond-research"><span class="star" aria-hidden="true"></span><span class="planet-label">Beyond Research</span></a>
+      </nav>
     </div>
-
-    <nav class="sections" aria-label="Portfolio sections">
-      <a href="#research"><span class="star" aria-hidden="true"></span>Research</a>
-      <a href="#experience"><span class="star" aria-hidden="true"></span>Experience</a>
-      <a href="#education"><span class="star" aria-hidden="true"></span>Education</a>
-      <a href="#beyond-research"><span class="star" aria-hidden="true"></span>Beyond Research</a>
-    </nav>
 
     <div class="reading">
       <div class="reading-inner">
@@ -104,6 +105,9 @@
   </main>
   <footer class="shell site-footer">
     <a href="assets/world/credits.html">Globe credits</a>
+    <button type="button" class="motion-toggle" hidden>
+      <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
+    </button>
   </footer>
 </body>
 </html>
