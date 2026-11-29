@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b14">
+  <meta name="description" content="Jianan Fu’s research on open-vocabulary 3D scene understanding and controllable 3D scene generation.">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/research/">
   <link rel="icon" href="data:,">
+  <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=10">
   <link rel="stylesheet" href="../assets/sections.css?v=1">
+  <link rel="stylesheet" href="../assets/research.css?v=1">
   <title>Research — Jianan Fu</title>
 </head>
-<body>
+<body class="research-page">
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell site-header section-header">
-    <a class="brand" href="../">Jianan Fu</a>
+    <a class="brand" href="../" aria-label="Jianan Fu, home">Jianan Fu</a>
     <nav class="section-nav" aria-label="Portfolio sections">
       <a href="../research/" aria-current="page">Research</a>
       <a href="../experience/">Experience</a>
@@ -22,18 +25,31 @@
     </nav>
   </header>
   <main class="shell section" id="main" tabindex="-1">
-    <h1>Research</h1>
-    <p class="section-intro">How do you find an object in a 3D scene using ordinary language?</p>
-    <article class="entry entry-featured" aria-labelledby="msr-title">
-      <p class="entry-meta">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
-      <h2 id="msr-title">MSR-3D</h2>
-      <p class="entry-subtitle">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
-      <div class="entry-links">
-        <a href="https://openreview.net/pdf?id=J3HWf1ltem">Paper <span aria-hidden="true">↗</span></a>
-        <a href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
+    <div class="research-heading">
+      <h1>Research</h1>
+      <p class="section-intro">How do you find an object in a 3D scene using ordinary language?</p>
+    </div>
+    <article class="entry entry-featured research-feature" aria-labelledby="msr-title">
+      <div class="publication-lead">
+        <div class="publication-details">
+          <p class="entry-meta">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
+          <h2 id="msr-title">MSR-3D</h2>
+          <p class="entry-subtitle">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
+          <div class="entry-links">
+            <a class="paper-link" href="https://openreview.net/pdf?id=J3HWf1ltem">Paper <span aria-hidden="true">↗</span></a>
+            <a href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="publication-example">
+          <!-- Poster from the public MSR-3D project page, converted to WebP. -->
+          <img src="../assets/research/msr-3d-orange-cat.webp" width="1280" height="720" alt="A reconstructed tabletop scene with the orange cat figurine highlighted and the other objects dimmed.">
+          <figcaption><span>Query</span> “orange cat”</figcaption>
+        </figure>
       </div>
-      <p>MSR-3D combines evidence from 2D segmentation and rendered masks of segmented 3D objects. It groups observations across views into compact semantic modes and learns to match them to text queries.</p>
-      <p class="entry-result">On the full 67-query LERF-OVS benchmark, MSR-3D achieved <strong>64.70% scene-averaged mIoU</strong>, compared with 58.01% for OpenSplat3D.</p>
+      <div class="publication-findings">
+        <p>MSR-3D combines evidence from 2D segmentation and rendered masks of segmented 3D objects. It groups observations across views into compact semantic modes and learns to match them to text queries.</p>
+        <p class="entry-result">On the full 67-query LERF-OVS benchmark, MSR-3D achieved <strong>64.70% scene-averaged mIoU</strong>, compared with 58.01% for OpenSplat3D.</p>
+      </div>
     </article>
     <ul class="submissions">
       <li>3D graphics — <span>Submitted to AAAI</span></li>
