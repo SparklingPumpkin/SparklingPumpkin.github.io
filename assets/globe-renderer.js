@@ -1,4 +1,4 @@
-import { createGlobeSurface } from "./globe-surface.js?v=1";
+import { createGlobeSurface } from "./globe-surface.js?v=2";
 
 const TAU = Math.PI * 2;
 const rotation = TAU / 100000;
@@ -40,9 +40,9 @@ export function createRenderer(canvas, { ambient, onGesture }) {
     skyContext.setTransform(scale, 0, 0, scale, 0, 0);
     const glow = skyContext.createRadialGradient(width / 2, height / 2, radius * .55,
       width / 2, height / 2, radius * 1.57);
-    glow.addColorStop(0, "#152d3c");
-    glow.addColorStop(.42, "#142538a3");
-    glow.addColorStop(1, "#0e172400");
+    glow.addColorStop(0, "#1a2948");
+    glow.addColorStop(.42, "#171f39a3");
+    glow.addColorStop(1, "#14162e00");
     skyContext.fillStyle = glow;
     skyContext.fillRect(0, 0, width, height);
     skyContext.fillStyle = "#c6e1ee";
@@ -184,7 +184,6 @@ export function createRenderer(canvas, { ambient, onGesture }) {
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
     paintSky(scale);
-    surface.resize(Math.min(diameter * scale, 540));
     paint();
     requestFrame();
   }

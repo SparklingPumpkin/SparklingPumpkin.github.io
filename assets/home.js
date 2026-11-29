@@ -35,7 +35,7 @@ updateMotion();
 
 async function loadGlobe() {
   try {
-    const { createRenderer } = await import("./globe-renderer.js?v=2");
+    const { createRenderer } = await import("./globe-renderer.js?v=3");
     renderer = createRenderer(canvas, { ambient: playing, onGesture: dismissHint });
     if (!renderer) return;
     canvas.hidden = false;

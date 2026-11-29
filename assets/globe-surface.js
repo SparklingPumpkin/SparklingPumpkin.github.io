@@ -1,111 +1,102 @@
-import { createGlobeMap } from "./globe-map.js?v=1";
+import { createGlobePoints } from "./globe-points.js?v=1";
 
-const TAU = 2 * Math.PI;
+const TAU = Math.PI * 2;
+const shades = 12;
+const colors = ["#58e9fa", "#9a8ee7", "#d1faff"];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+function disc(context, x, y, radius) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, TAU);
+}
+
+function paintBody(context, x, y, radius) {
+  const air = context.createRadialGradient(x, y, radius * .86, x, y, radius * 1.24);
+  air.addColorStop(0, "#426bff00");
+  air.addColorStop(.36, "#486aff58");
+  air.addColorStop(.51, "#4560e326");
+  air.addColorStop(1, "#5a46ae00");
+  context.fillStyle = air;
+  disc(context, x, y, radius * 1.24);
+  context.fill();
+
+  const ocean = context.createRadialGradient(x - radius * .43, y - radius * .43, 0,
+    x - radius * .18, y - radius * .17, radius * 1.12);
+  ocean.addColorStop(0, "#193650");
+  ocean.addColorStop(.58, "#121b32");
+  ocean.addColorStop(1, "#0a0b1b");
+  context.fillStyle = ocean;
+  disc(context, x, y, radius);
+  context.fill();
+
+  const rim = context.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+  rim.addColorStop(0, "#87f0fa");
+  rim.addColorStop(.47, "#5479ca");
+  rim.addColorStop(1, "#6450a7");
+  context.strokeStyle = rim;
+  context.lineWidth = radius < 150 ? .85 : 1.12;
+  context.stroke();
+
+  context.beginPath();
+  context.arc(x, y, radius + .3, -2.95, -1.48);
+  context.strokeStyle = "#8cebf6";
+  context.globalAlpha = .59;
+  context.lineWidth = radius < 150 ? 1 : 1.55;
+  context.stroke();
+  context.globalAlpha = 1;
+}
+
 export function createGlobeSurface() {
-  const map = createGlobeMap();
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  let image;
-  let coordinates;
-  let points;
-  let longitude;
-  let latitude;
-  let ocean;
-  let light;
-  let size;
-  let lastPitch;
+  const points = createGlobePoints(matchMedia("(max-width: 700px)").matches ? 5550 : 9650);
+  const bins = Array.from({ length: colors.length * shades }, () => []);
 
-  function resize(diameter) {
-    size = Math.max(2, Math.round(diameter * 1.11));
-    canvas.width = canvas.height = size;
-    image = context.createImageData(size, size);
-    const radius = diameter / 2;
-    const xyz = [];
-    const indices = [];
-    const sea = [];
-    const illumination = [];
+  function paint(context, x, y, radius, yaw, pitch) {
+    paintBody(context, x, y, radius);
 
-    for (let row = 0; row < size; row++) {
-      const y = (size / 2 - (row + .5)) / radius;
-      for (let column = 0; column < size; column++) {
-        const x = (column + .5 - size / 2) / radius;
-        const r = Math.hypot(x, y);
-        const offset = 4 * (row * size + column);
-        if (r > 1) {
-          const rimLight = clamp((-.78 * x + .47 * y) * .85 + .31, 0, 1);
-          const distance = r - 1;
-          const halo = .08 * Math.exp(-distance / .022) + .68 * Math.exp(-distance / .004);
-          image.data[offset] = 94;
-          image.data[offset + 1] = 206;
-          image.data[offset + 2] = 205;
-          image.data[offset + 3] = 255 * halo * rimLight;
-          continue;
+    const cosYaw = Math.cos(yaw);
+    const sinYaw = Math.sin(yaw);
+    const cosPitch = Math.cos(pitch);
+    const sinPitch = Math.sin(pitch);
+    const particleScale = clamp(radius / 240, .62, 1);
+    for (const [px, py, pz, color, strength, grain] of points) {
+      const east = px * cosYaw - pz * sinYaw;
+      const axis = pz * cosYaw + px * sinYaw;
+      const north = py * cosPitch - axis * sinPitch;
+      const depth = py * sinPitch + axis * cosPitch;
+      if (depth < 0) continue;
+
+      const light = clamp(-.69 * east + .45 * north + .54 * depth + .16, 0, 1);
+      const shade = Math.round(clamp(strength * (.36 + .70 * light), 0, 1) * (shades - 1));
+      const size = particleScale * (.62 + grain * .42 + shade * .072);
+      bins[color * shades + shade].push(x + east * radius, y - north * radius, size);
+    }
+
+    for (let color = 0; color < colors.length; color++) {
+      context.fillStyle = colors[color];
+      for (let shade = 0; shade < shades; shade++) {
+        const bin = bins[color * shades + shade];
+        if (!bin.length) continue;
+        if (color !== 1 && shade >= 7) {
+          context.globalAlpha = .055 + (shade - 7) * .014;
+          context.beginPath();
+          for (let index = 0; index < bin.length; index += 3) {
+            const size = bin[index + 2] * 1.85;
+            context.rect(bin[index] - size / 2, bin[index + 1] - size / 2, size, size);
+          }
+          context.fill();
         }
-
-        const z = Math.sqrt(Math.max(0, 1 - r * r));
-        const incidence = -.78 * x + .47 * y + .38 * z;
-        const daylight = clamp((incidence + .13) / 1.04, 0, 1);
-        const limb = Math.pow(1 - z, 5) * clamp((incidence + .11) * 1.28, 0, 1);
-        const reflection = Math.pow(Math.max(0, -.32 * x + .18 * y + .93 * z), 13);
-        xyz.push(x, y, z);
-        indices.push(offset);
-        illumination.push(daylight);
-        sea.push(9 + 19 * daylight + 11 * limb,
-          14 + 36 * daylight + 45 * limb + 3 * reflection,
-          26 + 48 * daylight + 45 * limb + 6 * reflection);
-        image.data[offset + 3] = 255 * clamp((1 - r) * radius * 1.6 + .35, 0, 1);
+        context.globalAlpha = .038 + shade * .078;
+        context.beginPath();
+        for (let index = 0; index < bin.length; index += 3) {
+          const size = bin[index + 2];
+          context.rect(bin[index] - size / 2, bin[index + 1] - size / 2, size, size);
+        }
+        context.fill();
+        bin.length = 0;
       }
     }
-
-    coordinates = new Float32Array(xyz);
-    points = new Uint32Array(indices);
-    ocean = new Float32Array(sea);
-    light = new Float32Array(illumination);
-    longitude = new Float32Array(points.length);
-    latitude = new Uint32Array(points.length);
-    lastPitch = undefined;
+    context.globalAlpha = 1;
   }
 
-  function tilt(pitch) {
-    const cos = Math.cos(pitch);
-    const sin = Math.sin(pitch);
-    for (let index = 0; index < points.length; index++) {
-      const x = coordinates[3 * index];
-      const y = coordinates[3 * index + 1];
-      const z = coordinates[3 * index + 2];
-      const phi = Math.asin(clamp(y * cos + z * sin, -1, 1));
-      const lambda = Math.atan2(x, z * cos - y * sin);
-      latitude[index] = clamp(Math.round((.5 - phi / Math.PI) * map.height), 0, map.height - 1) * map.width;
-      longitude[index] = (lambda / TAU + .5) * map.width;
-    }
-    lastPitch = pitch;
-  }
-
-  function paint(target, x, y, radius, yaw, pitch) {
-    if (pitch !== lastPitch) tilt(pitch);
-    const rotation = (yaw / TAU + 1) * map.width;
-    const { pixels, width } = map;
-    const data = image.data;
-    for (let index = 0; index < points.length; index++) {
-      const sample = (latitude[index] + ((longitude[index] + rotation) & (width - 1))) * 4;
-      const land = pixels[sample] / 255;
-      const dots = pixels[sample + 1] / 255;
-      const coast = pixels[sample + 2] / 255;
-      const day = light[index];
-      const shore = coast * (11 + 31 * day);
-      const texture = dots * (8 + 42 * day);
-      const output = points[index];
-      const background = index * 3;
-      data[output] = ocean[background] + land * (11 + 27 * day) + shore + texture;
-      data[output + 1] = ocean[background + 1] + land * (15 + 31 * day) + shore * 1.35 + texture * 1.48;
-      data[output + 2] = ocean[background + 2] + land * (18 + 11 * day) + shore * 1.36 + texture * 1.49;
-    }
-    context.putImageData(image, 0, 0);
-    const diameter = radius * 2 * 1.11;
-    target.drawImage(canvas, x - diameter / 2, y - diameter / 2, diameter, diameter);
-  }
-
-  return { resize, paint };
+  return { paint };
 }

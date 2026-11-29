@@ -41,7 +41,7 @@
   width: var(--globe-diameter);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url("world/earth-preview.webp") center / 111% no-repeat,
+  background: url("world/earth-preview.webp?v=2") center / 111% no-repeat,
     radial-gradient(circle at 22% 22%, #274760, #101d2e 48%, #0a1020 80%);
   box-shadow: -.25rem -.25rem 2.5rem #5ed0d225;
 }
