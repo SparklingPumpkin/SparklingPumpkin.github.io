@@ -1,55 +1,64 @@
-.education-page { --reading-accent: #a3bddb; }
+.education-page { --accent: #a9bcd6; }
+.education { margin-top: clamp(1.1rem, 4vh, 2.6rem); }
+.education .display-title { margin-bottom: clamp(1.4rem, 4vh, 2.6rem); }
 
-.education-timeline {
-  --rail-offset: clamp(17px, 3.4vw, 33px);
-  --marker-top: clamp(1.65rem, 3.5vw, 2.85rem);
-  --stop-gap: clamp(.85rem, 2vh, 1.4rem);
+/* One orbit: a track on the left, the two stops, and the morphing
+   formula-to-network drawing beside them on wide screens. */
+.orbit-path {
+  --track: clamp(2.2rem, 5vw, 4rem);
+  position: relative;
   display: grid;
-  gap: var(--stop-gap);
-  margin: 0;
-  padding: 0;
-  padding-inline-start: var(--rail-offset);
-  list-style: none;
+  grid-template-columns: var(--track) minmax(0, 1.15fr) minmax(0, .85fr);
+  column-gap: clamp(.8rem, 2.4vw, 2rem);
 }
+.track { position: absolute; inset: 0 auto 0 0; width: var(--track); height: 100%; overflow: visible; pointer-events: none; }
+.track path { fill: none; stroke-linecap: round; }
+.track-base { stroke: rgba(169, 188, 214, .28); stroke-width: 1; stroke-dasharray: 2 7; }
+.track-lit { stroke: var(--cyan); stroke-width: 1.4; filter: drop-shadow(0 0 4px rgba(111, 243, 230, .6)); }
+.track-dot { fill: #e4fffb; filter: drop-shadow(0 0 6px var(--cyan)) drop-shadow(0 0 14px rgba(111, 243, 230, .6)); }
 
-.education-stop { position: relative; }
-.education-stop:first-child::before {
-  content: "";
+.stops { grid-column: 2; margin: 0; padding: 0; list-style: none; }
+.stop { position: relative; }
+.stop + .stop { margin-top: clamp(14rem, 42vh, 24rem); }
+.stop-marker {
   position: absolute;
-  inset-block-start: calc(var(--marker-top) + 5px);
-  inset-inline-start: calc(5px - var(--rail-offset));
-  width: 1px;
-  height: calc(100% + var(--stop-gap));
-  background: #56718a;
-}
-
-.education-stop::after {
-  content: "";
-  position: absolute;
-  inset-block-start: var(--marker-top);
-  inset-inline-start: calc(-1 * var(--rail-offset));
-  width: 11px;
-  height: 11px;
-  border: 1px solid var(--reading-accent);
+  top: clamp(1.4rem, 3vw, 2.2rem);
+  left: calc(-1 * (var(--track) / 2) - clamp(.8rem, 2.4vw, 2rem) - 6px);
+  width: 12px;
+  height: 12px;
+  border: 1px solid #a9bcd6;
   border-radius: 50%;
-  background: #192534;
+  background: #0b1222;
+}
+.stop-current .stop-marker { border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+
+.stop-card { display: grid; gap: .55rem; padding: clamp(1.2rem, 3.2vw, 2.4rem); }
+.stop-period { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+.stop-status { display: inline-flex; align-items: center; gap: .55rem; color: var(--muted); font-size: .8125rem; }
+.stop-current .stop-status { color: var(--ink); }
+.stop-card h2 { font: 400 min(clamp(2rem, 4.2vw, 3.6rem), 12vw)/1.02 var(--display); letter-spacing: -.015em; }
+.stop-degree { color: #cfd9e2; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.5; }
+
+/* "Currently enrolled": a steadily breathing cyan dot. */
+.breathing-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+.morph { pointer-events: none; }
+.morph canvas { display: block; width: 100%; height: 100%; }
+.morph-side { grid-column: 3; grid-row: 1; align-self: start; position: sticky; top: 14vh; height: min(62vh, 30rem); }
+.morph-inline { display: none; }
+
+@media (max-width: 52rem) {
+  .orbit-path { grid-template-columns: var(--track) minmax(0, 1fr); }
+  .morph-side { display: none; }
+  .morph-inline { display: block; height: clamp(12rem, 52vw, 17rem); margin-top: clamp(1.5rem, 6vh, 3rem); }
+  .stop + .stop { margin-top: clamp(1.5rem, 6vh, 3rem); }
 }
 
-.education-stop:last-child::after {
-  background: var(--reading-accent);
-  box-shadow: 0 0 .8rem #8cabc56b;
+@media (prefers-reduced-motion: no-preference) {
+  .breathing-dot, .stop-current .stop-marker { animation: breathe 2.8s ease-in-out infinite; }
+  [data-motion="paused"] :is(.breathing-dot, .stop-current .stop-marker) { animation-play-state: paused; }
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 4px rgba(111, 243, 230, .5); opacity: .75; }
+    50% { box-shadow: 0 0 16px var(--cyan), 0 0 30px rgba(111, 243, 230, .35); opacity: 1; }
+  }
 }
-
-.education-stop .timeline-entry { border-inline-start-width: 1px; }
-.education-stop .timeline-details h2 {
-  font-size: min(clamp(1.8rem, 4vw, 3.65rem), 13vw);
-  line-height: 1.05;
-}
-
-.education-status {
-  margin-top: .38rem;
-  color: var(--muted);
-  font: 400 .8125rem/1.4 Inter, system-ui, sans-serif;
-}
-
-.education-stop:last-child .education-status { color: var(--ink); }

@@ -8,64 +8,83 @@
   <link rel="canonical" href="https://sparklingpumpkin.github.io/education/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=15">
-  <link rel="stylesheet" href="../assets/sections.css?v=1">
-  <link rel="stylesheet" href="../assets/reading.css?v=1">
-  <link rel="stylesheet" href="../assets/education.css?v=1">
+  <link rel="stylesheet" href="../assets/skeleton.css?v=2">
+  <link rel="stylesheet" href="../assets/education.css?v=2">
   <script>
     try {
+      const root = document.documentElement;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const dive = JSON.parse(sessionStorage.getItem("distill:dive"));
-      if (dive && Date.now() - dive.at < 4000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("arriving");
-        document.documentElement.style.setProperty("--arrive", dive.color);
+      if (dive && Date.now() - dive.at < 4000 && !still) {
+        root.classList.add("arriving");
+        root.style.setProperty("--arrive", dive.color);
+      }
+      // Reveal on scroll only when scripts run; never leave text hidden.
+      if (!still) {
+        root.classList.add("reveal-ready");
+        setTimeout(() => { if (!root.classList.contains("reveal-live")) root.classList.remove("reveal-ready"); }, 2500);
       }
     } catch {}
   </script>
   <script src="../assets/transition.js?v=1" type="module"></script>
+  <script src="../assets/education.js?v=1" type="module"></script>
   <title>Education — Jianan Fu</title>
 </head>
-<body class="reading-page education-page">
+<body class="page education-page">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="shell site-header section-header">
-    <a class="brand" href="../" aria-label="Jianan Fu, home">Jianan Fu</a>
-    <nav class="section-nav" aria-label="Portfolio sections">
+  <header class="shell topbar">
+    <a class="home-link" href="../" aria-label="Jianan Fu, home">
+      <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="13" cy="13" r="10.5"/><ellipse cx="13" cy="13" rx="4.6" ry="10.5"/><path d="M2.8 9.5h20.4M2.8 16.5h20.4"/></svg>
+      <span>Jianan Fu</span>
+    </a>
+    <nav aria-label="Portfolio sections">
       <a href="../research/">Research</a>
       <a href="../experience/">Experience</a>
       <a href="../education/" aria-current="page">Education</a>
       <a href="../beyond-research/">Beyond Research</a>
     </nav>
   </header>
-  <main class="shell section" id="main" tabindex="-1">
-    <h1 class="page-title">Education</h1>
-    <ol class="education-timeline" aria-label="Education timeline" role="list">
-      <li class="education-stop">
-        <article class="timeline-entry" aria-labelledby="zjut-title">
-          <div class="timeline-period">
-            <p><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time></p>
-            <p class="education-status">Completed</p>
-          </div>
-          <div class="timeline-details">
+  <main class="shell education" id="main" tabindex="-1">
+    <h1 class="display-title" data-reveal>Education</h1>
+    <div class="orbit-path">
+      <svg class="track" aria-hidden="true"><path class="track-base"/><path class="track-lit"/><circle class="track-dot" r="4.5"/></svg>
+      <ol class="stops" aria-label="Education timeline" role="list">
+        <li class="stop stop-done">
+          <span class="stop-marker" aria-hidden="true"></span>
+          <article class="stop-card glass" aria-labelledby="zjut-title" data-reveal>
+            <div class="stop-period">
+              <p class="eyebrow"><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time></p>
+              <p class="stop-status">Completed</p>
+            </div>
             <h2 id="zjut-title">Zhejiang University of Technology</h2>
-            <p class="timeline-subtitle">Bachelor’s in Mathematics and Applied Mathematics</p>
-          </div>
-        </article>
-      </li>
-      <li class="education-stop">
-        <article class="timeline-entry" aria-labelledby="shu-title">
-          <div class="timeline-period">
-            <p><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
-            <p class="education-status">Currently enrolled.</p>
-          </div>
-          <div class="timeline-details">
+            <p class="stop-degree">Bachelor’s in Mathematics and Applied Mathematics</p>
+          </article>
+          <div class="morph morph-inline" aria-hidden="true"><canvas></canvas></div>
+        </li>
+        <li class="stop stop-current">
+          <span class="stop-marker" aria-hidden="true"></span>
+          <article class="stop-card glass" aria-labelledby="shu-title" data-reveal>
+            <div class="stop-period">
+              <p class="eyebrow"><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
+              <p class="stop-status"><span class="breathing-dot" aria-hidden="true"></span>Currently enrolled.</p>
+            </div>
             <h2 id="shu-title">Shanghai University</h2>
-            <p class="timeline-subtitle">Master’s in Artificial Intelligence</p>
-          </div>
-        </article>
-      </li>
-    </ol>
+            <p class="stop-degree">Master’s in Artificial Intelligence</p>
+          </article>
+        </li>
+      </ol>
+      <div class="morph morph-side" aria-hidden="true"><canvas></canvas></div>
+    </div>
+    <a class="next-star glass" href="../beyond-research/" data-planet="3" style="--next: #b48cff" data-reveal>
+      <span><span class="eyebrow">Next star</span><strong>Beyond Research</strong></span>
+      <span class="next-planet" aria-hidden="true"></span>
+    </a>
   </main>
-  <footer class="shell section-footer">
-    <a class="back-link" href="../"><span aria-hidden="true">←</span> Back to home</a>
+  <footer class="shell page-footer">
+    <a class="back-link draw-link" href="../"><span aria-hidden="true">←</span> <span class="link-text">Back to home</span></a>
+    <button type="button" class="motion-toggle" hidden><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
   </footer>
 </body>
 </html>
