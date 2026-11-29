@@ -213,42 +213,6 @@
   padding-block: .25rem clamp(1rem, 3vh, 2.125rem);
 }
 
-.motion-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  max-width: 100%;
-  min-height: 44px;
-  padding: .35rem .75rem;
-  border: 1px solid rgba(255, 255, 255, .05);
-  border-radius: var(--radius);
-  background: rgba(10, 16, 34, .18);
-  color: rgba(230, 237, 242, .56);
-  font: 400 .6875rem/1.2 var(--mono);
-  letter-spacing: .14em;
-  text-align: start;
-  text-transform: uppercase;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-
-.motion-toggle:hover:not(:disabled) { border-color: rgba(111, 243, 230, .35); color: var(--cyan); }
-.motion-toggle:disabled { opacity: .74; }
-
-.motion-icon {
-  flex: none;
-  width: .62rem;
-  height: .62rem;
-  border-left: .55rem solid currentColor;
-  border-block: .31rem solid transparent;
-}
-
-[data-playing="true"] .motion-icon {
-  width: .47rem;
-  border: 0;
-  border-inline: 2px solid currentColor;
-}
-
 /* Custom cursor, precise pointers only. */
 .has-cursor, .has-cursor * { cursor: none !important; }
 .cursor { position: fixed; z-index: 90; inset: 0 auto auto 0; pointer-events: none; opacity: 0; transition: opacity .2s; }

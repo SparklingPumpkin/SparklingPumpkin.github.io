@@ -19,7 +19,9 @@ const store = {
 
 const entry = root.dataset.entry || "none";
 const saved = store.get(STATE_KEY);
+// One pause setting for the whole site (also read by the section pages).
 let paused = entry === "return" && !!saved?.paused;
+try { paused ||= sessionStorage.getItem("distill:paused") === "1"; } catch { /* private mode */ }
 let renderer;
 let diving = false;
 
@@ -97,7 +99,7 @@ async function loadGlobe() {
   const requested = new URLSearchParams(location.search).get("renderer");
   try {
     if (requested !== "2d") {
-      const { createGlRenderer } = await import("./globe-gl.js?v=3");
+      const { createGlRenderer } = await import("./globe-gl.js?v=4");
       renderer = createGlRenderer(sky, surface, {
         ambient: playing, onGesture: dismissHint, intro: entry, title,
         planets: planets.map(({ star }) => ({ star })),
@@ -310,6 +312,7 @@ motionButton.addEventListener("click", () => {
   paused = !paused;
   updateMotion();
   saveState();
+  try { sessionStorage.setItem("distill:paused", paused ? "1" : "0"); } catch { /* private mode */ }
 });
 updateMotion();
 loadGlobe().then(() => { if (entry === "return") settleReturn(false); });

@@ -4,75 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070d">
-  <meta name="description" content="Jianan Fu’s research on open-vocabulary 3D scene understanding and controllable 3D scene generation.">
+  <meta name="description" content="Jianan Fu’s research: MSR-3D, and two submitted papers on 3D graphics and driving simulation.">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/research/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=13">
-  <link rel="stylesheet" href="../assets/sections.css?v=1">
-  <link rel="stylesheet" href="../assets/research.css?v=2">
+  <link rel="preload" href="../assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css?v=15">
+  <link rel="stylesheet" href="../assets/skeleton.css?v=1">
+  <link rel="stylesheet" href="../assets/research.css?v=3">
   <script>
     try {
+      const root = document.documentElement;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const dive = JSON.parse(sessionStorage.getItem("distill:dive"));
-      if (dive && Date.now() - dive.at < 4000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("arriving");
-        document.documentElement.style.setProperty("--arrive", dive.color);
+      if (dive && Date.now() - dive.at < 4000 && !still) {
+        root.classList.add("arriving");
+        root.style.setProperty("--arrive", dive.color);
+      }
+      // Reveal on scroll only when scripts run; never leave text hidden.
+      if (!still) {
+        root.classList.add("reveal-ready");
+        setTimeout(() => { if (!root.classList.contains("reveal-live")) root.classList.remove("reveal-ready"); }, 2500);
       }
     } catch {}
   </script>
   <script src="../assets/transition.js?v=1" type="module"></script>
+  <script src="../assets/research.js?v=1" type="module"></script>
   <title>Research — Jianan Fu</title>
 </head>
-<body class="research-page">
+<body class="page research-page">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="shell site-header section-header">
-    <a class="brand" href="../" aria-label="Jianan Fu, home">Jianan Fu</a>
-    <nav class="section-nav" aria-label="Portfolio sections">
+  <header class="shell topbar">
+    <a class="home-link" href="../" aria-label="Jianan Fu, home">
+      <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="13" cy="13" r="10.5"/><ellipse cx="13" cy="13" rx="4.6" ry="10.5"/><path d="M2.8 9.5h20.4M2.8 16.5h20.4"/></svg>
+      <span>Jianan Fu</span>
+    </a>
+    <nav aria-label="Portfolio sections">
       <a href="../research/" aria-current="page">Research</a>
       <a href="../experience/">Experience</a>
       <a href="../education/">Education</a>
       <a href="../beyond-research/">Beyond Research</a>
     </nav>
   </header>
-  <main class="shell section" id="main" tabindex="-1">
-    <div class="research-heading">
-      <h1>Research</h1>
-      <p class="section-intro">How do you find an object in a 3D scene using ordinary language?</p>
-    </div>
-    <article class="entry entry-featured research-feature" aria-labelledby="msr-title">
-      <div class="publication-lead">
-        <div class="publication-details">
-          <p class="entry-meta">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
-          <h2 id="msr-title">MSR-3D</h2>
-          <p class="entry-subtitle">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
-          <div class="entry-links">
-            <a class="paper-link" href="https://openreview.net/pdf?id=J3HWf1ltem">Paper <span aria-hidden="true">↗</span></a>
-            <a href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <figure class="publication-example">
+  <main class="shell research" id="main" tabindex="-1">
+    <h1 class="display-title" data-reveal>Research</h1>
+
+    <article class="paper paper-feature glass" aria-labelledby="msr-title" data-reveal>
+      <div class="scene-stage" aria-hidden="true">
+        <canvas></canvas>
+        <p class="query"><span class="query-label">Query</span><span class="query-text"></span><span class="caret"></span></p>
+      </div>
+      <div class="paper-copy">
+        <p class="eyebrow">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
+        <h2 id="msr-title"><a class="paper-link" href="https://sparklingpumpkin.github.io/MSR-3D/">MSR-3D<span class="visually-hidden">, project page</span></a></h2>
+        <p class="paper-summary">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+        <figure class="paper-figure">
           <!-- Poster from the public MSR-3D project page, converted to WebP. -->
           <img src="../assets/research/msr-3d-orange-cat.webp" width="1280" height="720" alt="A reconstructed tabletop scene with the orange cat figurine highlighted and the other objects dimmed.">
           <figcaption><span>Query</span> “orange cat”</figcaption>
         </figure>
       </div>
-      <div class="publication-findings">
-        <p>MSR-3D combines evidence from 2D segmentation and rendered masks of segmented 3D objects. It groups observations across views into compact semantic modes and learns to match them to text queries.</p>
-        <p class="entry-result">On the full 67-query LERF-OVS benchmark, MSR-3D achieved <strong>64.70% scene-averaged mIoU</strong>, compared with 58.01% for OpenSplat3D.</p>
-      </div>
     </article>
-    <ul class="submissions">
-      <li>3D graphics — <span>Submitted to AAAI</span></li>
-      <li>Driving simulation — <span>Submitted to CVPR 2027</span></li>
-    </ul>
-    <article class="entry" aria-labelledby="scene-title">
-      <p class="entry-meta">Algorithm contributor <span aria-hidden="true">·</span> Shanghai University</p>
-      <h2 id="scene-title">Controllable 3D scene generation</h2>
-      <p>I worked on a 3D Gaussian Splatting pipeline for generating navigable scenes from a text prompt or one reference image. I constrained Gaussian growth with an initial point cloud and projected sparse depth from earlier views to improve consistency as the camera moved.</p>
-    </article>
+
+    <div class="paper-row">
+      <article class="paper paper-static glass" aria-labelledby="aaai-title" data-reveal>
+        <canvas class="paper-ambient" data-scene="surface" aria-hidden="true"></canvas>
+        <p class="eyebrow">Submitted to AAAI</p>
+        <h2 id="aaai-title">Surface Detail in 3D Graphics</h2>
+        <p>How can a 3D surface retain fine visual details when viewed from a new angle? This work explores that question for mesh-based scenes.</p>
+      </article>
+      <article class="paper paper-static glass" aria-labelledby="cvpr-title" data-reveal>
+        <canvas class="paper-ambient" data-scene="road" aria-hidden="true"></canvas>
+        <p class="eyebrow">Submitted to CVPR 2027</p>
+        <h2 id="cvpr-title">Reconstructing Scenes for Driving Simulation</h2>
+        <p>This work explores how to reconstruct changing road scenes for use in driving simulators.</p>
+      </article>
+    </div>
+
+    <a class="next-star glass" href="../experience/" data-planet="1" style="--next: #8ab4ff" data-reveal>
+      <span><span class="eyebrow">Next star</span><strong>Experience</strong></span>
+      <span class="next-planet" aria-hidden="true"></span>
+    </a>
   </main>
-  <footer class="shell section-footer">
-    <a class="back-link" href="../"><span aria-hidden="true">←</span> Back to home</a>
+  <footer class="shell page-footer">
+    <a class="back-link draw-link" href="../"><span aria-hidden="true">←</span> <span class="link-text">Back to home</span></a>
+    <button type="button" class="motion-toggle" hidden><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
   </footer>
 </body>
 </html>

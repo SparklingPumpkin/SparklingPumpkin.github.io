@@ -4,7 +4,7 @@
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
 import { PARTICLES, BODY, SPRITES, STARS, STREAKS, NEBULA } from "./globe-shaders.js?v=2";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=2";
-import { PLANETS, SPAN } from "./planet-shaders.js?v=2";
+import { PLANETS, SPAN } from "./planet-shaders.js?v=3";
 import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=2";
 import { createGlobeMotion, rotation } from "./globe-motion.js?v=1";
 

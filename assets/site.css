@@ -126,6 +126,43 @@ body::after {
 .credits p { margin-top: 1.25rem; color: var(--muted); line-height: 1.65; }
 .credits a { color: var(--cyan); }
 
+/* Pause control for ambient motion (home and section pages). */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .35rem .75rem;
+  border: 1px solid rgba(255, 255, 255, .05);
+  border-radius: var(--radius);
+  background: rgba(10, 16, 34, .18);
+  color: rgba(230, 237, 242, .56);
+  font: 400 .6875rem/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-align: start;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.motion-toggle:hover:not(:disabled) { border-color: rgba(111, 243, 230, .35); color: var(--cyan); }
+.motion-toggle:disabled { opacity: .74; }
+
+.motion-icon {
+  flex: none;
+  width: .62rem;
+  height: .62rem;
+  border-left: .55rem solid currentColor;
+  border-block: .31rem solid transparent;
+}
+
+[data-playing="true"] .motion-icon {
+  width: .47rem;
+  border: 0;
+  border-inline: 2px solid currentColor;
+}
+
 /* Section colour veil. On the home page it grows from the planet; on arrival
    it shrinks to the centre. The edge is feathered (~70 px) and carries a
    slight RGB split. --r is registered so the radius itself can transition. */
@@ -137,12 +174,12 @@ body::after {
   z-index: 80;
   inset: 0;
   background:
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 38px)),
-      rgba(255, 86, 150, .3) max(0px, calc(var(--r) - 27px)), transparent max(0px, calc(var(--r) - 16px))),
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 34px)),
-      color-mix(in oklab, var(--color, #6ff3e6) 70%, transparent) max(0px, calc(var(--r) - 15px)), transparent var(--r)),
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 16px)),
-      rgba(110, 140, 255, .3) max(0px, calc(var(--r) - 4px)), transparent calc(var(--r) + 8px)),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 44px)),
+      rgba(255, 86, 150, .16) max(0px, calc(var(--r) - 28px)), transparent max(0px, calc(var(--r) - 12px))),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 25px)),
+      color-mix(in oklab, var(--color, #6ff3e6) 42%, transparent) max(0px, calc(var(--r) - 15px)), transparent max(0px, calc(var(--r) - 5px))),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 18px)),
+      rgba(110, 140, 255, .16) max(0px, calc(var(--r) - 3px)), transparent calc(var(--r) + 12px)),
     radial-gradient(circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--tint) var(--fill), transparent) max(0px, calc(var(--r) - 72px)), transparent var(--r));
   pointer-events: none;
 }

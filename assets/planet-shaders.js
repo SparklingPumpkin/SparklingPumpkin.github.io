@@ -42,14 +42,22 @@ vec4 finish(vec3 body, float inside, vec3 glow) {
 `;
 
 const RESEARCH = `${COMMON}
+float cloud(vec2 uv) {
+  vec2 cell = floor(uv);
+  float pick = step(0.42, hash(cell));
+  return smoothstep(0.32, 0.05, length(fract(uv) - 0.5 + (hash(cell + 3.1) - 0.5) * 0.3)) * pick;
+}
 void main() {
   SETUP
   vec3 cyan = vec3(0.435, 0.953, 0.902);
   float diffuse = clamp(dot(n, normalize(vec3(-0.6, 0.55, 0.6))), 0.0, 1.0);
-  vec2 uv = vec2(atan(n.x, n.z) + uTime * 0.18, asin(clamp(n.y, -1.0, 1.0))) * vec2(3.0, 3.4);
-  vec2 cell = floor(uv);
-  float pick = step(0.42, hash(cell));
-  float dots = smoothstep(0.32, 0.05, length(fract(uv) - 0.5 + (hash(cell + 3.1) - 0.5) * 0.3)) * pick;
+  // Level of detail: as the planet grows, subdivide into more, smaller points
+  // (cell size stays around 10 px, so points never exceed ~6 px).
+  vec2 base = vec2(atan(n.x, n.z) + uTime * 0.18, asin(clamp(n.y, -1.0, 1.0))) * vec2(3.0, 3.4);
+  float level = max(0.0, log2(uR / 36.0));
+  float lod = floor(level);
+  float blend = smoothstep(0.0, 1.0, fract(level));
+  float dots = mix(cloud(base * exp2(lod)), cloud(base * exp2(lod + 1.0)), blend);
   vec3 body = mix(vec3(0.02, 0.07, 0.09), vec3(0.12, 0.42, 0.45), diffuse);
   body += cyan * dots * (0.25 + diffuse * 0.75) * 0.9 + cyan * fresnel * 0.9;
   float a = atan(p.y, p.x) - uTime * 0.35;

@@ -120,7 +120,7 @@ test("section pages load directly, survive refresh and mark the current page", a
     const response = await page.goto(env.base + section + "/");
     assert.equal(response.status(), 200);
     await page.reload();
-    const current = await page.locator('.section-nav [aria-current="page"]').getAttribute("href");
+    const current = await page.locator('nav [aria-current="page"]').getAttribute("href");
     assert.equal(current, `../${section}/`);
   }
   assert.deepEqual(errors, []);

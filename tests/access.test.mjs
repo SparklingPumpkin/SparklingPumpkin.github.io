@@ -73,13 +73,15 @@ test("keyboard order reaches every control with a visible focus indicator", asyn
 test("approved facts are unchanged on the section pages", async () => {
   const { page, context } = await openPage(env.browser);
   await page.goto(env.base + "research/");
-  const research = await page.locator("main").innerText();
-  assert.match(research, /First author/);
-  assert.match(research, /MSR-3D/);
-  assert.equal(await page.locator('a[href="https://openreview.net/pdf?id=J3HWf1ltem"]').count(), 1);
-  assert.equal(await page.locator('a[href="https://sparklingpumpkin.github.io/MSR-3D/"]').count(), 1);
-  const submissions = await page.locator(".submissions li").allInnerTexts();
-  assert.deepEqual(submissions, ["3D graphics — Submitted to AAAI", "Driving simulation — Submitted to CVPR 2027"]);
+  const research = (await page.locator("main").textContent()).replace(/\s+/g, " ");
+  assert.match(research, /First author · NeurIPS 2026/);
+  assert.match(research, /Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints\./);
+  assert.match(research, /Surface Detail in 3D Graphics/);
+  assert.match(research, /Submitted to AAAI/);
+  assert.match(research, /How can a 3D surface retain fine visual details when viewed from a new angle\? This work explores that question for mesh-based scenes\./);
+  assert.match(research, /Reconstructing Scenes for Driving Simulation/);
+  assert.match(research, /Submitted to CVPR 2027/);
+  assert.match(research, /This work explores how to reconstruct changing road scenes for use in driving simulators\./);
   await page.goto(env.base + "experience/");
   assert.match(await page.locator("main").innerText(), /51WORLD/);
   await page.goto(env.base + "education/");
