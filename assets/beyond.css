@@ -1,0 +1,43 @@
+.beyond-page { --accent: var(--violet); }
+.beyond { margin-top: clamp(1.1rem, 4vh, 2.6rem); }
+.beyond-intro {
+  max-width: 34ch;
+  margin-top: .8rem;
+  color: #d5dde6;
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+  line-height: 1.45;
+}
+
+.pastime {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(1.2rem, 3vw, 2rem);
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+.pastime h2 { position: relative; z-index: 1; color: var(--violet); }
+
+/* Go: a faint 19-line board in perspective; stones of an opening fall slowly. */
+.pastime-go { min-height: clamp(16rem, 44vh, 26rem); }
+.go-board { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Digital drawing: an ink stroke follows the pointer and dries away. */
+.pastime-drawing { min-height: clamp(15rem, 38vh, 22rem); touch-action: pan-y; }
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.frames {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.6rem, 2vw, 1.2rem);
+  max-width: 40rem;
+  margin-top: clamp(1rem, 3vw, 1.8rem);
+}
+.frames span {
+  aspect-ratio: 4 / 5;
+  border: 1px dashed rgba(180, 140, 255, .22);
+  border-radius: 10px;
+  background: radial-gradient(circle at 30% 25%, rgba(180, 140, 255, .07), transparent 60%);
+}
+
+@media (max-width: 43rem) {
+  .frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+}
