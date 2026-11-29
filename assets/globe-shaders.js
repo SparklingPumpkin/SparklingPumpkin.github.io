@@ -1,6 +1,6 @@
 // GLSL for the home globe. Light comes from the upper left, matching the
 // original 2D renderer's shading term.
-import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=1";
+import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=2";
 
 const COLORS = `
 const vec3 CYAN = vec3(0.435, 0.953, 0.902);
@@ -21,6 +21,7 @@ uniform vec3 uPointer;
 uniform float uAlpha;
 uniform float uScale;
 uniform float uTime;
+uniform vec4 uTitle;
 out vec3 vColor;
 out float vFlare;
 ${COLORS}
@@ -49,27 +50,37 @@ void main() {
 
   float visible = smoothstep(-0.02, 0.1, depth) * smoothstep(0.0, 0.3, k);
   float fresnel = 1.0 - depth;
+  float dark = 1.0 - smoothstep(0.03, 0.22, light);
   float brightness;
   float size;
   vec3 color;
   vFlare = 0.0;
-  if (kind > 0.5 && kind < 1.5) {
-    brightness = 0.6 * strength * (0.3 + 0.7 * fresnel) * (0.45 + 0.55 * light);
+  if (kind > 2.5) {
+    // 15° graticule: barely there on the lit side, gives the night side volume.
+    brightness = 0.16 * (0.3 + 0.7 * fresnel) * (1.0 + 1.1 * dark);
+    color = mix(ICE, VIOLET, 0.3 * dark) * brightness;
+    size = 1.3;
+  } else if (kind > 0.5 && kind < 1.5) {
+    brightness = strength * (0.26 + 0.16 * fresnel) * (0.85 + 0.3 * light);
     color = ICE * brightness;
-    size = 1.5;
+    size = 1.8;
   } else {
-    float dark = 1.0 - smoothstep(0.03, 0.22, light);
-    visible *= mix(1.0, step(seed, 0.36), dark);
+    float keep = kind > 1.5 ? 0.72 : 0.36;
+    visible *= mix(1.0, step(seed, keep), dark);
     float shimmer = 0.92 + 0.08 * sin(uTime * (0.6 + seed * 1.3) + seed * 61.0);
-    brightness = strength * (0.16 + 1.25 * light) * shimmer * (0.38 + 0.62 * smoothstep(0.0, 0.55, depth)) + push * 0.9;
+    float grain = 0.62 + 0.76 * pow(fract(seed * 17.13), 1.6);
+    brightness = strength * (0.5 + 0.9 * light) * grain * shimmer * (0.34 + 0.66 * smoothstep(0.0, 0.6, depth)) + push * 0.9;
     float hot = smoothstep(0.55, 1.0, brightness) * (0.5 + 0.5 * coast);
     color = mix(CYAN * 0.86, vec3(0.92, 1.0, 0.99), hot * 0.7);
-    color = mix(color, ICE * 0.8, dark * 0.65);
-    color += VIOLET * pow(fresnel, 3.0) * dark * 0.45;
-    color *= brightness * 1.35;
-    size = 1.25 + seed * 0.6 + brightness * 0.9 + (kind > 1.5 ? 0.25 : 0.0);
-    vFlare = step(0.955, seed) * smoothstep(0.78, 0.95, brightness);
+    color = mix(color, ICE * 0.85, dark * 0.7);
+    color += VIOLET * pow(fresnel, 3.0) * dark * 0.5;
+    color *= brightness * 1.3;
+    size = 1.2 + seed * 0.55 + brightness * 0.8 + (kind > 1.5 ? 0.25 : 0.0);
+    vFlare = step(0.955, seed) * smoothstep(0.75, 0.95, brightness);
   }
+  // Keep "Distill the World" legible over the brightest land.
+  vec2 title = (screen - uTitle.xy) / max(uTitle.zw, vec2(1.0));
+  color *= mix(1.0, 0.55, 1.0 - smoothstep(0.55, 1.0, length(title)));
   vColor = color * visible * uAlpha;
   size *= uScale * (1.0 + vFlare * 2.2);
   gl_PointSize = visible > 0.001 ? size * uDpr : 0.0;
@@ -155,38 +166,75 @@ uniform float uTime;
 uniform float uDpr;
 uniform float uFade;
 out vec3 vColor;
+out float vFlare;
 ${COLORS}
 void main() {
   float layer = aStar.z, seed = aStar.w;
   vec2 pixel = aStar.xy * (uViewport + 40.0) - 20.0 + uParallax * (layer + 1.0) / 3.0;
+  vFlare = step(0.982, fract(seed * 11.0)) * step(0.5, layer);
   float twinkle = 0.62 + 0.38 * sin(uTime * (0.5 + seed * 1.8) + seed * 40.0);
-  float brightness = (0.22 + layer * 0.2) * (0.45 + 0.55 * fract(seed * 7.7)) * twinkle * uFade;
+  twinkle = mix(twinkle, 0.55 + 0.45 * sin(uTime * 0.7 + seed * 9.0), vFlare);
+  float brightness = (0.22 + layer * 0.2) * (0.45 + 0.55 * fract(seed * 7.7)) * twinkle * uFade * (1.0 + vFlare * 1.6);
   vColor = mix(ICE, vec3(0.9, 0.96, 1.0), fract(seed * 3.3)) * brightness;
-  gl_PointSize = (0.9 + layer * 0.55 + step(0.985, fract(seed * 11.0)) * 1.2) * uDpr * 1.6;
+  gl_PointSize = (0.9 + layer * 0.55) * uDpr * 1.6 * (1.0 + vFlare * 3.2);
+  gl_Position = vec4(pixel / uViewport * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
+}`, `
+in vec3 vColor;
+in float vFlare;
+out vec4 outColor;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float core = exp(-dot(c, c) * mix(5.0, 22.0, vFlare));
+  float rays = (max(0.0, 1.0 - abs(c.x) * 9.0) * (1.0 - abs(c.y)) +
+                max(0.0, 1.0 - abs(c.y) * 9.0) * (1.0 - abs(c.x))) * 0.5 * vFlare;
+  outColor = vec4(vColor * (core + rays), 0.0);
+}`];
+
+// Warp streaks during the dive: each star becomes a line pointing away from
+// the planet the camera is diving towards.
+export const STREAKS = [`
+in vec4 aStar;
+in float aEnd;
+uniform vec2 uViewport;
+uniform vec2 uParallax;
+uniform vec2 uFocus;
+uniform float uWarp;
+uniform float uFade;
+out vec3 vColor;
+${COLORS}
+void main() {
+  float layer = aStar.z, seed = aStar.w;
+  vec2 pixel = aStar.xy * (uViewport + 40.0) - 20.0 + uParallax * (layer + 1.0) / 3.0;
+  vec2 away = pixel - uFocus;
+  pixel += away * uWarp * (0.18 + 0.32 * layer) * aEnd;
+  float brightness = (0.3 + layer * 0.3) * (0.45 + 0.55 * fract(seed * 7.7)) * uFade * (1.0 + uWarp);
+  vColor = mix(ICE, vec3(0.9, 0.97, 1.0), fract(seed * 3.3)) * brightness * (1.0 - aEnd * 0.95);
   gl_Position = vec4(pixel / uViewport * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`, `
 in vec3 vColor;
 out vec4 outColor;
-void main() {
-  vec2 c = gl_PointCoord * 2.0 - 1.0;
-  outColor = vec4(vColor * exp(-dot(c, c) * 5.0), 0.0);
-}`];
+void main() { outColor = vec4(vColor, 0.0); }`];
 
+// Two faint, directional clouds: cyan behind the globe's lit upper left,
+// violet to the lower right, deep space between them.
 export const NEBULA = [FULLSCREEN_VERTEX, `
 in vec2 vUv;
 uniform vec2 uViewport;
+uniform vec2 uFocus;
 uniform float uTime;
 out vec4 outColor;
 ${NOISE}
 ${COLORS}
 void main() {
-  vec2 p = vUv * vec2(uViewport.x / uViewport.y, 1.0) * 1.5;
+  vec2 aspect = vec2(uViewport.x / uViewport.y, 1.0);
+  vec2 p = vUv * aspect * 1.5;
   float t = uTime * 0.012;
   float a = fbm(p + vec2(t, -t * 0.6));
   float b = fbm(p * 2.1 - a * 1.3 + vec2(-t * 0.8, t));
-  float density = smoothstep(0.42, 0.95, a * 0.55 + b * 0.6);
-  vec3 tint = mix(CYAN, VIOLET, smoothstep(0.3, 0.7, b));
-  tint = mix(vec3(dot(tint, vec3(0.33))), tint, 0.45);
-  float fade = smoothstep(1.25, 0.2, length(vUv - vec2(0.5, 0.45)) * 1.6);
-  outColor = vec4(tint * density * 0.12 * fade, 1.0);
+  float density = smoothstep(0.3, 0.95, a * 0.55 + b * 0.6);
+  vec2 q = (vUv - uFocus) * aspect;
+  float cyan = exp(-dot(q - vec2(-0.34, 0.22), q - vec2(-0.34, 0.22)) * 3.2);
+  float violet = exp(-dot(q - vec2(0.42, -0.3), q - vec2(0.42, -0.3)) * 3.0);
+  vec3 color = CYAN * cyan * 0.85 + VIOLET * violet;
+  outColor = vec4(color * density * 0.16, 1.0);
 }`];

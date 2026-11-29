@@ -1,6 +1,6 @@
 // One material per planet. Each quad spans SPAN planet radii; vLocal * SPAN
 // gives coordinates where the planet surface is the unit disc.
-import { QUAD_VERTEX, NOISE } from "./gl-core.js?v=1";
+import { QUAD_VERTEX, NOISE } from "./gl-core.js?v=2";
 
 export const SPAN = 3.2;
 
@@ -11,17 +11,22 @@ uniform float uTime;
 uniform float uHover;
 uniform float uFlash;
 uniform float uAlpha;
+uniform vec2 uToEarth;
 out vec4 outColor;
+float gFacing;
 const float TAU = 6.2831853;
 ${NOISE}
 vec2 rot(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 float line(float distance, float width) { return exp(-pow(distance * uR / width, 2.0)); }
 // Faint dashed orbit around the planet.
 float orbit(vec2 p, float d) {
-  float dash = step(0.45, fract(atan(p.y, p.x) / TAU * 40.0 + uTime * 0.01));
-  return line(d - 2.45, 0.55) * dash * (0.11 + uHover * 0.08);
+  float dash = step(0.45, fract(atan(p.y, p.x) / TAU * 32.0 + uTime * 0.01));
+  return line(d - 1.78, 0.55) * dash * (0.12 + uHover * 0.08);
 }
 vec4 finish(vec3 body, float inside, vec3 glow) {
+  // The side facing the Earth catches a little more light.
+  glow *= 0.72 + 0.75 * gFacing;
+  body *= 0.9 + 0.25 * gFacing;
   vec3 color = body * inside + glow * (1.0 - inside * 0.6);
   color += uFlash * (inside * 0.6 + glow * 0.8);
   return vec4(color, inside) * uAlpha;
@@ -32,7 +37,8 @@ vec4 finish(vec3 body, float inside, vec3 glow) {
   float inside = 1.0 - smoothstep(1.0 - 1.2 / uR, 1.0, d); \\
   vec3 n = vec3(p, sqrt(max(0.0, 1.0 - d * d))); \\
   float fresnel = pow(1.0 - n.z, 2.2); \\
-  float halo = exp(-max(0.0, d - 1.0) * 3.2) * (1.0 - step(d, 1.0) * 0.0);
+  float halo = exp(-max(0.0, d - 1.0) * 3.2); \
+  gFacing = smoothstep(-0.2, 1.0, dot(p / max(d, 1e-3), uToEarth));
 `;
 
 const RESEARCH = `${COMMON}

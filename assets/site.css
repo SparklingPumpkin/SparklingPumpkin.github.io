@@ -126,31 +126,45 @@ body::after {
 .credits p { margin-top: 1.25rem; color: var(--muted); line-height: 1.65; }
 .credits a { color: var(--cyan); }
 
-/* Section colour veil: grows from a planet on the home page and shrinks to
-   the centre on arrival. Both pages draw the same colours. */
-.dive {
-  --tint: color-mix(in oklab, var(--color, #6ff3e6) 16%, #05070d);
+/* Section colour veil. On the home page it grows from the planet; on arrival
+   it shrinks to the centre. The edge is feathered (~70 px) and carries a
+   slight RGB split. --r is registered so the radius itself can transition. */
+@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fill { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+.dive, .arriving body::before {
+  --tint: color-mix(in oklab, var(--color, #6ff3e6) 18%, #05070d);
   position: fixed;
   z-index: 80;
-  top: var(--y, 50vh);
-  left: var(--x, 50vw);
-  width: calc(var(--reach, 100vmax) * 2.8);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--tint) 76%, var(--color, #6ff3e6) 88%, transparent 100%);
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 38px)),
+      rgba(255, 86, 150, .3) max(0px, calc(var(--r) - 27px)), transparent max(0px, calc(var(--r) - 16px))),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 34px)),
+      color-mix(in oklab, var(--color, #6ff3e6) 70%, transparent) max(0px, calc(var(--r) - 15px)), transparent var(--r)),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 16px)),
+      rgba(110, 140, 255, .3) max(0px, calc(var(--r) - 4px)), transparent calc(var(--r) + 8px)),
+    radial-gradient(circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--tint) var(--fill), transparent) max(0px, calc(var(--r) - 72px)), transparent var(--r));
   pointer-events: none;
-  translate: -50% -50%;
 }
-.dive { scale: var(--start, 0); opacity: 0; }
-.dive::before {
+.dive { --r: var(--r0, 0px); --fill: 0%; opacity: 0; }
+.dive.is-expanding {
+  --r: calc(var(--reach, 100vmax) + 140px);
+  --fill: 100%;
+  opacity: 1;
+  transition: --r .46s cubic-bezier(.55, 0, .75, .2), --fill .4s cubic-bezier(.7, 0, .9, .5), opacity .1s;
+}
+/* The last beat: a short white-cyan flash before the page changes. */
+.dive::after, .arriving body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--color) 70%, white), var(--color) 70%, transparent);
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #f2fffd, #bff8f1 45%, color-mix(in oklab, var(--color, #6ff3e6) 60%, #e9fffc));
+  opacity: 0;
 }
-.dive.is-expanding { scale: 1; opacity: 1; transition: scale .52s cubic-bezier(.6, 0, .8, .2), opacity .08s; }
-.dive.is-expanding::before { opacity: 0; transition: opacity .42s cubic-bezier(.5, 0, .9, .4); }
+.dive.is-flashing::after { opacity: .9; transition: opacity .08s ease-out; }
+.arriving body::before { content: ""; --color: var(--arrive, #6ff3e6); --r: 85vmax; }
+.arriving.is-revealing body::before { --r: 0px; transition: --r .7s cubic-bezier(.45, 0, .2, 1); }
+.arriving body::after { content: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
@@ -162,21 +176,4 @@ body::after {
     60% { translate: -7px 20px; } 80% { translate: 19px 4px; } 100% { translate: 0 0; }
   }
 }
-.arriving body::before {
-  content: "";
-  --color: var(--arrive, #6ff3e6);
-  --tint: color-mix(in oklab, var(--color) 16%, #05070d);
-  position: fixed;
-  z-index: 80;
-  top: 50%;
-  left: 50%;
-  width: 300vmax;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--tint) 76%, var(--color) 88%, transparent 100%);
-  pointer-events: none;
-  translate: -50% -50%;
-}
-.arriving.is-revealing body::before { scale: 0; transition: scale .66s cubic-bezier(.5, 0, .2, 1); }
-
 @media (prefers-reduced-motion: reduce) { .dive, .arriving body::before { display: none; } }

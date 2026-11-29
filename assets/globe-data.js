@@ -178,6 +178,16 @@ export function createGlobeData({ land: targetLand, coastSpacing, gridStep }) {
     }
   }
 
+  // 15° graticule as fine dotted lines, drawn with the ocean set.
+  const dot = gridStep / 6;
+  for (let lat = -75; lat <= 75; lat += 15) {
+    const steps = Math.round(360 * Math.cos(lat * DEG) / dot);
+    for (let step = 0; step < steps; step++) push(ocean, -180 + step * 360 / steps, lat, 1, 0, 3);
+  }
+  for (let lon = -180; lon < 180; lon += 15) {
+    for (let lat = -84; lat <= 84; lat += dot) if (Math.abs(lat % 15) > dot * .6) push(ocean, lon, lat, 1, 0, 3);
+  }
+
   const data = new Float32Array(ocean.length + land.length);
   data.set(ocean);
   data.set(land, ocean.length);

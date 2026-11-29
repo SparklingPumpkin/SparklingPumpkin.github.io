@@ -1,11 +1,11 @@
 // WebGL2 renderer for the home sky: point cloud Earth, atmosphere, bloom,
 // star field, nebula, city lights, arcs and the four planets. Interaction
 // physics live in globe-motion.js and are shared with the 2D fallback.
-import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=1";
-import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=1";
-import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=1";
-import { PLANETS, SPAN } from "./planet-shaders.js?v=1";
-import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=1";
+import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
+import { PARTICLES, BODY, SPRITES, STARS, STREAKS, NEBULA } from "./globe-shaders.js?v=2";
+import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=2";
+import { PLANETS, SPAN } from "./planet-shaders.js?v=2";
+import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=2";
 import { createGlobeMotion, rotation } from "./globe-motion.js?v=1";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -35,6 +35,7 @@ export function createGlRenderer(canvas, surface, options) {
     body: createProgram(gl, ...BODY),
     sprites: createProgram(gl, ...SPRITES),
     stars: createProgram(gl, ...STARS),
+    streaks: createProgram(gl, ...STREAKS),
     nebula: createProgram(gl, ...NEBULA),
     bright: createProgram(gl, ...BRIGHT),
     blur: createProgram(gl, ...BLUR),
@@ -75,6 +76,16 @@ export function createGlRenderer(canvas, surface, options) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(starData), gl.STATIC_DRAW);
   attribute(programs.stars, "aStar", 4, 4, 0);
   const starCount = starData.length / 4;
+  const streakData = [];
+  for (let index = 0; index < starData.length; index += 4) {
+    for (const end of [0, 1]) streakData.push(starData[index], starData[index + 1], starData[index + 2], starData[index + 3], end);
+  }
+  const streakVao = gl.createVertexArray();
+  gl.bindVertexArray(streakVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(streakData), gl.STATIC_DRAW);
+  attribute(programs.streaks, "aStar", 4, 5, 0);
+  attribute(programs.streaks, "aEnd", 1, 5, 4);
 
   const sprites = new Float32Array(MAX_SPRITES * SPRITE_FLOATS);
   const spriteVao = gl.createVertexArray();
@@ -136,7 +147,8 @@ export function createGlRenderer(canvas, surface, options) {
   const parallax = { x: 0, y: 0 };
   const hover = planets.map(() => ({ target: 0, value: 0 }));
   const arcs = [];
-  let nextBurst = 2.6;
+  let nextBurst = 2.2;
+  let firstBurst = true;
   let meteor;
   let nextMeteor = 9 + random() * 8;
   const shanghai = toVector(...SHANGHAI);
@@ -154,7 +166,7 @@ export function createGlRenderer(canvas, surface, options) {
     request();
   }, { signal, passive: true });
   document.documentElement.addEventListener("pointerleave", () => { pointer.inside = false; request(); }, { signal });
-  addEventListener("scroll", () => request(), { signal, passive: true });
+  addEventListener("scroll", () => { nebulaFresh = false; request(); }, { signal, passive: true });
   addEventListener("resize", resize, { signal });
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener("visibilitychange", () => {
@@ -236,14 +248,22 @@ export function createGlRenderer(canvas, surface, options) {
     if (s.depth > .02) {
       const x = cx + s.east * r, y = cy - s.north * r;
       const vis = smooth(.02, .2, s.depth) * fade;
-      add(x, y, 26, CYAN, .3 * vis, .25);
-      add(x, y, 9, CYAN, 1.7 * vis, 0);
+      add(x, y, 40, CYAN, .42 * vis, .25);
+      add(x, y, 14, CYAN, 2.4 * vis, 0);
+      add(x, y, 16, CYAN, .9 * vis, 1);
       const phase = (clock % 4) / 4;
-      add(x, y, 10 + 48 * phase, CYAN, Math.pow(1 - phase, 1.6) * .95 * vis, 1);
+      add(x, y, 14 + 64 * phase, CYAN, Math.pow(1 - phase, 1.4) * 1.4 * vis, 1);
+      const echo = ((clock + .35) % 4) / 4;
+      add(x, y, 14 + 64 * echo, CYAN, Math.pow(1 - echo, 2.2) * .6 * vis, 1);
     }
 
     if (animated && clock >= nextBurst) {
-      const pool = targetsOfArcs.slice();
+      // The first burst flies to cities on the side facing the viewer.
+      const facing = targetsOfArcs.filter(target => project(target, yaw, pitch).depth > .15);
+      // Prefer the longer facing arcs so the first burst reads clearly.
+      const distance = target => -(target[0] * shanghai[0] + target[1] * shanghai[1] + target[2] * shanghai[2]);
+      const pool = (firstBurst && facing.length >= 3 ? facing.sort((x, y) => distance(y) - distance(x)).slice(0, 5) : targetsOfArcs).slice();
+      firstBurst = false;
       const count = 3 + Math.floor(random() * 3);
       for (let index = 0; index < count && pool.length; index++) {
         const target = pool.splice(Math.floor(random() * pool.length), 1)[0];
@@ -259,18 +279,23 @@ export function createGlRenderer(canvas, surface, options) {
       if (age < 0) continue;
       const head = easeOutCubic(age / 1.25);
       const life = smooth(0, .15, age) * (1 - smooth(1.4, 2.5, age)) * fade;
-      for (let step = 0; step <= 64; step++) {
-        const t = step / 64 * head;
+      for (let step = 0; step <= 110; step++) {
+        const t = step / 110 * head;
         const p = project(slerp(shanghai, arc.target, t), yaw, pitch, 1 + arc.height * Math.sin(Math.PI * t));
         if (p.depth < 0 && Math.hypot(p.east, p.north) < 1) continue;
-        const flow = smooth(.82, 1, (t * 5 - age * 1.4) % 1 + (t * 5 - age * 1.4 < 0 ? 1 : 0));
-        const tip = smooth(head - .06, head, t);
-        add(cx + p.east * r, cy - p.north * r, 2.2 + flow * 2 + tip * 3, CYAN, (.16 + .8 * flow + 1.1 * tip) * life, .25);
+        const phase = t * 5 - age * 1.4;
+        const flow = smooth(.8, 1, phase - Math.floor(phase));
+        const tail = smooth(head - .16, head, t);
+        add(cx + p.east * r, cy - p.north * r, 4.6 + flow * 3 + tail * 3.5, CYAN, (.5 + 1.2 * flow + 1.6 * tail) * life, .25);
+      }
+      if (head < 1) {
+        const p = project(slerp(shanghai, arc.target, head), yaw, pitch, 1 + arc.height * Math.sin(Math.PI * head));
+        if (p.depth > 0 || Math.hypot(p.east, p.north) > 1) add(cx + p.east * r, cy - p.north * r, 18, [.85, 1, .98], 2.8 * life, 0);
       }
       if (age > 1.25) {
         const p = project(arc.target, yaw, pitch);
         const phase = (age - 1.25) / 1.25;
-        if (p.depth > 0) add(cx + p.east * r, cy - p.north * r, 6 + 20 * phase, CYAN, (1 - phase) * .8 * life, 1);
+        if (p.depth > 0) add(cx + p.east * r, cy - p.north * r, 8 + 26 * phase, CYAN, (1 - phase) * 1.2 * life, 1);
       }
     }
     return { back, total: n };
@@ -379,10 +404,19 @@ export function createGlRenderer(canvas, surface, options) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    use(gl, programs.stars, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uTime: clock,
-      uDpr: dpr, uFade: smooth(0, .9, introSeconds) * fade });
-    gl.bindVertexArray(starVao);
-    gl.drawArrays(gl.POINTS, 0, starCount);
+    const starFade = smooth(0, .9, introSeconds) * (dive ? 1 : fade);
+    const warp = dive ? smooth(.33, .7, diveProgress) * .9 : 0;
+    if (warp > .01) {
+      use(gl, programs.streaks, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uFocus: diveCenter,
+        uWarp: warp, uFade: starFade });
+      gl.bindVertexArray(streakVao);
+      gl.drawArrays(gl.LINES, 0, starCount * 2);
+    } else {
+      use(gl, programs.stars, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uTime: clock,
+        uDpr: dpr, uFade: starFade });
+      gl.bindVertexArray(starVao);
+      gl.drawArrays(gl.POINTS, 0, starCount);
+    }
 
     const batch = buildSprites(cx, cy, r, yaw, pitch, spriteFade * fade, playing);
     gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuffer);
@@ -403,7 +437,9 @@ export function createGlRenderer(canvas, surface, options) {
     gl.blendFunc(gl.ONE, gl.ONE);
     const land = landDrawn();
     stats.particles = globe.ocean + land;
-    const particleUniforms = { uRot: rotationOf(yaw), uCenter: center, uRadius: r, uViewport: viewport, uDpr: dpr,
+    const titleBox = options.title?.getBoundingClientRect();
+    const particleUniforms = { uTitle: titleBox ? [titleBox.left + titleBox.width / 2, titleBox.top + titleBox.height / 2,
+      titleBox.width * .7, Math.max(titleBox.height * 1.5, 26)] : [-1e4, -1e4, 1, 1], uRot: rotationOf(yaw), uCenter: center, uRadius: r, uViewport: viewport, uDpr: dpr,
       uIntro: introSeconds, uPointer: [push.x, push.y, Math.max(0, push.value)], uAlpha: fade,
       uScale: clamp(r / 240, .62, 1) * (compact ? 1.12 : 1) * (tier ? 1.2 : 1), uTime: clock };
     use(gl, programs.particles, particleUniforms);
@@ -423,7 +459,7 @@ export function createGlRenderer(canvas, surface, options) {
     gl.bindVertexArray(emptyVao);
     if (tier < 2 && targets.nebula && (playing || !nebulaFresh)) {
       bindTarget(gl, targets.nebula);
-      use(gl, programs.nebula, { uViewport: viewport, uTime: clock + 40 });
+      use(gl, programs.nebula, { uViewport: viewport, uFocus: [cx / cssWidth, 1 - cy / cssHeight], uTime: clock + 40 });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       nebulaFresh = true;
     }
@@ -432,7 +468,7 @@ export function createGlRenderer(canvas, surface, options) {
       const { bloomA, bloomB } = targets;
       bindTarget(gl, bloomA);
       use(gl, programs.bright, { uScene: { texture: targets.scene.texture, unit: 0 },
-        uTexel: [1 / targets.scene.width, 1 / targets.scene.height], uThreshold: floatTargets ? .78 : .6 });
+        uTexel: [1 / targets.scene.width, 1 / targets.scene.height], uThreshold: floatTargets ? .95 : .72 });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       for (const spread of [1, 2.2]) {
         bindTarget(gl, bloomB);
@@ -449,7 +485,7 @@ export function createGlRenderer(canvas, surface, options) {
       uBloom: { texture: (targets.bloomA || targets.scene).texture, unit: 1 },
       uNebula: { texture: (targets.nebula || targets.scene).texture, unit: 2 },
       uViewport: viewport, uFocus: [cx / cssWidth, 1 - cy / cssHeight],
-      uBloomStrength: bloom ? .8 : 0, uNebulaStrength: tier < 2 ? 1 : 0, uBlur: blur * dpr, uFade: 1,
+      uBloomStrength: bloom ? .52 : 0, uNebulaStrength: tier < 2 ? 1 : 0, uBlur: blur * dpr, uFade: 1,
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -469,11 +505,15 @@ export function createGlRenderer(canvas, surface, options) {
       if (dive) {
         const elapsed = now - dive.at;
         if (index === dive.index) {
-          radius *= 1 + 1.6 * easeInCubic(diveProgress);
-          flash = Math.max(0, 1 - Math.abs(elapsed - 90) / 160) + .5 * diveProgress;
+          // The camera closes in: the surface grows and its detail sharpens.
+          radius *= 1 + 6 * Math.pow(clamp((now - dive.at) / 900, 0, 1), 2);
+          flash = Math.max(0, 1 - Math.abs(elapsed - 70) / 90) * .45;
         } else alpha *= 1 - easeOutCubic(diveProgress * 1.6);
       }
-      use(gl, programs.planets[index], { uCenter: [x, y], uHalf: radius * SPAN, uViewport: viewport, uR: radius,
+      const toEarth = [cx - x, y - cy];
+      const length = Math.hypot(...toEarth) || 1;
+      use(gl, programs.planets[index], { uToEarth: [toEarth[0] / length, toEarth[1] / length],
+        uCenter: [x, y], uHalf: radius * SPAN, uViewport: viewport, uR: radius,
         uTime: clock, uHover: hover[index].value, uFlash: flash, uAlpha: alpha });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });

@@ -1,5 +1,5 @@
 // Bloom and final composite for the home sky.
-import { FULLSCREEN_VERTEX } from "./gl-core.js?v=1";
+import { FULLSCREEN_VERTEX } from "./gl-core.js?v=2";
 
 // Bright pass and 2x downsample in one step.
 export const BRIGHT = [FULLSCREEN_VERTEX, `

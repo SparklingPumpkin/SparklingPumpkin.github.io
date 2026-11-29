@@ -97,9 +97,9 @@ async function loadGlobe() {
   const requested = new URLSearchParams(location.search).get("renderer");
   try {
     if (requested !== "2d") {
-      const { createGlRenderer } = await import("./globe-gl.js?v=1");
+      const { createGlRenderer } = await import("./globe-gl.js?v=3");
       renderer = createGlRenderer(sky, surface, {
-        ambient: playing, onGesture: dismissHint, intro: entry,
+        ambient: playing, onGesture: dismissHint, intro: entry, title,
         planets: planets.map(({ star }) => ({ star })),
         fixedTier: new URLSearchParams(location.search).has("tier"),
         onLost: () => {
@@ -276,19 +276,20 @@ function onPlanetClick(event, planet) {
   overlay.style.setProperty("--y", `${y}px`);
   overlay.style.setProperty("--reach", `${Math.ceil(reach)}px`);
   overlay.style.setProperty("--color", planet.color);
-  // Start at the size the planet reaches at the end of the push-in.
-  overlay.style.setProperty("--start", (rect.width * 1.6 / (reach * 2.8)).toFixed(4));
+  // Start where the planet's surface will be once the camera has closed in.
+  overlay.style.setProperty("--r0", `${Math.round(rect.width * 2.4)}px`);
   root.classList.add("is-diving");
   overlay.getBoundingClientRect();
   renderer?.dive?.(planet.index);
-  setTimeout(() => overlay.classList.add("is-expanding"), 280);
   store.set(DIVE_KEY, { color: planet.color, at: Date.now() });
-  setTimeout(() => location.assign(planet.link.href), 280 + 520);
+  setTimeout(() => overlay.classList.add("is-expanding"), 380);
+  setTimeout(() => overlay.classList.add("is-flashing"), 820);
+  setTimeout(() => location.assign(planet.link.href), 900);
 }
 
 function settleReturn(fromCache) {
   diving = false;
-  overlay.classList.remove("is-expanding");
+  overlay.classList.remove("is-expanding", "is-flashing");
   root.classList.remove("is-diving");
   if (fromCache) renderer?.replayReturn?.();
   const state = store.get(STATE_KEY);
