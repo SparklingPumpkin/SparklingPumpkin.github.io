@@ -66,15 +66,15 @@ button:not([disabled]) { cursor: pointer; }
 .skip:focus { transform: none; }
 
 .site-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: .25rem 1rem;
   padding-top: clamp(1.3rem, 6vh, 3.65rem);
 }
 
 .brand {
-  justify-self: start;
   color: var(--ink);
   font-size: clamp(1.65rem, 2.7vw, 2.35rem);
   font-weight: 600;
@@ -84,8 +84,7 @@ button:not([disabled]) { cursor: pointer; }
 }
 
 .intro {
-  grid-column: 1 / -1;
-  max-width: 54ch;
+  flex-basis: 100%;
   color: var(--muted);
   font-size: .9375rem;
   line-height: 1.55;
@@ -109,7 +108,10 @@ button:not([disabled]) { cursor: pointer; }
   position: absolute;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 1.25rem);
   white-space: nowrap;
+  text-align: center;
   font: 400 clamp(1.9rem, 7vw, 3.6rem)/1.05 var(--display);
   letter-spacing: .01em;
   text-shadow: 0 2px 12px #070a16, 0 1px 3px #070a16;
@@ -234,10 +236,30 @@ button:not([disabled]) { cursor: pointer; }
 .credits p { margin-top: 1.25rem; color: var(--muted); line-height: 1.65; }
 .credits a { color: var(--cyan); }
 
-@media (max-width: 999px), (max-height: 679px) {
+@media (width < 1000px), (height < 680px) {
   .site-header { padding-top: 1.6rem; }
   .sections a { overflow-wrap: anywhere; }
   .site-footer { padding-bottom: 3.5rem; }
+}
+
+@media (width < 1000px) {
+  body:has(.composition[data-mode="overview"]) {
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    min-height: min(100svh, calc(clamp(16.5rem, 84vw, 28rem) + 18rem));
+  }
+
+  .composition[data-mode="overview"] {
+    display: grid;
+    grid-template-rows: minmax(13.5rem, 1fr) auto;
+  }
+
+  [data-mode="overview"] .artwork { height: auto; container-type: size; }
+  [data-mode="overview"] #title {
+    font-size: min(clamp(1.9rem, 7vw, 3.6rem), max(1.9rem, 12cqh));
+  }
+  [data-mode="overview"] .fallback-globe { width: min(68%, 81cqh, 34rem); }
+  #title { white-space: normal; }
 }
 
 @media (min-width: 1000px) {
