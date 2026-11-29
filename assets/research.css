@@ -78,6 +78,7 @@
 
 .publication-example {
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
   margin: 0;
   border: 1px solid #435360;
@@ -87,15 +88,23 @@
 
 .publication-example img { display: block; width: 100%; height: auto; }
 .publication-example figcaption {
-  position: absolute;
-  inset: auto auto .65rem .65rem;
+  width: fit-content;
   max-width: calc(100% - 1.3rem);
+  margin: .55rem .65rem .65rem;
   padding: .35rem .5rem;
   border: 1px solid #597480;
   border-radius: .25rem;
   color: var(--ink);
   background: #101923f2;
   font: .72rem/1.35 var(--mono);
+}
+
+@container (min-width: 32rem) {
+  .publication-example figcaption {
+    position: absolute;
+    inset: auto auto .65rem .65rem;
+    margin: 0;
+  }
 }
 
 .publication-example figcaption span { color: var(--cyan); }
