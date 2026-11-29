@@ -1,4 +1,30 @@
+/* Symbols for the drawing: STIX Two Text italic for letters and Greek,
+   Noto Sans Math for the operators. Both are small OFL subsets. */
+@font-face {
+  font-family: "Distill Math";
+  src: url("fonts/stix-two-text-italic-math.woff2") format("woff2");
+  font-style: italic;
+  unicode-range: U+28-29, U+64, U+66, U+69, U+6C-6D, U+78, U+B2, U+3B8, U+3BB-3BC, U+3C0, U+3C3, U+207F, U+211D;
+}
+@font-face {
+  font-family: "Distill Math";
+  src: url("fonts/noto-sans-math-operators.woff2") format("woff2");
+  font-style: italic;
+  unicode-range: U+2202, U+2207, U+2211, U+221E, U+222B, U+2248;
+}
+
 .education-page { --accent: #a9bcd6; }
+/* Graph paper behind the page, fading out towards the edges. */
+.graph-paper {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent);
+  mask: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent);
+}
 .education { margin-top: clamp(1.1rem, 4vh, 2.6rem); }
 .education .display-title { margin-bottom: clamp(1.4rem, 4vh, 2.6rem); }
 
@@ -14,12 +40,15 @@
 .track { position: absolute; inset: 0 auto 0 0; width: var(--track); height: 100%; overflow: visible; pointer-events: none; }
 .track path { fill: none; stroke-linecap: round; }
 .track-base { stroke: rgba(169, 188, 214, .28); stroke-width: 1; stroke-dasharray: 2 7; }
-.track-lit { stroke: var(--cyan); stroke-width: 1.4; filter: drop-shadow(0 0 4px rgba(111, 243, 230, .6)); }
-.track-dot { fill: #e4fffb; filter: drop-shadow(0 0 6px var(--cyan)) drop-shadow(0 0 14px rgba(111, 243, 230, .6)); }
+.track-glow { stroke: rgba(111, 243, 230, .22); stroke-width: 6; filter: blur(3px); }
+.track-lit { stroke: var(--cyan); stroke-width: 1.4; }
+.track-halo { fill: url(#track-halo); }
+.track-tail circle { fill: #bdfcf4; }
+.track-dot { fill: #e4fffb; filter: drop-shadow(0 0 5px var(--cyan)); }
 
 .stops { grid-column: 2; margin: 0; padding: 0; list-style: none; }
 .stop { position: relative; }
-.stop + .stop { margin-top: clamp(14rem, 42vh, 24rem); }
+.stop + .stop { margin-top: clamp(10rem, 27vh, 15rem); }
 .stop-marker {
   position: absolute;
   top: clamp(1.4rem, 3vw, 2.2rem);
