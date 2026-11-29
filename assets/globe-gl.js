@@ -144,6 +144,7 @@ export function createGlRenderer(canvas, surface, options) {
   const targetsOfArcs = ARC_TARGETS.map(([lon, lat]) => toVector(lon, lat));
   const frameTimes = [];
   const stats = { kind: "webgl", tier, particles: 0, fps: 0 };
+  window.__globeStats = stats;
 
   addEventListener("pointermove", event => {
     pointer.x = event.clientX;
