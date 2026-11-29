@@ -23,10 +23,41 @@ test("Research shows exactly three papers; only MSR-3D links, to its project pag
   // The whole MSR-3D card is the link's hit area: clicking the figure goes to the project.
   await page.route(PROJECT, route => route.fulfill({ body: "project", contentType: "text/html" }));
   await page.waitForSelector(".paper-feature.is-settled");
+  // Every part of the card is the link: the scene canvas centre, the figure and all four corners.
+  const card = await page.locator(".paper-feature").boundingBox();
+  const canvas = await page.locator(".scene-stage canvas").boundingBox();
   const figure = await page.locator(".paper-figure img").boundingBox();
-  await Promise.all([page.waitForURL(PROJECT), page.mouse.click(figure.x + figure.width / 2, figure.y + figure.height / 2)]);
+  const points = {
+    "canvas centre": [canvas.x + canvas.width / 2, canvas.y + canvas.height / 2],
+    figure: [figure.x + figure.width / 2, figure.y + figure.height / 2],
+    "top left": [card.x + 6, card.y + 6], "top right": [card.x + card.width - 6, card.y + 6],
+    "bottom left": [card.x + 6, card.y + card.height - 6], "bottom right": [card.x + card.width - 6, card.y + card.height - 6],
+  };
+  for (const [name, [x, y]] of Object.entries(points)) {
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.href, [x, y]);
+    assert.equal(hit, PROJECT, `${name} is covered by the link`);
+    await Promise.all([page.waitForURL(PROJECT), page.mouse.click(x, y)]);
+    await page.goBack();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForSelector(".paper-feature.is-settled");
+  }
+  assert.equal(await page.locator(".paper-feature a").count(), 1, "one link, one focus stop");
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test("the link covers the scene canvas at 1346×1003 (reported case) and on phones", async () => {
+  for (const [width, height] of [[1346, 1003], [1440, 900], [393, 852], [320, 640]]) {
+    const { page, context } = await openPage(env.browser, env.base + "research/", { viewport: { width, height } });
+    await page.waitForSelector(".paper-feature.is-settled");
+    const canvas = await page.locator(".scene-stage canvas").boundingBox();
+    const card = await page.locator(".paper-feature").boundingBox();
+    const x = Math.min(Math.max(canvas.x + canvas.width / 2, card.x + 4), card.x + card.width - 4);
+    const y = Math.min(Math.max(canvas.y + canvas.height / 2, card.y + 4), card.y + card.height - 4);
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.href, [x, y]);
+    assert.equal(hit, PROJECT, `scene centre is the link at ${width}×${height}`);
+    await context.close();
+  }
 });
 
 test("First author and the MSR-3D link are visible without scrolling", async () => {

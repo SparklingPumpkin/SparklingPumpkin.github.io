@@ -1,8 +1,8 @@
 // Research hero: sparse points densify into a tabletop scene, the query
 // "the orange cat" is typed, and the matching cluster is boxed in 3D.
 import { createProgram, use } from "./gl-core.js?v=2";
-import { CLOUD, BOX } from "./research-shaders.js?v=1";
-import { createTableScene, POINT_FLOATS } from "./research-data.js?v=1";
+import { CLOUD, BOX } from "./research-shaders.js?v=3";
+import { createTableScene, POINT_FLOATS } from "./research-data.js?v=2";
 import { perspective, lookAt, multiply, orbit } from "./mat4.js?v=1";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

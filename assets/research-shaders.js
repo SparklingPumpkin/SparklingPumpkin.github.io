@@ -16,7 +16,9 @@ uniform float uTime;
 out vec3 vColor;
 ${COLORS}
 void main() {
-  float reveal = aInfo.x, cat = aInfo.y, bright = aInfo.z, seed = aInfo.w;
+  float reveal = aInfo.x, bright = aInfo.z, seed = aInfo.w;
+  float cat = step(0.5, aInfo.y) * step(aInfo.y, 1.5);
+  float floorPoint = step(1.5, aInfo.y);
   vec4 clip = uViewProjection * vec4(aPos, 1.0);
   float k = clamp((uDensity - reveal) / 0.07, 0.0, 1.0);
   float keypoint = step(0.99, bright);
@@ -26,9 +28,11 @@ void main() {
   // The match lights the cat warm and steps everything else back.
   color = mix(color, mix(AMBER, vec3(1.0, 0.9, 0.78), 0.25), cat * uMatch);
   glow *= mix(1.0, 1.0 - 0.45 * uMatch, 1.0 - cat) * (1.0 + cat * uMatch * 0.6);
-  float fog = smoothstep(7.5, 2.2, clip.w);
+  glow *= mix(1.0, 0.55, floorPoint);
+  // Depth cue: far points are smaller and dimmer.
+  float fog = pow(smoothstep(mix(6.8, 8.0, floorPoint), 2.4, clip.w), 1.4);
   vColor = color * glow * k * fog;
-  gl_PointSize = uPx * (1.0 + bright * 0.8 + keypoint * 0.9) * mix(2.4, 1.0, k) / clip.w;
+  gl_PointSize = uPx * (1.0 + bright * 0.8 + keypoint * 0.9) * mix(2.4, 1.0, k) / (clip.w * clip.w * 0.32);
   gl_Position = clip;
 }`, `
 in vec3 vColor;

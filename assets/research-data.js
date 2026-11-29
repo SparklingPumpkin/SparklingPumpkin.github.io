@@ -3,7 +3,7 @@
 // finding an object by a text query, as in MSR-3D, not any dataset.
 import { seeded } from "./mat4.js?v=1";
 
-export const POINT_FLOATS = 7; // x, y, z, reveal, kind (0 scene, 1 cat), brightness, seed
+export const POINT_FLOATS = 7; // x, y, z, reveal, kind (0 scene, 1 cat, 2 floor), brightness, seed
 
 export function createTableScene(total) {
   const random = seeded(2024);
@@ -37,14 +37,12 @@ export function createTableScene(total) {
     [.24, () => { const leg = Math.floor(random() * 4); return cylinder(leg < 2 ? .08 : .32, leg % 2 ? .26 : .14, .025, 0, .09); }],
   ];
   const scene = [
-    [.17, () => { const x = range(-2.3, 2.3), z = range(-1.4, 1.7); return random() < Math.exp(-(x * x + z * z) / 3) ? [x, -.92, z] : null; }],
     [.08, () => { const x = range(-2.3, 2.3), y = range(-.92, 1.05); return random() < Math.exp(-(x * x) / 3.5) * (1 - (y + .92) / 2.2) ? [x, y, -1.45] : null; }],
-    [.27, () => box([0, -.04, 0], [2.3, .08, 1.4])],
+    [.38, () => box([0, -.04, 0], [2.3, .08, 1.4])],
     [.05, () => { const leg = Math.floor(random() * 4); return cylinder(leg < 2 ? -1.02 : 1.02, leg % 2 ? .58 : -.58, .045, -.92, -.08); }],
-    [.08, () => random() < .85 ? cylinder(-.62, .12, .13, 0, .24) : [-.62 + range(-.13, .13), .24, .12 + range(-.13, .13)]],
+    [.12, () => random() < .85 ? cylinder(-.62, .12, .13, 0, .24) : [-.62 + range(-.13, .13), .24, .12 + range(-.13, .13)]],
     [.02, () => { const a = range(-1.3, 1.3); return [-.77 - Math.cos(a) * .07, .12 + Math.sin(a) * .07, .12 + range(-.012, .012)]; }],
-    [.1, () => random() < .55 ? box([.62, .04, -.28], [.46, .08, .32], .26) : box([.6, .11, -.27], [.38, .06, .27], .1)],
-    [.06, () => { const p = ellipsoid([-.2, .0, -.4], [.17, .13, .17]); return p[1] >= 0 ? p : [p[0], -p[1] * .2, p[2]]; }],
+    [.15, () => random() < .55 ? box([.62, .04, -.28], [.46, .08, .32], .26) : box([.6, .11, -.27], [.38, .06, .27], .1)],
     [.025, () => [range(-1.6, 1.6), range(-.8, .9), range(-1.2, 1.2)]],
   ];
 
@@ -66,6 +64,16 @@ export function createTableScene(total) {
     const reveal = keypoint ? random() * .12 : .12 + .88 * Math.pow(random(), .85);
     data.set([...point, reveal, isCat ? 1 : 0, keypoint ? 1 : .45 + random() * .5, random()], index * POINT_FLOATS);
   }
+  // A faint perspective lattice for the floor, fading with distance.
+  const floor = [];
+  for (let x = -3.2; x <= 3.2; x += .1) {
+    for (let z = -1.4; z <= 2.6; z += .1) {
+      if (random() < Math.exp(-(x * x / 5 + (z - .4) * (z - .4) / 3))) floor.push(x, -.92, z, .1 + random() * .9, 2, .3, random());
+    }
+  }
+  const all = new Float32Array(data.length + floor.length);
+  all.set(data);
+  all.set(floor, data.length);
   const pad = .035;
-  return { data, count: total, catBox: { min: min.map(v => v - pad), max: max.map(v => v + pad) } };
+  return { data: all, count: total + floor.length / POINT_FLOATS, catBox: { min: min.map(v => v - pad), max: max.map(v => v + pad) } };
 }
