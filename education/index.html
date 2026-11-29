@@ -3,15 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#05070d">
   <meta name="description" content="Jianan Fu’s education at Zhejiang University of Technology and Shanghai University.">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/education/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=10">
+  <link rel="stylesheet" href="../assets/site.css?v=11">
   <link rel="stylesheet" href="../assets/sections.css?v=1">
   <link rel="stylesheet" href="../assets/reading.css?v=1">
   <link rel="stylesheet" href="../assets/education.css?v=1">
+  <script>
+    try {
+      const dive = JSON.parse(sessionStorage.getItem("distill:dive"));
+      if (dive && Date.now() - dive.at < 4000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("arriving");
+        document.documentElement.style.setProperty("--arrive", dive.color);
+      }
+    } catch {}
+  </script>
+  <script src="../assets/transition.js?v=1" type="module"></script>
   <title>Education — Jianan Fu</title>
 </head>
 <body class="reading-page education-page">

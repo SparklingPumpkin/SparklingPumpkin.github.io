@@ -1,0 +1,100 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { setup, openPage, waitForRenderer, globeState, globeCenter, drag, angleDelta } from "./helpers.mjs";
+
+let env;
+before(async () => { env = await setup(); });
+after(async () => { await env.close(); });
+
+const EAST_ASIA = 106 * Math.PI / 180;
+
+test("home renders the WebGL sky, facing East Asia, with the four planets in their corners", async () => {
+  const { page, context, errors } = await openPage(env.browser, env.base);
+  assert.equal(await waitForRenderer(page), "webgl");
+  await page.waitForTimeout(1200);
+  const state = await globeState(page);
+  assert.ok(Math.abs(angleDelta(state.yaw, EAST_ASIA)) < .25, `starts on East Asia (yaw ${state.yaw})`);
+  assert.ok(state.yawSpeed > 0, "rotates on its own");
+  const layout = await page.evaluate(() => {
+    const title = document.querySelector("#title").getBoundingClientRect();
+    const field = document.querySelector(".field").getBoundingClientRect();
+    const planets = [...document.querySelectorAll(".planet-link")].map(link => {
+      const r = link.getBoundingClientRect();
+      return { name: link.textContent.trim(), x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    });
+    return { title, center: { x: field.left + field.width / 2, y: field.top + field.height / 2 }, planets,
+      titleLines: Math.round(title.height / parseFloat(getComputedStyle(document.querySelector("#title")).lineHeight)),
+      label: document.querySelector("#title").textContent.replace(/\s+/g, " ").includes("Distill the World") };
+  });
+  assert.equal(layout.titleLines, 1, "title stays on one line");
+  assert.ok(layout.label, "title text remains readable to assistive tech");
+  assert.ok(Math.abs(layout.title.left + layout.title.width / 2 - layout.center.x) < 2, "title crosses the globe centre");
+  const [research, experience, education, beyond] = layout.planets;
+  assert.deepEqual(layout.planets.map(p => p.name), ["Research", "Experience", "Education", "Beyond Research"]);
+  assert.ok(research.x < layout.center.x && research.y < layout.center.y, "Research top left");
+  assert.ok(experience.x > layout.center.x && experience.y < layout.center.y, "Experience top right");
+  assert.ok(education.x < layout.center.x && education.y > layout.center.y, "Education bottom left");
+  assert.ok(beyond.x > layout.center.x && beyond.y > layout.center.y, "Beyond Research bottom right");
+  for (const planet of layout.planets) assert.ok(planet.w >= 44 && planet.h >= 44, `${planet.name} target ≥ 44px`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("the title does not block grabbing; slow drags settle and fast flicks coast", async () => {
+  const { page, context } = await openPage(env.browser, env.base);
+  await waitForRenderer(page);
+  await page.keyboard.press("Escape"); // skip the entrance
+  const c = await globeCenter(page);
+  const title = await page.evaluate(() => { const r = document.querySelector("#title").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+
+  const before = await globeState(page);
+  await drag(page, title, { x: title.x + 120, y: title.y }, { steps: 30, stepMs: 40 });
+  const slow = await globeState(page);
+  assert.ok(angleDelta(slow.yaw, before.yaw) < -.3, "dragging from the title turns the globe");
+  assert.equal(slow.yawSpeed, 0, "a slow drag settles without coasting");
+  await page.waitForTimeout(300);
+  const held = await globeState(page);
+  assert.ok(Math.abs(angleDelta(held.yaw, slow.yaw)) < .01, "holds still briefly after a slow drag");
+  await page.waitForTimeout(900);
+  assert.ok((await globeState(page)).yawSpeed > 0, "ambient rotation resumes");
+
+  await drag(page, { x: c.x - 100, y: c.y }, { x: c.x + 100, y: c.y }, { steps: 5, stepMs: 12 });
+  const flick = await globeState(page);
+  assert.ok(Math.abs(flick.yawSpeed) > .0015, `a fast flick coasts (speed ${flick.yawSpeed})`);
+  await page.waitForTimeout(600);
+  assert.ok(Math.abs((await globeState(page)).yawSpeed) > .00015, "still coasting after 0.6 s");
+  await page.waitForTimeout(1700);
+  const settled = await globeState(page);
+  assert.ok(Math.abs(settled.yawSpeed - 2 * Math.PI / 100000) < .00003, "rejoins the ambient spin within ~2 s");
+
+  await drag(page, { x: c.x, y: c.y - 60 }, { x: c.x, y: c.y + 400 }, { steps: 20, stepMs: 30 });
+  assert.ok((await globeState(page)).pitch <= .92 + 1e-9, "pitch is limited");
+  await context.close();
+});
+
+test("arrow keys rotate the focused globe and the pause button stops rotation", async () => {
+  const { page, context } = await openPage(env.browser, env.base);
+  await waitForRenderer(page);
+  await page.focus(".field");
+  const start = await globeState(page);
+  await page.keyboard.press("ArrowLeft");
+  assert.ok(angleDelta((await globeState(page)).yaw, start.yaw) > .15);
+  const button = page.locator(".motion-toggle");
+  await button.click();
+  assert.equal((await button.textContent()).trim(), "Resume rotation");
+  const paused = await globeState(page);
+  await page.waitForTimeout(500);
+  assert.ok(Math.abs(angleDelta((await globeState(page)).yaw, paused.yaw)) < 1e-6, "paused globe holds");
+  assert.equal(await page.evaluate(() => document.querySelector(".composition").dataset.motion), "paused");
+  await context.close();
+});
+
+test("old hashes and aliases still redirect to the section pages", async () => {
+  const { page, context } = await openPage(env.browser);
+  for (const [hash, path] of [["#research", "research/"], ["#experience", "experience/"], ["#education", "education/"],
+    ["#beyond-research", "beyond-research/"], ["#work", "research/"], ["#background", "education/"]]) {
+    await page.goto(env.base + hash);
+    await page.waitForURL(env.base + path);
+  }
+  await context.close();
+});

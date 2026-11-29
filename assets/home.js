@@ -75,13 +75,13 @@ function splitTitle() {
 splitTitle();
 
 function skipIntro() {
-  if (!root.classList.contains("intro")) return;
+  if (!root.classList.contains("is-intro")) return;
   root.classList.add("intro-skipped");
   renderer?.skipIntro?.();
 }
 if (entry === "intro") {
   for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, skipIntro, { once: true, passive: true });
-  setTimeout(() => root.classList.remove("intro"), 2600);
+  setTimeout(() => root.classList.remove("is-intro"), 2600);
 }
 
 // Renderer -----------------------------------------------------------------
@@ -145,7 +145,7 @@ function scramble(planet) {
     const progress = (now - start) / 220;
     if (progress >= 1) {
       planet.link.classList.remove("is-scrambling");
-      overlay.textContent = target;
+      overlay.textContent = "";
       return;
     }
     overlay.textContent = [...target].map((letter, index) =>
@@ -276,6 +276,8 @@ function onPlanetClick(event, planet) {
   overlay.style.setProperty("--y", `${y}px`);
   overlay.style.setProperty("--reach", `${Math.ceil(reach)}px`);
   overlay.style.setProperty("--color", planet.color);
+  // Start at the size the planet reaches at the end of the push-in.
+  overlay.style.setProperty("--start", (rect.width * 1.6 / (reach * 2.8)).toFixed(4));
   root.classList.add("is-diving");
   overlay.getBoundingClientRect();
   renderer?.dive?.(planet.index);
@@ -296,7 +298,7 @@ function settleReturn(fromCache) {
 
 addEventListener("pageshow", event => {
   if (event.persisted) {
-    root.classList.remove("intro");
+    root.classList.remove("is-intro");
     settleReturn(true);
   }
 });

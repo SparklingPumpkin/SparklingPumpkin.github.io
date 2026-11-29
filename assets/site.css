@@ -128,7 +128,7 @@ body::after {
 
 /* Section colour veil: grows from a planet on the home page and shrinks to
    the centre on arrival. Both pages draw the same colours. */
-.dive, .arrive {
+.dive {
   --tint: color-mix(in oklab, var(--color, #6ff3e6) 16%, #05070d);
   position: fixed;
   z-index: 80;
@@ -141,8 +141,16 @@ body::after {
   pointer-events: none;
   translate: -50% -50%;
 }
-.dive { scale: 0; opacity: 0; }
-.dive.is-expanding { scale: 1; opacity: 1; transition: scale .52s cubic-bezier(.7, 0, .84, 0), opacity .12s; }
+.dive { scale: var(--start, 0); opacity: 0; }
+.dive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color) 70%, white), var(--color) 70%, transparent);
+}
+.dive.is-expanding { scale: 1; opacity: 1; transition: scale .52s cubic-bezier(.6, 0, .8, .2), opacity .08s; }
+.dive.is-expanding::before { opacity: 0; transition: opacity .42s cubic-bezier(.5, 0, .9, .4); }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
@@ -154,4 +162,21 @@ body::after {
     60% { translate: -7px 20px; } 80% { translate: 19px 4px; } 100% { translate: 0 0; }
   }
 }
-@media (prefers-reduced-motion: reduce) { .dive, .arrive { display: none; } }
+.arriving body::before {
+  content: "";
+  --color: var(--arrive, #6ff3e6);
+  --tint: color-mix(in oklab, var(--color) 16%, #05070d);
+  position: fixed;
+  z-index: 80;
+  top: 50%;
+  left: 50%;
+  width: 300vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tint) 76%, var(--color) 88%, transparent 100%);
+  pointer-events: none;
+  translate: -50% -50%;
+}
+.arriving.is-revealing body::before { scale: 0; transition: scale .66s cubic-bezier(.5, 0, .2, 1); }
+
+@media (prefers-reduced-motion: reduce) { .dive, .arriving body::before { display: none; } }

@@ -53,7 +53,7 @@
       if (state && (navigation?.type === "back_forward" || fromSite)) entry = "return";
       else if (!seen && !reduce) entry = "intro";
       root.dataset.entry = entry;
-      if (entry === "intro") root.classList.add("intro");
+      if (entry === "intro") root.classList.add("is-intro");
     })();
   </script>
   <script src="assets/home.js?v=3" type="module"></script>

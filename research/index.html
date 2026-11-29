@@ -3,14 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#05070d">
   <meta name="description" content="Jianan Fu’s research on open-vocabulary 3D scene understanding and controllable 3D scene generation.">
   <link rel="canonical" href="https://sparklingpumpkin.github.io/research/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=10">
+  <link rel="stylesheet" href="../assets/site.css?v=11">
   <link rel="stylesheet" href="../assets/sections.css?v=1">
   <link rel="stylesheet" href="../assets/research.css?v=2">
+  <script>
+    try {
+      const dive = JSON.parse(sessionStorage.getItem("distill:dive"));
+      if (dive && Date.now() - dive.at < 4000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("arriving");
+        document.documentElement.style.setProperty("--arrive", dive.color);
+      }
+    } catch {}
+  </script>
+  <script src="../assets/transition.js?v=1" type="module"></script>
   <title>Research — Jianan Fu</title>
 </head>
 <body class="research-page">
