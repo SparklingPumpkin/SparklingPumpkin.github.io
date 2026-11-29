@@ -230,6 +230,55 @@ button:not([disabled]) { cursor: pointer; }
   font: 400 clamp(2.75rem, 6vw, 4.2rem)/1 var(--display);
 }
 .section h2:focus { outline: none; }
+.section-intro { margin-top: .75rem; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+
+.entry {
+  display: grid;
+  gap: .625rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.entry:first-of-type { margin-top: 1.1rem; }
+.entry:last-of-type { padding-bottom: .25rem; }
+.entry h3 { font: 400 clamp(1.85rem, 3.8vw, 2.55rem)/1.05 var(--display); }
+.entry-featured { padding-top: 1.1rem; }
+.entry-featured h3 { font-size: clamp(2.8rem, 4.9vw, 4rem); }
+.entry p { max-width: 64ch; color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.entry .entry-subtitle { color: var(--ink); font-weight: 500; }
+
+.entry .entry-meta {
+  color: var(--cyan);
+  font: .75rem/1.5 var(--mono);
+}
+
+.entry-meta span { margin-inline: .15em; }
+.entry-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .2rem .35rem; }
+.entry-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding: .5rem .8rem;
+  min-height: 2.75rem;
+  border: 1px solid #455874;
+  border-radius: 4px;
+  color: var(--cyan);
+  background: #101a29;
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.entry-links a:hover { border-color: var(--cyan); }
+.entry .entry-result { padding-inline-start: .8rem; border-inline-start: 2px solid #5b92ad; }
+.entry-result strong { color: var(--ink); }
+.submissions { margin: 0; padding: 0; list-style: none; }
+.submissions li {
+  padding-block: .8rem;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+.submissions span { color: var(--muted); }
 .site-footer { padding-block: 1.4rem 1rem; }
 .credits { max-width: 50rem; padding-block: 4rem; }
 .credits h1 { font: 400 clamp(2.75rem, 6vw, 4.2rem)/1 var(--display); }
@@ -336,7 +385,7 @@ button:not([disabled]) { cursor: pointer; }
   [data-mode="reading"] .sections a { min-height: 2.65rem; font-size: .8125rem; padding: .55rem .5rem; gap: .4rem; }
   [data-mode="reading"] .star { width: .42rem; box-shadow: 0 0 5px var(--star); }
   [data-mode="reading"] .sections-link { display: none; }
-  [data-mode="reading"] .overview-link { display: inline-flex; margin-bottom: 1.1rem; }
+  [data-mode="reading"] .overview-link { display: inline-flex; margin-bottom: .35rem; }
   [data-mode="reading"] .reading { grid-area: 2 / 2; overflow-y: auto; scrollbar-gutter: stable; }
   [data-mode="reading"] .reading-inner { padding: 1rem 1.3rem 1.45rem .65rem; }
 }

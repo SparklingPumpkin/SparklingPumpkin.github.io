@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://sparklingpumpkin.github.io/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=6">
+  <link rel="stylesheet" href="assets/site.css?v=7">
   <script src="assets/portfolio.js?v=5" type="module"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
@@ -49,6 +49,27 @@
         <a class="back-link overview-link" href="#overview" data-overview><span aria-hidden="true">←</span> Back to overview</a>
         <section class="section" id="research" aria-labelledby="research-title">
           <h2 id="research-title" tabindex="-1">Research</h2>
+          <p class="section-intro">How can a machine find the object you mean in a 3D scene?</p>
+          <article class="entry entry-featured" aria-labelledby="msr-title">
+            <p class="entry-meta">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
+            <h3 id="msr-title">MSR-3D</h3>
+            <p class="entry-subtitle">Multi-Mode Semantic Representation for Open-Vocabulary 3D Scene Understanding</p>
+            <div class="entry-links">
+              <a href="https://openreview.net/pdf?id=J3HWf1ltem">Paper <span aria-hidden="true">↗</span></a>
+              <a href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
+            </div>
+            <p>MSR-3D combines evidence from 2D segmentation and rendered masks of segmented 3D objects. It groups observations across views into compact semantic modes and learns to match them to text queries.</p>
+            <p class="entry-result">On the full 67-query LERF-OVS benchmark, MSR-3D achieved <strong>64.70% scene-averaged mIoU</strong>, compared with 58.01% for OpenSplat3D.</p>
+          </article>
+          <ul class="submissions">
+            <li>3D graphics — <span>Submitted to AAAI</span></li>
+            <li>Driving simulation — <span>Submitted to CVPR 2027</span></li>
+          </ul>
+          <article class="entry" aria-labelledby="scene-title">
+            <p class="entry-meta">Algorithm contributor <span aria-hidden="true">·</span> Shanghai University</p>
+            <h3 id="scene-title">Controllable 3D scene generation</h3>
+            <p>I worked on a 3D Gaussian Splatting pipeline for generating navigable scenes from a text prompt or one reference image. I constrained Gaussian growth with an initial point cloud and projected sparse depth from earlier views to improve consistency as the camera moved.</p>
+          </article>
         </section>
         <section class="section" id="experience" aria-labelledby="experience-title">
           <h2 id="experience-title" tabindex="-1">Experience</h2>
