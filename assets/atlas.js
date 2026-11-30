@@ -23,10 +23,12 @@ const galaxySlots = [...sectorMarkers.querySelectorAll(".galaxy-slot")];
 const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
-const notes = new Map([...main.querySelectorAll(".body-detail")].map(article => [
-  article.id, { title: article.querySelector("h3"), copy: article.querySelector(".body-notes"),
-    cards: article.querySelector(".trajectory-cards") },
-]));
+const notes = new Map([...main.querySelectorAll(".body-detail")].map(article => {
+  const title = article.querySelector("h3");
+  const longestWord = Math.max(...title.textContent.split(/\s+/).map(word => word.length));
+  return [article.id, { title, longestWord, copy: article.querySelector(".body-notes"),
+    cards: article.querySelector(".trajectory-cards") }];
+}));
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
@@ -215,12 +217,15 @@ function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
       if (point.visible) transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
     }
     if (route.body) {
-      const { title, copy, cards } = notes.get(route.body.id);
+      const { title, longestWord, copy, cards } = notes.get(route.body.id);
       const point = project(route.body.id, hudPoint);
       const below = point.y + point.r + (width < 720 ? 19 : 25);
+      const titleWidth = point.r * 1.80;
       transformAt(title, point.x, point.y);
-      sizeAt(title, "--hero-width", point.r * 1.80);
-      sizeAt(title, "--hero-size", point.r * (title.hasAttribute("data-long") ? .155 : .245));
+      sizeAt(title, "--hero-width", titleWidth);
+      // Allow for glyph advance and tracking without breaking a word across lines.
+      sizeAt(title, "--hero-size", Math.min(point.r * (title.hasAttribute("data-long") ? .155 : .245),
+        titleWidth / (longestWord * .80)));
       transformAt(copy, point.x, below);
       const space = `${Math.max(58, stageBottom - below - 7).toFixed(2)}px`;
       if (copy.style.maxHeight !== space) copy.style.maxHeight = space;

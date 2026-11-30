@@ -103,6 +103,14 @@ test("all Trajectory bodies get anchored glass cards and phones can scroll the s
     assert.ok(regions[1].x > title.x + title.width);
     assert.ok(regions[2].y > title.y + title.height);
     assert.equal(await left.evaluate(element => getComputedStyle(element).backdropFilter), "blur(12px)");
+    if (id === "shu") assert.ok(await page.locator("#title-shu").evaluate(element => {
+      const range = document.createRange();
+      const text = element.firstChild;
+      range.setStart(text, text.textContent.indexOf("University"));
+      range.setEnd(text, text.textContent.length);
+      const rects = range.getClientRects();
+      return rects.length === 1 && rects[0].width <= element.clientWidth;
+    }), "The full title must fit without breaking through a word");
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   assert.deepEqual(await page.locator("#trajectory article:not([hidden]) .trajectory-card").evaluateAll(cards =>

@@ -164,7 +164,6 @@ html:not(.immersive) #sector-markers { order: -2; }
   color: #f3f5f7;
   font-size: clamp(.85rem, min(2.2vw, var(--hero-size)), 1.78rem);
   text-shadow: 0 1px 3px #05070d, 0 0 11px #05070d;
-  overflow-wrap: anywhere;
   translate: -50% -50%;
 }
 .immersive .body-detail .hero-title::before {
