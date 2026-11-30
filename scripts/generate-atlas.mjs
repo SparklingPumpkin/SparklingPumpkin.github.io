@@ -52,9 +52,9 @@ function documentFor(sector) {
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=18">
-  <link rel="stylesheet" href="/assets/atlas.css?v=3">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=2">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=4" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=4">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=3">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=5" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${title}</title>
 </head>
 <body>

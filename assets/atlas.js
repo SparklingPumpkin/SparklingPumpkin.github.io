@@ -471,7 +471,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=4");
+    const { createUniverse } = await import("./atlas-scene.js?v=5");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,

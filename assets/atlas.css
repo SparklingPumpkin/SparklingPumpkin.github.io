@@ -296,7 +296,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .immersive :is(.body-marker, .landmark, .body-detail) { transition: opacity .16s ease, color .14s ease; }
+  .immersive :is(.body-marker, .landmark, .body-detail) { transition: opacity .14s ease, color .14s ease; }
   .scene-loading:not([data-renderer]) .loading-dust {
     display: block;
     position: fixed;

@@ -268,7 +268,7 @@ html:not(.immersive) .home-artwork { display: none; }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-scene, .globe-hint { transition: opacity .18s ease; }
+  .home-scene, .globe-hint { transition: opacity .14s ease; }
   .galaxy-label { transition: color .18s; }
   .galaxy-label::after { transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
 }
