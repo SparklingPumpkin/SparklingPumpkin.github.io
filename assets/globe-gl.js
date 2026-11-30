@@ -1,8 +1,9 @@
 // The original globe and sky shaders, drawn on the shared universe canvas.
-import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
-import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=5";
+import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=3";
+import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=6";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
 import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=3";
+import { Matrix3, Matrix4, Quaternion, Vector3 } from "./vendor/three.module.min.js";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -95,8 +96,11 @@ export function createGlobePass(gl, compact) {
   // State ---------------------------------------------------------------
   let nebulaFresh = false;
   let clock = 0;
-  let omega = 0;
-  let previousYaw;
+  const previous = new Quaternion(), delta = new Quaternion(), ghostOrientation = new Quaternion();
+  const angular = new Vector3(), trailAxis = new Vector3();
+  const matrix = new Matrix4(), orientation3 = new Matrix3();
+  const rotationOf = q => orientation3.setFromMatrix4(matrix.makeRotationFromQuaternion(q)).elements;
+  let hasOrientation = false;
   const push = { x: -1e4, y: -1e4, value: 0, velocity: 0 };
   const parallax = { x: 0, y: 0 };
   const arcs = [];
@@ -108,11 +112,10 @@ export function createGlobePass(gl, compact) {
   const cities = CITIES.map(([lon, lat]) => ({ vector: toVector(lon, lat), phase: random() * 6.28, rate: .6 + random() * .9 }));
   const targetsOfArcs = ARC_TARGETS.map(([lon, lat]) => toVector(lon, lat));
   // Same rotation as the shaders: returns screen offset in radii and depth.
-  function project(vector, yaw, pitch, lift = 1) {
+  function project(vector, m, lift = 1) {
     const [x, y, z] = vector;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const axis = z * cy + x * sy;
-    return { east: (x * cy - z * sy) * lift, north: (y * cp - axis * sp) * lift, depth: (y * sp + axis * cp) * lift };
+    return { east: (x * m[0] + y * m[3] + z * m[6]) * lift,
+      north: (x * m[1] + y * m[4] + z * m[7]) * lift, depth: (x * m[2] + y * m[5] + z * m[8]) * lift };
   }
 
   function slerp(a, b, t) {
@@ -125,7 +128,7 @@ export function createGlobePass(gl, compact) {
     return [a[0] * wa + b[0] * wb, a[1] * wa + b[1] * wb, a[2] * wa + b[2] * wb];
   }
   // Dynamic sprites: meteor (behind the globe), then cities, Shanghai and arcs.
-  function buildSprites(cx, cy, r, yaw, pitch, fade, animated) {
+  function buildSprites(cx, cy, r, rotation, fade, animated) {
     let n = 0;
     const cap = maxPoint / dpr;
     const add = (x, y, size, color, intensity, shape) => {
@@ -162,7 +165,7 @@ export function createGlobePass(gl, compact) {
     const back = n;
 
     for (const city of cities) {
-      const p = project(city.vector, yaw, pitch);
+      const p = project(city.vector, rotation);
       if (p.depth < .04) continue;
       const light = clamp(-.69 * p.east + .45 * p.north + .54 * p.depth + .16, 0, 1);
       const night = 1 - smooth(.05, .32, light);
@@ -171,7 +174,7 @@ export function createGlobePass(gl, compact) {
         (.3 + .7 * night) * breathe * smooth(.04, .22, p.depth) * fade, 0);
     }
 
-    const s = project(shanghai, yaw, pitch);
+    const s = project(shanghai, rotation);
     if (s.depth > .02) {
       const x = cx + s.east * r, y = cy - s.north * r;
       const vis = smooth(.02, .2, s.depth) * fade;
@@ -186,7 +189,7 @@ export function createGlobePass(gl, compact) {
 
     if (animated && clock >= nextBurst) {
       // The first burst flies to cities on the side facing the viewer.
-      const facing = targetsOfArcs.filter(target => project(target, yaw, pitch).depth > .15);
+      const facing = targetsOfArcs.filter(target => project(target, rotation).depth > .15);
       // Prefer the longer facing arcs so the first burst reads clearly.
       const distance = target => -(target[0] * shanghai[0] + target[1] * shanghai[1] + target[2] * shanghai[2]);
       const pool = (firstBurst && facing.length >= 3 ? facing.sort((x, y) => distance(y) - distance(x)).slice(0, 5) : targetsOfArcs).slice();
@@ -208,7 +211,7 @@ export function createGlobePass(gl, compact) {
       const life = smooth(0, .15, age) * (1 - smooth(1.4, 2.5, age)) * fade;
       for (let step = 0; step <= 110; step++) {
         const t = step / 110 * head;
-        const p = project(slerp(shanghai, arc.target, t), yaw, pitch, 1 + arc.height * Math.sin(Math.PI * t));
+        const p = project(slerp(shanghai, arc.target, t), rotation, 1 + arc.height * Math.sin(Math.PI * t));
         if (p.depth < 0 && Math.hypot(p.east, p.north) < 1) continue;
         const phase = t * 5 - age * 1.4;
         const flow = smooth(.8, 1, phase - Math.floor(phase));
@@ -216,11 +219,11 @@ export function createGlobePass(gl, compact) {
         add(cx + p.east * r, cy - p.north * r, 4.6 + flow * 3 + tail * 3.5, CYAN, (.5 + 1.2 * flow + 1.6 * tail) * life, .25);
       }
       if (head < 1) {
-        const p = project(slerp(shanghai, arc.target, head), yaw, pitch, 1 + arc.height * Math.sin(Math.PI * head));
+        const p = project(slerp(shanghai, arc.target, head), rotation, 1 + arc.height * Math.sin(Math.PI * head));
         if (p.depth > 0 || Math.hypot(p.east, p.north) > 1) add(cx + p.east * r, cy - p.north * r, 18, [.85, 1, .98], 2.8 * life, 0);
       }
       if (age > 1.25) {
-        const p = project(arc.target, yaw, pitch);
+        const p = project(arc.target, rotation);
         const phase = (age - 1.25) / 1.25;
         if (p.depth > 0) add(cx + p.east * r, cy - p.north * r, 8 + 26 * phase, CYAN, (1 - phase) * 1.2 * life, 1);
       }
@@ -257,18 +260,23 @@ export function createGlobePass(gl, compact) {
     return Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
   }
 
-  function render({ dt, x: cx, y: cy, r, yaw, pitch, fade, density = 1, intro = 1, playing, reduced, pointer, title, quality }) {
+  function render({ dt, x: cx, y: cy, r, orientation, fade, density = 1, intro = 1, playing, reduced, pointer, title, quality }) {
     if (playing) clock += dt / 1000;
-    let turn = yaw - (previousYaw ?? yaw);
-    if (turn > Math.PI) turn -= Math.PI * 2;
-    if (turn < -Math.PI) turn += Math.PI * 2;
-    omega += (turn / Math.max(dt, 1) - omega) * .35;
-    previousYaw = yaw;
+    if (hasOrientation && !reduced) {
+      delta.copy(previous).invert().premultiply(orientation);
+      trailAxis.set(delta.x, delta.y, delta.z);
+      const length = trailAxis.length();
+      const angle = 2 * Math.atan2(length, Math.abs(delta.w)) * (delta.w < 0 ? -1 : 1);
+      angular.lerp(trailAxis.multiplyScalar(length ? angle / (length * Math.max(dt, 1)) : 0), .35);
+    } else angular.set(0, 0, 0);
+    previous.copy(orientation);
+    hasOrientation = true;
+    const omega = angular.length();
 
     const settling = springs(dt, cx, cy, r, playing, reduced, pointer);
     const viewport = [cssWidth, cssHeight];
     const center = [cx, cy];
-    const rotationOf = angle => [Math.cos(angle), Math.sin(angle), Math.cos(pitch), Math.sin(pitch)];
+    const orientationMatrix = rotationOf(orientation);
 
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
@@ -283,7 +291,7 @@ export function createGlobePass(gl, compact) {
     gl.bindVertexArray(starVao);
     gl.drawArrays(gl.POINTS, 0, starCount);
 
-    const batch = buildSprites(cx, cy, r, yaw, pitch, fade * smooth(.40, .9, intro) * smooth(.18, .75, density),
+    const batch = buildSprites(cx, cy, r, orientationMatrix, fade * smooth(.40, .9, intro) * smooth(.18, .75, density),
       playing && density > .8 && intro === 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprites, 0, batch.total * SPRITE_FLOATS);
@@ -304,17 +312,19 @@ export function createGlobePass(gl, compact) {
 
       gl.blendFunc(gl.ONE, gl.ONE);
       const land = Math.round(globe.land * density * (r >= 80 || quality ? 1 : .55));
-      use(gl, programs.particles, { uTitle: title, uRot: rotationOf(yaw), uCenter: center, uRadius: r, uViewport: viewport, uDpr: dpr,
+      use(gl, programs.particles, { uTitle: title, uRot: orientationMatrix, uCenter: center, uRadius: r, uViewport: viewport, uDpr: dpr,
         uIntro: intro, uPointer: [push.x, push.y, Math.max(0, push.value)], uAlpha: fade,
         uScale: clamp(r / 240, .62, 1) * (compact ? 1.12 : 1), uTime: clock });
       gl.bindVertexArray(particleVao);
       gl.drawArrays(gl.POINTS, 0, Math.round(globe.ocean * density));
       gl.drawArrays(gl.POINTS, globe.ocean, land);
       // Drag trails: ghost copies trail behind in proportion to angular speed.
-      const trail = smooth(rotation * 3, rotation * 14, Math.abs(omega));
+      const trail = smooth(rotation * 3, rotation * 14, omega);
       if (trail > .01 && !reduced && quality && intro === 1) {
+        trailAxis.copy(angular).divideScalar(omega);
         for (let ghost = 1; ghost <= 4; ghost++) {
-          use(gl, programs.particles, { uRot: rotationOf(yaw - omega * ghost * 15), uAlpha: fade * trail * .34 * (1 - ghost / 5) });
+          ghostOrientation.setFromAxisAngle(trailAxis, -omega * ghost * 15).multiply(orientation);
+          use(gl, programs.particles, { uRot: rotationOf(ghostOrientation), uAlpha: fade * trail * .34 * (1 - ghost / 5) });
           gl.drawArrays(gl.POINTS, globe.ocean, Math.round(land * .6));
         }
       }
@@ -356,7 +366,7 @@ export function createGlobePass(gl, compact) {
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    return settling || (!reduced && Math.abs(omega) > rotation * .3);
+    return settling || (!reduced && omega > rotation * .3);
   }
 
   function dispose() {

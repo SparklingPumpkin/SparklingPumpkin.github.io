@@ -1,10 +1,11 @@
 import * as T from "./vendor/three.module.min.js";
-import { createGlobePass } from "./globe-gl.js?v=3";
+import { createGlobePass } from "./globe-gl.js?v=4";
 import { sectors } from "./atlas-content.mjs?v=3";
 import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=3";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
+const localY = v(0, 1, 0), discNormal = v(0, 0, 1);
 const lightVector = v(...light).normalize();
 const uniform = value => ({ value });
 const { clamp, lerp, degToRad, smoothstep } = T.MathUtils;
@@ -82,7 +83,7 @@ const coreFragment = `
 `;
 
 function turnState() {
-  return { rotation: new T.Quaternion(), yaw: 0, pitch: 0, vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
+  return { rotation: new T.Quaternion(), vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
 }
 
 function pointCloud(style, seed, count, uniforms) {
@@ -132,6 +133,7 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
   const bodies = sector.bodies.map((body, i) => {
     const [radius, style, color, rings] = layout.bodies[i];
     const anchor = new T.Group(), grab = new T.Group(), spin = new T.Group();
+    const spinBase = new T.Quaternion().setFromEuler(new T.Euler(.14 + i * .22, (i + 1) * .64, -.29 + i * .19, "YXZ"));
     arrangement.add(anchor);
     anchor.add(grab);
     grab.add(spin);
@@ -161,7 +163,7 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
       spin.add(ring);
     }
     spin.add(surface, aura, cloud);
-    return { kind: "body", id: body.id, sector, anchor, grab, spin, ring, cloud, uniforms, count, opacity,
+    return { kind: "body", id: body.id, sector, anchor, grab, spin, spinBase, ring, cloud, uniforms, count, opacity,
       radius, size: radius, i, turn: turnState(), screen: {}, hover: 0 };
   });
   return { kind: "galaxy", id: sector.id, sector, index, anchor, pivot, disk, arrangement,
@@ -195,11 +197,12 @@ export function createUniverse(canvas, gl, options) {
   const homeMeasure = { earth: v(), earthSize: 1, title: emptyTitle };
   const world = v(), local = v(), projection = v(), focus = v(), position = homePosition.clone();
   const axis = v(), inverse = new T.Quaternion(), deltaRotation = new T.Quaternion(), mobileTurn = new T.Quaternion();
-  const orbitAngles = new T.Euler();
+  const spinRotation = new T.Quaternion(), earthOrientation = new T.Quaternion();
+  const earthBase = new T.Quaternion().setFromEuler(new T.Euler(degToRad(21), -degToRad(106), 0, "XYZ"));
   const curve = new T.CubicBezierCurve3();
   const pose = { position: v(), focus: v(), fov: homeFov };
   let width, height, portrait, headerBottom, footerTop;
-  let route, flight, frame, lastTime, globeYaw = degToRad(106);
+  let route, flight, frame, lastTime;
   let globeAwake, moving = true, reduced = false, disposed = false, fov = homeFov;
   let introStart, activeGalaxy, selectedBody, halo = 1, density = 1, pointer, hot, inertia;
   let hasFirstFrame = false;
@@ -251,17 +254,18 @@ export function createUniverse(canvas, gl, options) {
 
   function rotate(object, horizontal, vertical) {
     const { turn } = object;
-    if (object === earth) {
-      turn.yaw = (turn.yaw - horizontal) % tau;
-      turn.pitch = clamp(turn.pitch + vertical, -1.28, .55);
+    if (object.kind === "galaxy") {
+      turn.rotation.multiply(deltaRotation.setFromAxisAngle(discNormal, horizontal)).normalize();
       return;
     }
     const angle = Math.hypot(horizontal, vertical);
     if (!angle) return;
-    const group = object.grab ?? object.pivot;
-    group.parent.getWorldQuaternion(inverse).invert();
-    // Apply the grab in camera axes, then express it in the object's parent space.
-    axis.set(vertical / angle, horizontal / angle, 0).applyQuaternion(camera.quaternion).applyQuaternion(inverse);
+    axis.set(vertical / angle, horizontal / angle, 0);
+    if (object !== earth) {
+      // Earth is rendered in screen space; Three.js planets need the same axes in parent space.
+      object.grab.parent.getWorldQuaternion(inverse).invert();
+      axis.applyQuaternion(camera.quaternion).applyQuaternion(inverse);
+    }
     turn.rotation.premultiply(deltaRotation.setFromAxisAngle(axis, angle)).normalize();
   }
 
@@ -286,7 +290,8 @@ export function createUniverse(canvas, gl, options) {
   function layoutObjects(t, p, dt, reveal) {
     inertia = false;
     advanceTurn(earth, dt);
-    if (moving) globeYaw = (globeYaw + dt * earth.turn.blend * tau / 100) % tau;
+    earthOrientation.copy(earth.turn.rotation).multiply(earthBase)
+      .multiply(spinRotation.setFromAxisAngle(localY, -earth.turn.phase * tau / 100));
     for (const galaxy of galaxies) {
       const { turn, layout } = galaxy;
       const active = activeGalaxy === galaxy;
@@ -338,9 +343,8 @@ export function createUniverse(canvas, gl, options) {
         body.grab.scale.setScalar(radiusNow);
         advanceTurn(body, dt, home && over ? .13 : 1);
         body.grab.quaternion.copy(body.turn.rotation);
-        orbitAngles.set(.14 + body.i * .22, (body.i + 1) * .64 + body.turn.phase * (.30 + body.i * .10),
-          -.29 + body.i * .19, "YXZ");
-        body.spin.rotation.copy(orbitAngles);
+        body.spin.quaternion.copy(body.spinBase)
+          .multiply(spinRotation.setFromAxisAngle(localY, body.turn.phase * (.30 + body.i * .10)));
         body.opacity.value = visibility * lerp(.98 * reveal, 1, detail);
         if (flight?.fromBody && !selectedBody && active && body !== flight.fromBody) body.opacity.value *= smoothstep(t, .35, .84);
         if (selectedBody && active && !isSelected) {
@@ -506,8 +510,7 @@ export function createUniverse(canvas, gl, options) {
     updateLandmarks(t, p, dt);
     renderer.resetState();
     globeAwake = globe.render({
-      dt: dt ? dt * 1000 : 16, ...earth.screen, yaw: globeYaw + earth.turn.yaw,
-      pitch: clamp(degToRad(21) + earth.turn.pitch, -.92, .92),
+      dt: dt ? dt * 1000 : 16, ...earth.screen, orientation: earthOrientation,
       fade: earth.screen.visible ? halo : 0, density, intro, playing: moving,
       reduced, pointer: flight || pointer?.label ? undefined : pointer,
       title: (flight || activeGalaxy) ? emptyTitle : homeMeasure.title,
@@ -604,22 +607,38 @@ export function createUniverse(canvas, gl, options) {
     turn.radius = Math.max(4, grabRadius);
   }
 
-  function drag(target, dx, dy) {
+  function drag(target, dx, dy, start) {
     const object = anchors.get(target.id);
     const { turn } = object;
+    if (object.kind === "galaxy") {
+      const { x, y, r } = object.screen;
+      const ax = start.x - x, ay = y - start.y, bx = ax + dx, by = ay - dy;
+      const deadZone = Math.max(4, r * .075);
+      if (Math.hypot(ax, ay) < deadZone || Math.hypot(bx, by) < deadZone) return 0;
+      const cross = ax * by - ay * bx, dot = ax * bx + ay * by;
+      if (dot < 0 && Math.abs(cross) < deadZone * Math.hypot(dx, dy)) return 0;
+      const angle = Math.atan2(cross, dot);
+      rotate(object, angle, 0);
+      request();
+      return angle;
+    }
     const radius = turn.held ? turn.radius : Math.max(4, object.grabRadius);
     rotate(object, dx / radius, dy / radius);
     request();
+    return 0;
   }
 
-  function release(target, dx, dy, seconds) {
-    const { turn } = anchors.get(target.id);
+  function release(target, dx, dy, seconds, angle = 0) {
+    const { turn, kind } = anchors.get(target.id);
     turn.held = false;
     if (!reduced && seconds > .009) {
-      const magnitude = Math.hypot(dx, dy);
-      const scale = magnitude && Math.min(3.6 / magnitude, 1 / (turn.radius * seconds));
-      turn.vx = dx * scale;
-      turn.vy = dy * scale;
+      if (kind === "galaxy") turn.vx = clamp(angle / seconds, -3.6, 3.6);
+      else {
+        const magnitude = Math.hypot(dx, dy);
+        const scale = magnitude && Math.min(3.6 / magnitude, 1 / (turn.radius * seconds));
+        turn.vx = dx * scale;
+        turn.vy = dy * scale;
+      }
     }
     request();
   }

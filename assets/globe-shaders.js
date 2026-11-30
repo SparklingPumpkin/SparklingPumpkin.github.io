@@ -1,6 +1,6 @@
 // GLSL for the home globe. Light comes from the upper left, matching the
 // original 2D renderer's shading term.
-import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=2";
+import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=3";
 
 const COLORS = `
 const vec3 CYAN = vec3(0.435, 0.953, 0.902);
@@ -11,7 +11,7 @@ const vec3 LIGHT = vec3(-0.69, 0.45, 0.54);`;
 export const PARTICLES = [`
 in vec3 aPos;
 in vec4 aInfo;
-uniform vec4 uRot;
+uniform mat3 uRot;
 uniform vec2 uCenter;
 uniform float uRadius;
 uniform vec2 uViewport;
@@ -26,11 +26,9 @@ out vec3 vColor;
 out float vFlare;
 ${COLORS}
 void main() {
-  float east = aPos.x * uRot.x - aPos.z * uRot.y;
-  float axis = aPos.z * uRot.x + aPos.x * uRot.y;
-  float north = aPos.y * uRot.z - axis * uRot.w;
-  float depth = aPos.y * uRot.w + axis * uRot.z;
-  float light = clamp(dot(LIGHT, vec3(east, north, depth)) + 0.16, 0.0, 1.0);
+  vec3 p = uRot * aPos;
+  float east = p.x, north = p.y, depth = p.z;
+  float light = clamp(dot(LIGHT, p) + 0.16, 0.0, 1.0);
   float strength = aInfo.x, seed = aInfo.y, coast = aInfo.z, kind = aInfo.w;
   vec2 screen = uCenter + vec2(east, -north) * uRadius;
 

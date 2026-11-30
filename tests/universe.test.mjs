@@ -251,14 +251,18 @@ async function exposeScene(page) {
   await page.route("**/assets/atlas-scene.js?*", async request => {
     const response = await request.fetch();
     const hook = `testTurn(id, front) {
-      const { turn, grab, pivot } = anchors.get(id);
+      const { turn, grab, pivot, spin, disk, screen } = anchors.get(id);
       const group = grab ?? pivot;
       const velocity = Math.hypot(turn.vx, turn.vy);
-      if (!group) return { yaw: turn.yaw, pitch: turn.pitch, phase: turn.phase, velocity };
-      const point = front ? new T.Vector3(...front) : group.worldToLocal(camera.position.clone()).normalize();
-      const projected = group.localToWorld(point.clone()).project(camera);
-      return { front: point.toArray(), x: (projected.x / 2 + .5) * width, y: (.5 - projected.y / 2) * height,
-        phase: turn.phase, velocity, quaternion: turn.rotation.toArray() };
+      const orientation = group ? (spin ?? disk).getWorldQuaternion(new T.Quaternion()) : earthOrientation;
+      const normal = new T.Vector3(0, 0, 1).applyQuaternion(orientation);
+      const point = front ? new T.Vector3(...front) : group ? group.worldToLocal(camera.position.clone()).normalize() :
+        new T.Vector3(0, 0, 1).applyQuaternion(earthOrientation.clone().invert());
+      const projected = group ? group.localToWorld(point.clone()).project(camera) : point.clone().applyQuaternion(earthOrientation);
+      return { front: point.toArray(), x: group ? (projected.x / 2 + .5) * width : screen.x + projected.x * screen.r,
+        y: group ? (.5 - projected.y / 2) * height : screen.y - projected.y * screen.r,
+        phase: turn.phase, velocity, quaternion: turn.rotation.toArray(), normal: normal.toArray(),
+        spinAxis: new T.Vector3(0, 1, 0).applyQuaternion(orientation).toArray() };
     },`;
     const source = await response.text();
     assert.ok(source.includes("setRoute, setMotion, startIntro"));
@@ -341,7 +345,7 @@ test("dragging spins the Earth, galaxy and body separately; empty space is still
   assert.deepEqual(await projected(page, "msr-3d"), small);
   assert.equal(await page.locator("html").getAttribute("data-level"), "universe");
 
-  await drag(cluster.x, cluster.y, 85, 35);
+  await drag(cluster.x + cluster.r * .57, cluster.y, -cluster.r * .57, cluster.r * .64);
   assert.deepEqual(await projected(page, "research"), cluster);
   assert.notDeepEqual(await projected(page, "msr-3d"), small);
   await unchanged(afterEarth, earthClip);
@@ -487,7 +491,7 @@ test("narrow phones keep vertical Earth drags separate from empty-sky scrolling"
   }
   const earth = await projected(page, "earth");
   await drag(earth.x, earth.y - 20, 44);
-  assert.ok((await turn(page, "earth")).pitch > .25);
+  assert.ok((await turn(page, "earth")).quaternion[0] > .125);
   assert.equal(await page.evaluate(() => scrollY), 0);
   await drag(7, 420, -90);
   assert.ok(await page.evaluate(() => scrollY > 0));
@@ -620,4 +624,71 @@ test("grabs respect screen direction and radius without pointerdown jumps; relea
     return state.velocity === 0;
   });
   await page.waitForFunction(phase => testAtlas.turn("msr-3d").phase > phase + .03, coast.phase);
+  const resumed = await turn(page, id);
+  const still = await turn(page, id);
+  await page.waitForFunction(phase => testAtlas.turn("msr-3d").phase > phase + .05, resumed.phase);
+  const spinning = await turn(page, id);
+  assert.deepEqual(spinning.quaternion, still.quaternion);
+  assert.ok(Math.hypot(...spinning.spinAxis.map((axis, i) => axis - still.spinAxis[i])) < 1e-6);
+});
+
+test("galaxy drag follows the polar angle without changing the disc normal", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/", "universe");
+  const id = "research", { x, y, r } = await projected(page, id);
+  const radius = r * .65;
+  assert.equal(await picked(page, x + radius * .82, y), id);
+  const before = await turn(page, id);
+
+  await page.mouse.move(x + radius * .82, y);
+  await page.mouse.down();
+  await page.mouse.move(x + radius, y, { steps: 4 });
+  await rendered(page);
+  const radial = (await turn(page, id)).quaternion;
+  assert.ok(Math.hypot(...radial.map((component, i) => component - before.quaternion[i])) < .01);
+
+  for (let i = 1; i <= 10; i++) {
+    const theta = i * Math.PI / 20;
+    await page.mouse.move(x + radius * Math.cos(theta), y + radius * Math.sin(theta));
+  }
+  await page.mouse.up();
+  await rendered(page);
+  const after = await turn(page, id);
+  assert.ok(Math.hypot(...after.normal.map((component, i) => component - before.normal[i])) < 1e-6);
+  assert.ok(Math.abs(after.quaternion[0]) + Math.abs(after.quaternion[1]) < 1e-8);
+  assert.ok(Math.abs(2 * Math.atan2(after.quaternion[2], after.quaternion[3]) + Math.PI / 2) < .02);
+});
+
+test("Earth and a small planet turn past 180 degrees vertically without clamping", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  for (const [url, id, sector] of [["/", "earth", "home"], ["/research/?focus=msr-3d", "msr-3d", "research"]]) {
+    await load(page, url, sector === "home" ? "universe" : "body", sector, sector === "home" ? "" : id);
+    const { x, y, r } = await projected(page, id);
+    let previous = (await turn(page, id)).quaternion;
+    let travel = 0;
+    for (let step = 0; step < 6; step++) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + r * .76, { steps: 6 });
+      await page.mouse.up();
+      await rendered(page);
+      const next = (await turn(page, id)).quaternion;
+      const dot = next.reduce((sum, component, i) => sum + component * previous[i], 0);
+      const angle = 2 * Math.acos(Math.min(1, Math.abs(dot)));
+      assert.ok(angle > .55, `${id} stopped rotating at step ${step + 1}`);
+      travel += angle;
+      previous = next;
+    }
+    assert.ok(travel > Math.PI + .8, `${id} only reached ${travel} radians`);
+    if (id === "earth") {
+      const beforeSpin = await turn(page, id);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.waitForFunction(phase => testAtlas.turn("earth").phase > phase + .10, beforeSpin.phase);
+      const afterSpin = await turn(page, id);
+      assert.ok(Math.hypot(...afterSpin.spinAxis.map((axis, i) => axis - beforeSpin.spinAxis[i])) < 1e-6);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+  }
 });

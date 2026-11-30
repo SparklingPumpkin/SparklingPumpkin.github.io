@@ -27,7 +27,7 @@ export function createProgram(gl, vertex, fragment) {
   return { program, uniforms };
 }
 
-// Sets uniforms by name; numbers and arrays of length 1-4 map to float types.
+// Sets uniforms by name; nine values represent a column-major mat3.
 export function use(gl, { program, uniforms }, values = {}) {
   gl.useProgram(program);
   for (const [name, value] of Object.entries(values)) {
@@ -41,6 +41,7 @@ export function use(gl, { program, uniforms }, values = {}) {
     } else if (value.length === 2) gl.uniform2fv(location, value);
     else if (value.length === 3) gl.uniform3fv(location, value);
     else if (value.length === 4) gl.uniform4fv(location, value);
+    else if (value.length === 9) gl.uniformMatrix3fv(location, false, value);
   }
 }
 

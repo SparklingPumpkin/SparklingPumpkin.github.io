@@ -297,7 +297,7 @@ function onKeydown(event) {
   }
 }
 
-const sampleOf = event => ({ x: event.clientX, y: event.clientY, time: event.timeStamp });
+const sampleOf = event => ({ x: event.clientX, y: event.clientY, time: event.timeStamp, angle: 0 });
 
 function addControls() {
   document.addEventListener("click", onClick);
@@ -322,18 +322,19 @@ function addControls() {
     const { start, target, samples } = pointer;
     const previous = samples.at(-1);
     if (sample.time < previous.time) return;
+    sample.angle = previous.angle;
     if (!pointer.dragging && Math.hypot(sample.x - start.x, sample.y - start.y) >= dragThreshold) {
       pointer.dragging = true;
       if (target) {
         canvas.classList.add("is-grabbing");
-        renderer.drag(target, sample.x - start.x, sample.y - start.y);
+        sample.angle += renderer.drag(target, sample.x - start.x, sample.y - start.y, start);
       } else if (pointer.type === "touch" && !route.sector &&
           Math.abs(sample.y - start.y) > Math.abs(sample.x - start.x) * 1.15) {
         pointer.scrolling = true;
         scrollBy(0, start.y - sample.y);
       }
       if (target?.kind === "earth" && !route.sector) homeHint.classList.add("is-dismissed");
-    } else if (pointer.dragging && target) renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
+    } else if (pointer.dragging && target) sample.angle += renderer.drag(target, sample.x - previous.x, sample.y - previous.y, previous);
     else if (pointer.scrolling) scrollBy(0, previous.y - sample.y);
     samples.push(sample);
     while (samples.length > 2 && sample.time - samples[1].time >= velocityWindow) samples.shift();
@@ -359,8 +360,9 @@ function addControls() {
       const blend = cutoff > oldest.time ? (cutoff - oldest.time) / Math.max(1, next.time - oldest.time) : 0;
       const oldestX = oldest.x + (next.x - oldest.x) * blend;
       const oldestY = oldest.y + (next.y - oldest.y) * blend;
+      const oldestAngle = oldest.angle + (next.angle - oldest.angle) * blend;
       renderer.release(target, latest.x - oldestX, latest.y - oldestY,
-        clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0);
+        clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0, latest.angle - oldestAngle);
     }
     if (!clicked || scrolling) return;
     if (!target && type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
@@ -469,7 +471,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=3");
+    const { createUniverse } = await import("./atlas-scene.js?v=4");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,
