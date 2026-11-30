@@ -66,8 +66,9 @@ async function checkCards(page, body, lang = "en") {
   return notes;
 }
 
-test("the Earth keeps its scrim while body titles sit above their cards in uppercase mono", async t => {
+test("the Earth and body titles are centered on their planets in uppercase mono with dark scrims", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
   for (const [path, level, sector, body, selector, text] of [
     ["/", "universe", "home", "", "#home-title", "Distill the World"],
     ["/research/?focus=msr-3d", "body", "research", "msr-3d", "#title-msr-3d", "MSR-3D"],
@@ -84,8 +85,11 @@ test("the Earth keeps its scrim while body titles sit above their cards in upper
     assert.match(family, /^"JetBrains Mono"/);
     assert.equal(style, "normal");
     assert.ok(spacing > 2);
-    if (level === "universe") assert.match(scrim, /^radial-gradient\(/);
-    else assert.ok((await title.boundingBox()).y < (await page.locator("#msr-3d .body-cards").boundingBox()).y);
+    assert.match(scrim, /^radial-gradient\(/);
+    const point = await projected(page, body || "earth");
+    const box = await title.boundingBox();
+    assert.ok(Math.hypot(box.x + box.width / 2 - point.x, box.y + box.height / 2 - point.y) < 1);
+    if (body) assert.equal(await title.locator("xpath=ancestor::div[contains(@class,'body-panel')]").count(), 0);
     assert.equal(await title.locator("em").count(), 0);
   }
 });
@@ -101,10 +105,10 @@ test("all nine hero bodies sit left of vertical glass cards; phones can scroll b
     assert.ok(boxes.every((box, i) => box.x > 720 && box.x === boxes[0].x && (!i || box.top > boxes[i - 1].bottom)));
     assert.equal(await first.evaluate(element => getComputedStyle(element).backdropFilter), "blur(30px) saturate(1.7)");
     const hero = await projected(page, body.id);
-    assert.ok(hero.visible && hero.x < 720 && hero.x + hero.r < boxes[0].x);
+    assert.ok(hero.visible && hero.x < 720 && hero.x + hero.haloR < boxes[0].x);
     for (const neighbor of sector.bodies.filter(item => item !== body)) {
       const point = await projected(page, neighbor.id);
-      assert.ok(point.visible && point.x < hero.x - hero.r && point.r < hero.r / 2);
+      assert.ok(point.visible && point.x < hero.x - hero.r && point.r < hero.r * .4);
     }
   }
   const { page: phone } = await open(t, { ...devices["iPhone 13"], viewport: { width: 393, height: 660 }, reducedMotion: "reduce" });
@@ -113,11 +117,32 @@ test("all nine hero bodies sit left of vertical glass cards; phones can scroll b
   await checkCards(phone, sectors[1].bodies[2]);
   const panel = phone.locator('[id="51world"] .body-panel');
   const hero = await projected(phone, "51world");
-  assert.ok((await panel.boundingBox()).y > hero.y + hero.r);
+  assert.ok((await panel.boundingBox()).y > hero.y + hero.haloR);
   assert.ok(await panel.evaluate(element => element.scrollHeight > element.clientHeight));
   await panel.focus();
   await phone.keyboard.press("End");
   await phone.waitForFunction(() => document.querySelector("#trajectory article:not([hidden]) .body-panel").scrollTop > 0);
+});
+
+test("cards never intersect the projected hero and halo at desktop, ultrawide, tablet or phone sizes", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/trajectory/?focus=zjut", "body", "trajectory", "zjut");
+  for (const [width, height] of [
+    [1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440],
+    [820, 1180], [768, 1024], [393, 852], [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await rendered(page);
+    const hero = await projected(page, "zjut");
+    const { x, y, width: w, height: h } = await page.locator("#zjut .body-cards").boundingBox();
+    const distance = Math.hypot(hero.x - Math.max(x, Math.min(hero.x, x + w)),
+      hero.y - Math.max(y, Math.min(hero.y, y + h)));
+    assert.ok(hero.visible && Number.isFinite(hero.haloR) && distance > hero.haloR,
+      `${width}x${height}: projected halo ${hero.haloR.toFixed(1)}px vs ${distance.toFixed(1)}px clearance`);
+    const stacked = width <= 719 || width / height <= .94;
+    assert.ok(stacked ? y > hero.y + hero.haloR : x > hero.x + hero.haloR);
+  }
 });
 
 test("direct loads and refresh cover the universe, three galaxies and all nine bodies", async t => {
@@ -390,10 +415,33 @@ async function exposeScene(page) {
           plane.worldToLocal(body.anchor.getWorldPosition(new T.Vector3())).toArray()) };
     },
     testMaterial(id) {
-      const { surface, anchor, spin } = anchors.get(id);
-      const { fragmentShader, uniforms, depthWrite } = surface.material;
-      return { fragmentShader, pattern: uniforms.uPattern.value, depthWrite,
-        visible: anchor.visible, instanced: spin.children.some(child => child.geometry?.isInstancedBufferGeometry) };
+      const { surface, anchor, aura, cloud, spin } = anchors.get(id);
+      const { material, geometry } = cloud;
+      return { name: material.name, tint: material.uniforms.uTint.value.toArray(),
+        budget: geometry.instanceCount, total: geometry.getAttribute("center").count,
+        additive: material.blending === T.AdditiveBlending, depthWrite: surface.material.depthWrite,
+        halo: aura.scale.x, sizeShader: material.vertexShader, glowShader: material.fragmentShader,
+        lines: spin.children.some(child => "uPattern" in child.material.uniforms), visible: anchor.visible };
+    },
+    testLight(id, omitCloud) {
+      const { cloud, screen } = anchors.get(id);
+      cloud.visible = !omitCloud;
+      return new Promise(resolve => {
+        testRead = () => {
+          const dpr = state.dpr.value, r = Math.floor(screen.r * dpr * .85), size = r * 2;
+          const pixels = new Uint8Array(size * size * 4);
+          gl.readPixels(Math.round(screen.x * dpr) - r, canvas.height - Math.round(screen.y * dpr) - r,
+            size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const light = [];
+          for (let y = -r; y < r; y++) for (let x = -r; x < r; x++) {
+            if (x*x + y*y < r*r) light.push(pixels[((y + r) * size + x + r) * 4 + 1]);
+          }
+          cloud.visible = true;
+          testRead = undefined;
+          resolve(light);
+        };
+        request();
+      });
     },
     testRing(id, ignoreDepth) {
       const { ring, viewDepth, screen } = anchors.get(id);
@@ -442,6 +490,7 @@ async function exposeScene(page) {
       turn: (id, front) => renderer.testTurn(id, front),
       disc: (...args) => renderer.testDisc(...args),
       material: id => renderer.testMaterial(id),
+      light: (...args) => renderer.testLight(...args),
       ring: (...args) => renderer.testRing(...args),
     };`;
     await request.fulfill({ response, body: await response.text() + hook });
@@ -701,7 +750,7 @@ test("body labels use the current frame projection without flipping", async t =>
   const title = await page.locator("#title-msr-3d").boundingBox();
   const copy = await page.locator("#msr-3d .body-notes").boundingBox();
   const point = await projected(page, "msr-3d");
-  assert.ok(title.x > point.x + point.r && Math.abs(title.x - copy.x) < .10);
+  assert.ok(Math.abs(title.x + title.width / 2 - point.x) < .1 && copy.x > point.x + point.haloR);
 });
 
 test("body navigation wraps with the arrows and neighboring planets; Earth returns home", async t => {
@@ -740,6 +789,13 @@ test("star map names appear on hover and keyboard focus; the current location st
   assert.equal(await compass(page, "Research").getAttribute("aria-current"), "page");
   assert.equal(await trajectory.getAttribute("aria-current"), null);
   assert.equal(await page.locator("#compass-position").textContent(), "01.01");
+  const currentBody = page.locator(".compass-bodies:visible a[aria-current]");
+  assert.equal(await currentBody.getAttribute("data-compass-body"), "msr-3d");
+  assert.ok(Number(await currentBody.locator(".chart-dot").evaluate(dot => getComputedStyle(dot, "::before").opacity)) > .7);
+  const surface = page.getByRole("navigation", { name: "Star map" }).getByRole("link", { name: "Surface Detail in 3D Graphics" });
+  await surface.focus();
+  await page.keyboard.press("Enter");
+  await expectRoute(page, "/research/?focus=surface", "body", "research", "surface");
 });
 
 test("overview previews orbit, slow on hover, and freeze with pause", async t => {
@@ -840,20 +896,36 @@ test("Earth and a small body ease back to their original poles when rotation is 
   }
 });
 
-test("small planets use distinct filtered line materials in their previews and close-ups", async t => {
+test("all nine bodies use additive point clouds with smooth size-based LOD in previews and close-ups", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
   await load(page, "/", "universe");
   const ids = sectors.flatMap(sector => sector.bodies.map(body => body.id));
   const materials = await page.evaluate(ids => ids.map(id => testAtlas.material(id)), ids);
-  assert.equal(new Set(materials.map(material => material.pattern)).size, 9);
+  const glowContrast = () => page.evaluate(async () => {
+    const lit = await testAtlas.light("msr-3d", false);
+    const dark = await testAtlas.light("msr-3d", true);
+    const increase = lit.map((value, i) => value - dark[i]);
+    return { peak: Math.max(...increase), soft: increase.filter(value => value >= 3 && value < 32).length };
+  });
+  assert.equal(new Set(materials.map(material => material.tint.join(","))).size, 9);
   for (const material of materials) {
-    assert.ok(material.visible && material.depthWrite && !material.instanced);
-    assert.match(material.fragmentShader, /fwidth\(phase\)/);
-    assert.match(material.fragmentShader, /emission/);
+    assert.equal(material.name, "Luminous point cloud");
+    assert.ok(material.visible && material.additive && material.depthWrite && material.halo > 1 && !material.lines);
+    assert.ok(material.budget > 20 && material.budget < material.total);
+    assert.match(material.sizeShader, /clamp\(projected, 4\.6, 6\.7\)/);
+    assert.match(material.sizeShader, /smoothstep\(\.6, 3\., projected\)/);
+    assert.match(material.sizeShader, /smoothstep\(\.77,1\.15,grain\.z \/ uBudget\)/);
+    assert.match(material.glowShader, /exp\(-d \* 4\.2\).*exp\(-d \* 1\.8\)/s);
   }
+  const previewLight = await glowContrast();
+  assert.ok(previewLight.peak >= 40 && previewLight.soft >= 15, JSON.stringify(previewLight));
   await load(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
-  assert.deepEqual(await page.evaluate(() => testAtlas.material("msr-3d")), materials[0]);
+  const hero = await page.evaluate(() => testAtlas.material("msr-3d"));
+  assert.ok(hero.budget > materials[0].budget * 4);
+  assert.deepEqual({ ...hero, budget: materials[0].budget }, materials[0]);
+  const heroLight = await glowContrast();
+  assert.ok(heroLight.peak >= 120 && heroLight.soft >= 600, JSON.stringify(heroLight));
 });
 
 test("switches rotate the camera-locked disc and swap staggered cards", async t => {
@@ -866,7 +938,15 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
   const frames = await page.evaluate(() => new Promise(resolve => {
     const samples = [];
     const frame = () => {
-      samples.push(testAtlas.disc("research"));
+      const panels = [...document.querySelectorAll("#research article:not([hidden]) .body-cards")];
+      const clear = ["msr-3d", "surface", "simulation"].every(id => {
+        const { x, y, haloR } = testAtlas.project(id);
+        return panels.every(panel => {
+          const { left, right, top, bottom } = panel.getBoundingClientRect();
+          return Math.hypot(x - Math.max(left, Math.min(x, right)), y - Math.max(top, Math.min(y, bottom))) > haloR;
+        });
+      });
+      samples.push({ ...testAtlas.disc("research"), clear });
       if (document.documentElement.hasAttribute("data-body-switch")) requestAnimationFrame(frame);
       else resolve(samples);
     };
@@ -882,9 +962,10 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
   }));
   assert.ok(frames.length > 12);
   assert.ok(frames.every(frame => frame.visible && frame.fov === frames[0].fov));
+  assert.ok(frames.every(frame => frame.clear), "The notes stay clear of all three planets as the wheel turns");
   assert.ok(frames.every(frame => axisGap(frame.camera, frames[0].camera) < 1e-9));
   assert.ok(frames.every(frame => frame.coordinates.every(([x, y, z]) => Math.abs(z) < 1e-8 &&
-    Math.abs(Math.hypot(x, y) - 1.94) < 1e-8)));
+    Math.abs(Math.hypot(x, y) - 1.23) < 1e-8)));
   assert.ok(frames.some(frame => frame.angle < -.6 && frame.angle > -1.6));
   assert.ok(Math.abs(frames.at(-1).angle + 2 * Math.PI / 3) < 1e-8);
   assert.ok(Math.abs((await projected(page, "surface")).x - first.x) < .001);

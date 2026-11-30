@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=4";
-import { sectors } from "./content.mjs?v=1";
-import { atmosphereFragment, light, lineSurface, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=6";
+import { sectors } from "./content.mjs?v=2";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=7";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
@@ -23,9 +23,10 @@ const layouts = [
 ];
 const formation = [[3.48, Math.PI + .20, .165], [2.28, 1.38, .102], [4.42, -.28, .136]];
 const galaxyRadius = 4.65;
-const wheelRadius = 1.94;
+const wheelRadius = 1.23;
 const wheelStep = tau / 3;
 const wheelDuration = 600;
+const atmosphereScale = 1.14;
 const homeFov = 42;
 const introDuration = 1120;
 const decayTime = .245;
@@ -90,6 +91,35 @@ function turnState() {
     vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
 }
 
+function pointCloud(seed, count, uniforms) {
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const centers = new Float32Array(count * 3);
+  const grains = new Float32Array(count * 3);
+  const phase = random() * tau;
+  for (let i = 0; i < count; i++) {
+    let x, y, z, terrain;
+    do {
+      y = random() * 2 - 1;
+      const azimuth = random() * tau, radius = Math.sqrt(1 - y * y);
+      x = radius * Math.cos(azimuth);
+      z = radius * Math.sin(azimuth);
+      terrain = .5 + .5 * Math.sin(x * 7 + z * 4 + phase) * Math.cos(z * 8 - y * 6 + phase);
+    } while (random() > .47 + terrain * .53);
+    centers.set([x, y, z], i * 3);
+    grains.set([.30 + terrain * .44 + random() * .41, random() ** 2, i + 1], i * 3);
+  }
+  const geometry = new T.InstancedBufferGeometry();
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.setAttribute("position", new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  geometry.setAttribute("center", new T.InstancedBufferAttribute(centers, 3));
+  geometry.setAttribute("grain", new T.InstancedBufferAttribute(grains, 3));
+  const material = shader(cloudVertex, cloudFragment, uniforms, {
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  });
+  material.name = "Luminous point cloud";
+  return new T.Mesh(geometry, material);
+}
+
 function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, state) {
   const anchor = new T.Group(), plane = new T.Group(), disk = new T.Group(), wheel = new T.Group();
   scene.add(anchor);
@@ -123,16 +153,18 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     grab.add(spin);
     const opacity = uniform(1);
     const surfaceUniforms = { uTint: uniform(tint(color)), uLight: uniform(lightVector), uEmphasis: opacity };
+    const cloudUniforms = { ...surfaceUniforms, uViewport: state.viewport, uRadius: uniform(1), uBudget: uniform(1) };
+    const count = state.compact ? 3100 : 5100;
+    const cloud = pointCloud(723 + index * 3529 + i * 143, count, cloudUniforms);
+    cloud.renderOrder = 2;
     // Keep the sphere in the depth-writing pass so the rear arc of each ring stays hidden.
-    const surface = new T.Mesh(sphere, shader(surfaceVertex, lineSurface, {
-      ...surfaceUniforms, uPattern: uniform(index * 3 + i),
-    }, {
+    const surface = new T.Mesh(sphere, shader(surfaceVertex, cloudSurface, surfaceUniforms, {
       blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: true,
     }));
     const aura = new T.Mesh(sphere, shader(surfaceVertex, atmosphereFragment, {
-      ...surfaceUniforms, uStrength: uniform(.33),
+      ...surfaceUniforms, uStrength: uniform(.25), uShellScale: uniform(atmosphereScale),
     }, { side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
-    aura.scale.setScalar(1.12);
+    aura.scale.setScalar(atmosphereScale);
     let ring;
     if (rings) {
       ring = new T.Mesh(new T.RingGeometry(1.16, 1.75, 96, 7), shader(ringVertex, ringsFragment, {
@@ -142,8 +174,8 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
       ring.renderOrder = 4;
       spin.add(ring);
     }
-    spin.add(surface, aura);
-    return { kind: "body", id: body.id, sector, anchor, grab, spin, spinBase, ring, surface, opacity,
+    spin.add(surface, aura, cloud);
+    return { kind: "body", id: body.id, sector, anchor, grab, spin, spinBase, ring, surface, aura, cloud, cloudUniforms, count, opacity,
       radius, size: radius, i, turn: turnState(), screen: {} };
   });
   return { kind: "galaxy", id: sector.id, sector, index, anchor, plane, disk, wheel, wheelTrack,
@@ -166,7 +198,7 @@ export function createUniverse(canvas, gl, options) {
   const sphere = new T.SphereGeometry(1, 48, 32);
   const corePlane = new T.PlaneGeometry(5.1, 5.1);
   const whorlPlane = new T.PlaneGeometry(galaxyRadius * 3.04, galaxyRadius * 3.04);
-  const state = { dpr: uniform(1), texture: uniform(null) };
+  const state = { dpr: uniform(1), viewport: uniform(new T.Vector2()), texture: uniform(null), compact };
   const globe = createGlobePass(gl, compact);
   const earth = { kind: "earth", id: "earth", anchor: new T.Group(), size: 1, turn: turnState(), screen: {} };
   scene.add(earth.anchor);
@@ -185,7 +217,7 @@ export function createUniverse(canvas, gl, options) {
   const earthBase = new T.Quaternion().setFromEuler(new T.Euler(degToRad(21), -degToRad(106), 0, "XYZ"));
   const curve = new T.CubicBezierCurve3();
   const pose = { position: v(), focus: v(), fov: homeFov };
-  let width, height, portrait, headerBottom, footerTop, bodyStageBottom;
+  let width, height, portrait, headerBottom, footerTop, bodyStageBottom, bodySplit;
   let route, flight, bodySwitch, frame, lastTime;
   let globeAwake, moving = true, reduced = false, disposed = false, fov = homeFov;
   let introStart, activeGalaxy, selectedBody, halo = 1, density = 1, pointer, hot, inertia;
@@ -203,7 +235,8 @@ export function createUniverse(canvas, gl, options) {
     if (nextWidth !== width || nextHeight !== height) {
       width = nextWidth;
       height = nextHeight;
-      portrait = width < 720 || width / height < .94;
+      portrait = width <= 719 || width / height <= .94;
+      state.viewport.value.set(width, height);
       state.dpr.value = Math.min(devicePixelRatio || 1, portrait || compact ? 1.4 : 1.55);
       renderer.setPixelRatio(state.dpr.value);
       renderer.setSize(width, height, false);
@@ -226,6 +259,7 @@ export function createUniverse(canvas, gl, options) {
     headerBottom = home.headerBottom;
     footerTop = home.footerTop;
     bodyStageBottom = home.bodyStageBottom;
+    bodySplit = home.bodySplit;
     homeMeasure.earthSize = home.earth.r * alignHome(home.earth, 0, homeMeasure.earth);
     homeMeasure.title = home.title;
     for (const galaxy of galaxies) {
@@ -314,18 +348,20 @@ export function createUniverse(canvas, gl, options) {
       const over = hot?.sector === galaxy.sector || pointer?.label === galaxy.id;
       if (moving) galaxy.phase += dt * (over ? .10 : home ? 1 : .22);
       const phase = galaxy.phase * layout.speed;
-      plane.rotation.set(degToRad(lerp(layout.incline, 53, bodyView)), 0,
-        degToRad(lerp(layout.azimuth - (portrait ? 78 : 0), -11 + layout.azimuth * .26, bodyView)), "ZXY");
+      const wheelScale = portrait ? 1.25 : 1;
+      plane.rotation.set(degToRad(lerp(layout.incline, portrait ? 53 : 47, bodyView)), 0,
+        degToRad(lerp(layout.azimuth - (portrait ? 78 : 0), (portrait ? -11 : -2) + layout.azimuth * .26, bodyView)), "ZXY");
       wheel.rotation.z = galaxy.wheelAngle * bodyView;
       inverse.copy(plane.quaternion).multiply(wheel.quaternion).invert();
       galaxy.disk.rotation.z = phase * (portrait ? .38 : .51) + detail * .09 + wheel.rotation.z;
       galaxy.previewFade.value = (1 - detail + .78 * bodyView) * visibility * reveal;
       galaxy.whorl.visible = !!state.texture.value && galaxy.previewFade.value > .005;
-      galaxy.whorl.scale.setScalar(lerp(1, .49, bodyView));
+      galaxy.whorl.scale.setScalar(lerp(1, .39, bodyView));
       galaxy.track.material.opacity = (1 - detail) * visibility * reveal * .29;
       galaxy.track.visible = galaxy.track.material.opacity > .004;
       galaxy.wheelTrack.material.opacity = bodyView * visibility * .53;
       galaxy.wheelTrack.visible = galaxy.wheelTrack.material.opacity > .004;
+      galaxy.wheelTrack.scale.setScalar(wheelScale);
       galaxy.coreOpacity.value = visibility * lerp(.28, portrait ? .44 : .80, detail) * reveal * (1 - bodyView * .46);
       galaxy.core.scale.setScalar(lerp(1, .64, bodyView));
       galaxy.core.visible = galaxy.coreOpacity.value > .005;
@@ -335,7 +371,7 @@ export function createUniverse(canvas, gl, options) {
       }
       for (const body of galaxy.bodies) {
         const [radius, angle, previewRadius] = formation[body.i];
-        const orbitRadius = lerp(radius * lerp(.45, 1, detail), wheelRadius, bodyView);
+        const orbitRadius = lerp(radius * lerp(.45, 1, detail), wheelRadius * wheelScale, bodyView);
         const from = angle + phase - wheel.rotation.z;
         const theta = bodyView === 1 ? body.i * wheelStep : bodyView === 0 ? from
           : from + angleDelta(from, body.i * wheelStep) * bodyView;
@@ -344,7 +380,7 @@ export function createUniverse(canvas, gl, options) {
         body.anchor.quaternion.copy(inverse);
         const hero = smoothstep(Math.cos(body.i * wheelStep + galaxy.wheelAngle), .12, 1);
         const radiusNow = lerp(lerp(previewRadius * galaxyRadius, body.radius, detail),
-          lerp(.51 * body.radius, 1.22, hero), bodyView);
+          lerp((portrait ? .42 : .38) * body.radius, 1.22, hero), bodyView);
         body.size = radiusNow * galaxy.anchor.scale.x;
         body.grab.scale.setScalar(radiusNow);
         advanceTurn(body, dt, home && over ? .13 : 1);
@@ -377,11 +413,12 @@ export function createUniverse(canvas, gl, options) {
     } else {
       const { anchor } = activeGalaxy;
       const scale = anchor.scale.x;
-      const pixelsPerUnit = portrait ? Math.min(width * .136, (bodyStageBottom - headerBottom) * .234, 91)
-        : Math.min(width * .119, height * .142, 151);
-      const centerX = width * (portrait ? .405 : .231);
-      const centerY = portrait ? lerp(headerBottom, bodyStageBottom, .47)
-        : lerp(headerBottom, footerTop, .45);
+      const stageHeight = bodyStageBottom - headerBottom;
+      const pixelsPerUnit = portrait ? Math.min(width * .140, stageHeight * .214, 96)
+        : Math.min(width * .105, (footerTop - headerBottom) * .191, 148);
+      const centerX = portrait ? width * .37 : bodySplit - Math.max(63, (wheelRadius + 2.12) * pixelsPerUnit);
+      const centerY = portrait ? lerp(headerBottom, bodyStageBottom, .48)
+        : lerp(headerBottom, footerTop, .46);
       pose.focus.copy(anchor.position).add(local.set((width * .5 - centerX) * scale / pixelsPerUnit,
         (centerY - height * .5) * scale / pixelsPerUnit, 0));
       pose.fov = 44;
@@ -414,7 +451,14 @@ export function createUniverse(canvas, gl, options) {
 
     for (const galaxy of galaxies) {
       cacheProjection(galaxy);
-      for (const body of galaxy.bodies) cacheProjection(body);
+      for (const body of galaxy.bodies) {
+        const point = cacheProjection(body);
+        if (!point.visible) continue;
+        const budget = clamp(point.r ** 2 * .24, 32, body.count * 1.25);
+        body.cloudUniforms.uRadius.value = point.r;
+        body.cloudUniforms.uBudget.value = budget;
+        body.cloud.geometry.instanceCount = Math.min(body.count, Math.ceil(budget * 1.15));
+      }
     }
     hot = pointer && !flight && !bodySwitch
       ? pointer.label ? anchors.get(pointer.label) : pick(pointer.x, pointer.y)
@@ -431,6 +475,12 @@ export function createUniverse(canvas, gl, options) {
     const depth = Math.max(.1, -local.z);
     item.viewDepth = depth;
     out.r = height * item.size / (2 * Math.tan(degToRad(camera.fov) / 2) * depth);
+    if (item.kind === "body") {
+      const offAxis = Math.hypot(local.x, local.y) / depth;
+      const ratio = Math.min(.95, item.size * atmosphereScale / depth);
+      // Farthest tangent from the projected center, along the major axis of the off-axis silhouette.
+      out.haloR = out.r * atmosphereScale * (Math.sqrt(1 + offAxis ** 2 - ratio ** 2) + offAxis * ratio) / (1 - ratio ** 2);
+    }
     // At the front surface, the same turn travels farther than at the center plane.
     item.grabRadius = out.r / (item === earth ? 1 : Math.max(.5, 1 - item.size / depth));
     out.visible = local.z < -.1 && out.x > -out.r && out.x < width + out.r && out.y > -out.r && out.y < height + out.r &&

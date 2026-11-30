@@ -12,12 +12,14 @@ const TYPES = {
   ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8",
 };
 
-export function startServer(port = 0) {
-  const server = createServer(async (request, response) => {
+export function staticHandler(root = ROOT, cache = "max-age=600") {
+  return async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
-      let path = normalize(join(ROOT, decodeURIComponent(url.pathname)));
-      if (!path.startsWith(ROOT) || /[\\/](node_modules|\.git|tests)([\\/]|$)/.test(path.slice(ROOT.length))) {
+      let path = normalize(join(root, decodeURIComponent(url.pathname)));
+      const local = path.slice(root.length + 1);
+      if ((path !== root && !path.startsWith(`${root}/`)) ||
+          !/^(?:$|index\.html$|(?:assets|research|trajectory|beyond-research|zh|education|experience)(?:\/|$)|[^/]+\.png$)/.test(local)) {
         response.writeHead(404).end("Not found");
         return;
       }
@@ -33,14 +35,27 @@ export function startServer(port = 0) {
       const type = TYPES[extname(path)] || "application/octet-stream";
       response.writeHead(200, {
         "Content-Type": type,
-        "Cache-Control": type.startsWith("text/html") ? "no-cache" : "max-age=600",
+        "Cache-Control": type.startsWith("text/html") ? "no-cache" : cache,
       });
       response.end(body);
     } catch {
       response.writeHead(404).end("Not found");
     }
+  };
+}
+
+export async function startServer(port = 0) {
+  return listen(createServer(staticHandler()), port);
+}
+
+export function listen(server, port) {
+  return new Promise((done, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () => {
+      server.removeListener("error", reject);
+      done(server);
+    });
   });
-  return new Promise(done => server.listen(port, "127.0.0.1", () => done(server)));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

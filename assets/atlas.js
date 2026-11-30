@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=1";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=2";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -24,6 +24,7 @@ const galaxySlots = [...sectorMarkers.querySelectorAll(".galaxy-slot")];
 const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
+const heroTitles = new Map([...main.querySelectorAll(".body-detail")].map(article => [article.id, article.querySelector(".planet-title")]));
 const languages = [...document.querySelectorAll("[data-language]")];
 const routeLinks = [...document.querySelectorAll("[data-destination]")];
 
@@ -56,15 +57,17 @@ function measureHome() {
   const footerTop = Math.min(innerHeight - 40, footer.getBoundingClientRect().top);
   const bodyStageBottom = Math.max(headerBottom + 48,
     Math.min(footerTop - 114, headerBottom + Math.min(innerWidth * .66, innerHeight * .42)));
+  const bodySplit = Math.min(innerWidth * .554, innerWidth * .5 + 110);
   if (route.sector) {
     main.style.setProperty("--home-top", `calc(${headerBottom}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
     main.style.setProperty("--header-bottom", `${headerBottom}px`);
     main.style.setProperty("--footer-top", `${footerTop}px`);
     main.style.setProperty("--body-stage-bottom", `${bodyStageBottom}px`);
+    main.style.setProperty("--body-split", `${bodySplit}px`);
   }
   const title = box(homeTitle);
   return {
-    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop, bodyStageBottom,
+    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop, bodyStageBottom, bodySplit,
     title: [title.x, title.y, title.r * 1.4, Math.max(title.height * 1.5, 26)],
   };
 }
@@ -185,6 +188,7 @@ function reflectRoute(focusHeading) {
   sectorMarkers.inert = Boolean(sector);
   reflectMap();
   mapPosition.textContent = body ? bodyNumber(sector, sector.bodies.indexOf(body)) : sector?.number ?? "00";
+  map.classList.toggle("has-bodies", Boolean(body));
   for (const link of map.querySelectorAll("[data-compass]")) current(link, link.dataset.compass === page);
   for (const list of map.querySelectorAll("[data-compass-sector]")) list.hidden = !body || list.dataset.compassSector !== page;
   for (const link of map.querySelectorAll("[data-compass-body]")) current(link, link.dataset.compassBody === body?.id);
@@ -299,6 +303,13 @@ function drawHUD(project, _width, _height, flying, landing, hot, hasFirstFrame) 
     root.classList.remove("scene-loading");
   }
   root.toggleAttribute("data-flight-landing", flying && landing);
+  if (route.body) {
+    const point = project(route.body.id, hudPoint);
+    const title = heroTitles.get(route.body.id);
+    transformAt(title, point.x, point.y);
+    const radius = `${point.r.toFixed(2)}px`;
+    if (title.style.getPropertyValue("--hero-radius") !== radius) title.style.setProperty("--hero-radius", radius);
+  }
   if (!flying || landing) {
     for (const id of activeMarkers) {
       const element = markers.get(id);
@@ -403,7 +414,11 @@ function addControls() {
   document.fonts.ready.then(() => renderer?.relayout());
   motion.addEventListener("click", () => { if (renderer) { paused = !paused; syncMotion(); } });
   introSkip.addEventListener("click", () => renderer?.skipIntro());
-  mapToggle.addEventListener("click", () => showMap(!map.classList.contains("is-open")));
+  mapToggle.addEventListener("click", event => {
+    const open = !map.classList.contains("is-open");
+    showMap(open);
+    if (open && event.detail === 0) map.querySelector(".compass-chart [aria-current]")?.focus();
+  });
   smallMap.addEventListener("change", () => { if (renderer) { reflectMap(); reflectCopy(); } });
   reduce.addEventListener("change", () => { if (renderer) syncMotion(); });
 
@@ -577,7 +592,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=7");
+    const { createUniverse } = await import("./atlas-scene.js?v=8");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,

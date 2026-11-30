@@ -18,9 +18,9 @@
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=6">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=5">
-  <script type="module" src="/assets/atlas.js?v=7" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=7">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=6">
+  <script type="module" src="/assets/atlas.js?v=8" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>Trajectory — Jianan Fu</title>
 </head>
 <body>
@@ -85,31 +85,33 @@
     <a class="landmark" data-marker="earth" hidden href="/" data-destination="home" aria-label="Return to Earth" data-l10n-label="returnEarth" data-l10n="earth">Earth</a>
     <nav class="compass" id="star-map" hidden aria-label="Star map" data-l10n-label="starMap">
       <div class="compass-chart">
-        <p class="compass-title"><span aria-hidden="true"></span> <span data-l10n="starMap">Star map</span> <span id="compass-position">00</span></p>
-        <svg viewBox="0 0 164 83" fill="none" aria-hidden="true">
-          <path d="M92 39 29 60 128 17 141 61 92 39 128 17M29 60 141 61" stroke="currentColor" stroke-dasharray="2 4"/>
-          <circle cx="92" cy="39" r="13" stroke="currentColor" opacity=".47"/>
+        <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
+          <path class="chart-axis" d="M80 5v140M10 75h140"/>
+          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95"/>
+          <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
-        <a href="/" data-destination="home" data-compass="home" aria-label="Universe" data-l10n-label="universe"><span>00</span><span class="compass-name" data-l10n="earth">Earth</span></a>
-        <a href="/research/" data-destination="research" data-compass="research" aria-label="Research" data-l10n-label="research.name"><span>01</span><span class="compass-name" data-l10n="research.name">Research</span></a>
-        <a href="/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="Trajectory" data-l10n-label="trajectory.name"><span>02</span><span class="compass-name" data-l10n="trajectory.name">Trajectory</span></a>
-        <a href="/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="Beyond Research" data-l10n-label="beyond-research.name"><span>03</span><span class="compass-name" data-l10n="beyond-research.name">Beyond Research</span></a>
+        <a href="/" data-destination="home" data-compass="home" aria-label="Universe" data-l10n-label="universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth">Earth</span></a>
+        <a href="/research/" data-destination="research" data-compass="research" aria-label="Research" data-l10n-label="research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name">Research</span></a>
+        <a href="/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="Trajectory" data-l10n-label="trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name">Trajectory</span></a>
+        <a href="/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="Beyond Research" data-l10n-label="beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name">Beyond Research</span></a>
       </div>
       <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="Research bodies" data-l10n-label="research.list">
-        <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name"><span>01</span><span class="compass-name" data-l10n="msr-3d.short">MSR-3D</span></a></li>
-        <li><a href="/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="Surface Detail in 3D Graphics" data-l10n-label="surface.name"><span>02</span><span class="compass-name" data-l10n="surface.short">Surface Detail</span></a></li>
-        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name"><span>03</span><span class="compass-name" data-l10n="simulation.short">Driving Simulation</span></a></li>
+        <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short">MSR-3D</span></a></li>
+        <li><a href="/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="Surface Detail in 3D Graphics" data-l10n-label="surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short">Surface Detail</span></a></li>
+        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short">Driving Simulation</span></a></li>
       </ul>
       <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="Trajectory bodies" data-l10n-label="trajectory.list">
-        <li><a href="/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name"><span>01</span><span class="compass-name" data-l10n="zjut.short">Zhejiang Tech</span></a></li>
-        <li><a href="/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="Shanghai University" data-l10n-label="shu.name"><span>02</span><span class="compass-name" data-l10n="shu.short">Shanghai University</span></a></li>
-        <li><a href="/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name"><span>03</span><span class="compass-name" data-l10n="51world.short">51WORLD</span></a></li>
+        <li><a href="/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short">Zhejiang Tech</span></a></li>
+        <li><a href="/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="Shanghai University" data-l10n-label="shu.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="shu.short">Shanghai University</span></a></li>
+        <li><a href="/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="51world.short">51WORLD</span></a></li>
       </ul>
       <ul class="compass-bodies" hidden data-compass-sector="beyond-research" aria-label="Beyond Research bodies" data-l10n-label="beyond-research.list">
-        <li><a href="/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="Music" data-l10n-label="music.name"><span>01</span><span class="compass-name" data-l10n="music.short">Music</span></a></li>
-        <li><a href="/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="Painting" data-l10n-label="painting.name"><span>02</span><span class="compass-name" data-l10n="painting.short">Painting</span></a></li>
-        <li><a href="/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="Photography" data-l10n-label="photography.name"><span>03</span><span class="compass-name" data-l10n="photography.short">Photography</span></a></li>
+        <li><a href="/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="Music" data-l10n-label="music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short">Music</span></a></li>
+        <li><a href="/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="Painting" data-l10n-label="painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short">Painting</span></a></li>
+        <li><a href="/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="Photography" data-l10n-label="photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short">Photography</span></a></li>
       </ul>
+      <p class="compass-title" aria-hidden="true"><span data-l10n="starMap">Star map</span> <span id="compass-position">00</span></p>
     </nav>
       <section class="atlas-sector" id="research" aria-labelledby="heading-research">
         <h2 class="fallback-heading" id="heading-research" data-l10n="research.name">Research</h2>
@@ -120,10 +122,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="msr-3d.index">01.01 / Primary</span>
             </a>
             <article class="body-detail" id="msr-3d" tabindex="-1" aria-labelledby="title-msr-3d">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name">MSR-3D</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="msr-3d.index">01.01 / Primary</p>
-                  <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name">MSR-3D</h3>
                   <p class="body-meta"><span data-l10n="msr-3d.meta">First author · NeurIPS 2026</span></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -150,10 +154,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="surface.index">01.02 / Surface</span>
             </a>
             <article class="body-detail" id="surface" tabindex="-1" aria-labelledby="title-surface">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-surface" data-l10n="surface.name">Surface Detail in 3D Graphics</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="surface.index">01.02 / Surface</p>
-                  <h3 class="hero-title" id="title-surface" data-l10n="surface.name">Surface Detail in 3D Graphics</h3>
                   <p class="body-meta"><span data-l10n="surface.meta">Second author · Submitted to AAAI</span></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -175,10 +181,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="simulation.index">01.03 / Simulation</span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name">Reconstructing Scenes for Driving Simulation</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="simulation.index">01.03 / Simulation</p>
-                  <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name">Reconstructing Scenes for Driving Simulation</h3>
                   <p class="body-meta"><span data-l10n="simulation.meta">Submitted to CVPR 2027</span></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -205,10 +213,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="zjut.index">02.01 / Education</span>
             </a>
             <article class="body-detail" id="zjut" tabindex="-1" aria-labelledby="title-zjut">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name">Zhejiang University of Technology</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="zjut.index">02.01 / Education</p>
-                  <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name">Zhejiang University of Technology</h3>
                   <p class="body-meta"><time datetime="2020-09" data-l10n="zjut.start">Sep 2020</time> – <time datetime="2024-06" data-l10n="zjut.end">Jun 2024</time> · <span data-l10n="zjut.status">Completed</span></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -234,10 +244,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="shu.index">02.02 / Education</span>
             </a>
             <article class="body-detail" id="shu" tabindex="-1" aria-labelledby="title-shu">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-shu" data-l10n="shu.name">Shanghai University</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="shu.index">02.02 / Education</p>
-                  <h3 class="hero-title" id="title-shu" data-l10n="shu.name">Shanghai University</h3>
                   <p class="body-meta"><time datetime="2024-09" data-l10n="shu.start">Sep 2024</time> – <time datetime="2027-06" data-l10n="shu.end">Jun 2027</time> · <span data-l10n="shu.status">Expected</span></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -263,10 +275,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="51world.index">02.03 / Internship</span>
             </a>
             <article class="body-detail" id="51world" tabindex="-1" aria-labelledby="title-51world">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-51world" data-l10n="51world.name">51WORLD</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="51world.index">02.03 / Internship</p>
-                  <h3 class="hero-title" id="title-51world" data-l10n="51world.name">51WORLD</h3>
                   <p class="body-meta"><time datetime="2026-06" data-l10n="51world.start">Jun 2026</time> – <time datetime="2026-09" data-l10n="51world.end">Sep 2026</time></p>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
@@ -297,10 +311,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="music.index">03.01 / Sound</span>
             </a>
             <article class="body-detail" id="music" tabindex="-1" aria-labelledby="title-music">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-music" data-l10n="music.name">Music</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="music.index">03.01 / Sound</p>
-                  <h3 class="hero-title" id="title-music" data-l10n="music.name">Music</h3>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
                   <section class="body-card">
@@ -317,10 +333,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="painting.index">03.02 / Color</span>
             </a>
             <article class="body-detail" id="painting" tabindex="-1" aria-labelledby="title-painting">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-painting" data-l10n="painting.name">Painting</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="painting.index">03.02 / Color</p>
-                  <h3 class="hero-title" id="title-painting" data-l10n="painting.name">Painting</h3>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
                   <section class="body-card">
@@ -337,10 +355,12 @@
               <span class="marker-code" aria-hidden="true" data-l10n="photography.index">03.03 / Light</span>
             </a>
             <article class="body-detail" id="photography" tabindex="-1" aria-labelledby="title-photography">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-photography" data-l10n="photography.name">Photography</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" data-l10n="photography.index">03.03 / Light</p>
-                  <h3 class="hero-title" id="title-photography" data-l10n="photography.name">Photography</h3>
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
                   <section class="body-card">
@@ -357,7 +377,7 @@
   <footer class="shell site-footer">
     <a class="draw-link" href="/assets/world/credits.html" data-credits><span class="link-text" data-l10n="credits">Globe credits</span></a>
     <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
-      <span class="map-icon" aria-hidden="true">✦</span><span class="map-label" data-l10n="starMap">Star map</span>
+      <span class="map-icon" aria-hidden="true"></span><span class="map-label" data-l10n="starMap">Star map</span>
     </button>
     <p id="view-instructions" hidden aria-hidden="true"></p>
     <button type="button" class="intro-skip" hidden><span data-l10n="introSkip">Skip intro</span> <span aria-hidden="true">↗</span></button>

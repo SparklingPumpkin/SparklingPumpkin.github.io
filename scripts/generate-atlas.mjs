@@ -35,10 +35,12 @@ ${item.bodies.map(body => {
               <span class="marker-code" aria-hidden="true" ${text(`${id}.index`)}>${value(`${id}.index`)}</span>
             </a>
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
+              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id" ${text(`${id}.index`)}>${value(`${id}.index`)}</p>
-                  <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
 ${period || meta ? `                  <p class="body-meta">${period ? periodLabel(id, period) : span(`${id}.meta`)}</p>\n` : ""}                </header>
                 <div class="body-cards" role="region" ${label("contents")}>
 ${cards.map(({ link }, i) => `                  <section class="body-card">
@@ -73,9 +75,9 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=6">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=5">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=7" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=7">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=6">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=8" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${escape(title)}</title>
 </head>
 <body>
@@ -89,7 +91,7 @@ ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading
     </div>
     <div class="header-links">
       <nav class="profiles" ${label("profiles")}>
-${profiles.map(([label, url]) => `        <a class="draw-link" href="${url}"><span class="link-text">${label}</span> <span aria-hidden="true">↗</span></a>`).join("\n")}
+${profiles.map(([label, url]) => `        <a class="draw-link" href="${escape(url)}"><span class="link-text">${escape(label)}</span> <span aria-hidden="true">↗</span></a>`).join("\n")}
       </nav>
       <nav class="language-switch" ${label("language")}>
         <a href="${staticDestination(sector, null, "en")}" hreflang="en" data-language="en" ${label("toEnglish")}${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
@@ -119,24 +121,26 @@ ${sectorLinks}
     <a class="landmark" data-marker="earth" hidden ${routeLink(null)} ${label("returnEarth")} ${text("earth")}>${value("earth")}</a>
     <nav class="compass" id="star-map" hidden ${label("starMap")}>
       <div class="compass-chart">
-        <p class="compass-title"><span aria-hidden="true"></span> ${span("starMap")} <span id="compass-position">00</span></p>
-        <svg viewBox="0 0 164 83" fill="none" aria-hidden="true">
-          <path d="M92 39 29 60 128 17 141 61 92 39 128 17M29 60 141 61" stroke="currentColor" stroke-dasharray="2 4"/>
-          <circle cx="92" cy="39" r="13" stroke="currentColor" opacity=".47"/>
+        <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
+          <path class="chart-axis" d="M80 5v140M10 75h140"/>
+          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95"/>
+          <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
-        <a ${routeLink(null)} data-compass="home" ${label("universe")}><span>00</span><span class="compass-name" ${text("earth")}>${value("earth")}</span></a>
-${sectors.map(item => `        <a ${routeLink(item)} data-compass="${item.id}" ${label(`${item.id}.name`)}><span>${item.number}</span><span class="compass-name" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</span></a>`).join("\n")}
+        <a ${routeLink(null)} data-compass="home" ${label("universe")}><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" ${text("earth")}>${value("earth")}</span></a>
+${sectors.map(item => `        <a ${routeLink(item)} data-compass="${item.id}" ${label(`${item.id}.name`)}><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</span></a>`).join("\n")}
       </div>
 ${sectors.map(item => `      <ul class="compass-bodies" hidden data-compass-sector="${item.id}" ${label(`${item.id}.list`)}>
-${item.bodies.map((body, i) => `        <li><a ${routeLink(item, body)} data-compass-body="${body.id}" ${label(`${body.id}.name`)}><span>0${i + 1}</span><span class="compass-name" ${text(`${body.id}.short`)}>${value(`${body.id}.short`)}</span></a></li>`).join("\n")}
+${item.bodies.map(body => `        <li><a ${routeLink(item, body)} data-compass-body="${body.id}" ${label(`${body.id}.name`)}><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" ${text(`${body.id}.short`)}>${value(`${body.id}.short`)}</span></a></li>`).join("\n")}
       </ul>`).join("\n")}
+      <p class="compass-title" aria-hidden="true">${span("starMap")} <span id="compass-position">00</span></p>
     </nav>
 ${sections}
   </main>
   <footer class="shell site-footer">
     <a class="draw-link" href="${creditsPath(lang)}" data-credits><span class="link-text" ${text("credits")}>${value("credits")}</span></a>
     <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
-      <span class="map-icon" aria-hidden="true">✦</span><span class="map-label" ${text("starMap")}>${value("starMap")}</span>
+      <span class="map-icon" aria-hidden="true"></span><span class="map-label" ${text("starMap")}>${value("starMap")}</span>
     </button>
     <p id="view-instructions" hidden aria-hidden="true"></p>
     <button type="button" class="intro-skip" hidden>${span("introSkip")} <span aria-hidden="true">↗</span></button>

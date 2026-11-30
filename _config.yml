@@ -1,0 +1,9 @@
+exclude:
+  - _editor
+  - scripts
+  - tests
+  - node_modules
+  - package.json
+  - package-lock.json
+  - content-edits.json
+  - README.md

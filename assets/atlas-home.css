@@ -216,7 +216,22 @@ html:not(.immersive) .home-artwork { display: none; }
 @media (max-width: 719px), (max-aspect-ratio: 94 / 100) {
   .immersive[data-level="universe"] .compass { bottom: max(4.5rem, env(safe-area-inset-bottom) + 4rem); }
   .star-map-toggle { min-width: 44px; padding-inline: .5rem; }
-  .map-icon { display: inline; color: var(--cyan); font-size: 1.02rem; }
+  .map-icon {
+    display: grid;
+    place-items: center;
+    width: .9rem;
+    aspect-ratio: 1;
+    border: 1px solid #6ff3e699;
+    border-radius: 50%;
+  }
+  .map-icon::after {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+  }
   .map-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 

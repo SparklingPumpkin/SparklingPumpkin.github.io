@@ -225,7 +225,7 @@ export const bodyNumber = (sector, index) => `${sector.number}.0${index + 1}`;
 export function pageMetadata(lang, sector, body) {
   return {
     title: `${(body?.name ?? sector?.name ?? ui.world)[lang]} — ${name[lang]}`,
-    description: body?.cards[0].text[lang] ?? (sector?.description ?? ui.homeDescription)[lang],
+    description: body?.cards[0]?.text[lang] || (sector?.description ?? ui.homeDescription)[lang],
   };
 }
 
