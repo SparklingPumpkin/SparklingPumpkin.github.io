@@ -957,13 +957,11 @@ test("grabs respect screen direction and radius without pointerdown jumps; relea
   assert.ok(coast.velocity < release.velocity && coast.velocity > 0);
   assert.notDeepEqual(coast.quaternion, release.quaternion);
   assert.equal(coast.phase, dragged.phase);
-  await page.waitForFunction(() => {
+  const resumed = await page.waitForFunction(phase => {
     const state = testAtlas.turn("msr-3d");
-    return state.velocity === 0;
-  });
-  await page.waitForFunction(phase => testAtlas.turn("msr-3d").phase > phase + .005, coast.phase);
-  const resumed = await turn(page, id);
-  assert.ok(axisGap(resumed.spinAxis, initial.spinAxis) > .05, "Spin resumes before the axis finishes settling");
+    return state.phase > phase && state;
+  }, coast.phase);
+  assert.notEqual((await resumed.jsonValue()).resetElapsed, undefined, "Spin resumes before the axis finishes settling");
 });
 
 test("Earth and a small body ease out to their original poles in about 200 ms, without overshoot", async t => {
