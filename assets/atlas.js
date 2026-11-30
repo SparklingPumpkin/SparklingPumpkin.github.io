@@ -1,4 +1,4 @@
-import { name, sectors, destination } from "./atlas-content.mjs?v=3";
+import { name, sectors, destination } from "./atlas-content.mjs?v=4";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -24,7 +24,8 @@ const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
 const notes = new Map([...main.querySelectorAll(".body-detail")].map(article => [
-  article.id, { title: article.querySelector("h3"), copy: article.querySelector(".body-notes") },
+  article.id, { title: article.querySelector("h3"), copy: article.querySelector(".body-notes"),
+    cards: article.querySelector(".trajectory-cards") },
 ]));
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -195,6 +196,10 @@ const transformAt = (element, x, y) => {
   const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   if (element.style.transform !== transform) element.style.transform = transform;
 };
+const sizeAt = (element, property, size) => {
+  const value = `${size.toFixed(2)}px`;
+  if (element.style.getPropertyValue(property) !== value) element.style.setProperty(property, value);
+};
 
 function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
   if (!hasFirstFrame) {
@@ -210,13 +215,20 @@ function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
       if (point.visible) transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
     }
     if (route.body) {
-      const { title, copy } = notes.get(route.body.id);
+      const { title, copy, cards } = notes.get(route.body.id);
       const point = project(route.body.id, hudPoint);
       const below = point.y + point.r + (width < 720 ? 19 : 25);
       transformAt(title, point.x, point.y);
+      sizeAt(title, "--hero-width", point.r * 1.80);
+      sizeAt(title, "--hero-size", point.r * (title.hasAttribute("data-long") ? .155 : .245));
       transformAt(copy, point.x, below);
       const space = `${Math.max(58, stageBottom - below - 7).toFixed(2)}px`;
       if (copy.style.maxHeight !== space) copy.style.maxHeight = space;
+      if (cards) {
+        transformAt(cards, point.x, point.y);
+        sizeAt(cards, "--orbit-radius", point.r);
+        sizeAt(cards, "--panel-room", stageBottom - point.y - 7);
+      }
     }
   }
   if (hot !== previousHot) {
@@ -471,7 +483,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=5");
+    const { createUniverse } = await import("./atlas-scene.js?v=6");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,

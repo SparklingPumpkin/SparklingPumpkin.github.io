@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=4";
-import { sectors } from "./atlas-content.mjs?v=3";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=4";
+import { sectors } from "./atlas-content.mjs?v=4";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=5";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
@@ -27,6 +27,8 @@ const galaxyRadius = 4.65;
 const homeFov = 42;
 const introDuration = 1120;
 const decayTime = .245;
+const resetDuration = 1;
+const rest = new T.Quaternion();
 const emptyTitle = [-1e4, -1e4, 1, 1];
 
 function shader(vertexShader, fragmentShader, uniforms, options) {
@@ -82,7 +84,8 @@ const coreFragment = `
 `;
 
 function turnState() {
-  return { rotation: new T.Quaternion(), vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
+  return { rotation: new T.Quaternion(), resetFrom: new T.Quaternion(), resetElapsed: undefined,
+    vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
 }
 
 function pointCloud(style, seed, count, uniforms) {
@@ -143,7 +146,6 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     const uniforms = {
       uTint: uniform(tint(color)), uLight: uniform(lightVector), uPointer: uniform(v(-1e4, -1e4, 0)),
       uViewport: state.viewport, uOpacity: opacity, uRadius: uniform(20), uBudget: uniform(32),
-      uTitle: uniform(0),
     };
     const count = state.compact ? 4100 : 7300;
     const cloud = pointCloud(style, 723 + index * 3529 + i * 143, count, uniforms);
@@ -278,6 +280,19 @@ export function createUniverse(canvas, gl, options) {
     turn.rotation.premultiply(deltaRotation.setFromAxisAngle(axis, angle)).normalize();
   }
 
+  function restorePole(object) {
+    // Galaxy yaw is restricted to the local disc normal, so its tilt never needs restoring.
+    if (object.kind === "galaxy") return;
+    const { turn } = object;
+    if (reduced || turn.rotation.angleTo(rest) < .001) {
+      turn.rotation.identity();
+      turn.resetElapsed = undefined;
+    } else {
+      turn.resetFrom.copy(turn.rotation);
+      turn.resetElapsed = 0;
+    }
+  }
+
   function advanceTurn(object, dt, speed = 1) {
     const { turn } = object;
     const coasting = turn.vx !== 0 || turn.vy !== 0;
@@ -287,8 +302,17 @@ export function createUniverse(canvas, gl, options) {
       rotate(object, turn.vx * time * (1 - decay), turn.vy * time * (1 - decay));
       turn.vx *= decay;
       turn.vy *= decay;
-      if (Math.hypot(turn.vx, turn.vy) < .035) turn.vx = turn.vy = 0;
-      inertia ||= Boolean(turn.vx || turn.vy);
+      if (Math.hypot(turn.vx, turn.vy) < .035) {
+        turn.vx = turn.vy = 0;
+        restorePole(object);
+      } else inertia = true;
+    }
+    if (turn.resetElapsed !== undefined) {
+      turn.resetElapsed += dt;
+      const reset = smoothstep(turn.resetElapsed, 0, resetDuration);
+      turn.rotation.slerpQuaternions(turn.resetFrom, rest, reset);
+      if (reset === 1) turn.resetElapsed = undefined;
+      else inertia = true;
     }
     if (turn.held || (coasting && (object.kind !== "galaxy" || Math.abs(turn.vx) > .20))) turn.blend = 0;
     else if (moving) {
@@ -311,7 +335,12 @@ export function createUniverse(canvas, gl, options) {
       galaxy.detail = detail;
       galaxy.visibility = visibility;
       galaxy.anchor.visible = visibility > .002;
-      if (!galaxy.anchor.visible) continue;
+      if (!galaxy.anchor.visible) {
+        for (const body of galaxy.bodies) if (body.turn.vx || body.turn.vy || body.turn.resetElapsed !== undefined) {
+          advanceTurn(body, dt, 0);
+        }
+        continue;
+      }
       const over = hot?.sector === galaxy.sector || pointer?.label === galaxy.id;
       advanceTurn(galaxy, dt, over ? .10 : home ? 1 : .22);
       const phase = turn.phase * layout.speed;
@@ -356,7 +385,6 @@ export function createUniverse(canvas, gl, options) {
           body.opacity.value *= t > .72 ? arrive * .72 : out;
         }
         if (isSelected && flight?.fromBody) body.opacity.value *= lerp(.72, 1, p);
-        body.uniforms.uTitle.value = isSelected ? smoothstep(t, .73, 1) : 0;
         body.anchor.visible = body.opacity.value > .008;
       }
     }
@@ -584,7 +612,10 @@ export function createUniverse(canvas, gl, options) {
     reduced = preferReduced;
     if (!moving) skipIntro();
     if (reduced) {
-      for (const { turn } of objects) turn.vx = turn.vy = 0;
+      for (const object of objects) {
+        object.turn.vx = object.turn.vy = 0;
+        if (!object.turn.held) restorePole(object);
+      }
       if (flight) { flight = undefined; onFlightEnd(); }
     }
     lastTime = undefined;
@@ -635,6 +666,7 @@ export function createUniverse(canvas, gl, options) {
   function hold(target) {
     const { turn, grabRadius } = grabObject(target);
     turn.held = true;
+    turn.resetElapsed = undefined;
     turn.vx = turn.vy = 0;
     turn.blend = 0;
     turn.radius = Math.max(4, grabRadius);
@@ -664,7 +696,8 @@ export function createUniverse(canvas, gl, options) {
   }
 
   function release(target, dx, dy, seconds, angle = 0) {
-    const { turn, kind } = grabObject(target);
+    const object = grabObject(target);
+    const { turn, kind } = object;
     turn.held = false;
     if (!reduced && seconds > .009) {
       if (kind === "galaxy") turn.vx = clamp(angle / seconds, -4.6, 4.6);
@@ -675,6 +708,7 @@ export function createUniverse(canvas, gl, options) {
         turn.vy = dy * scale;
       }
     }
+    if (!turn.vx && !turn.vy) restorePole(object);
     request();
   }
 

@@ -73,6 +73,9 @@ try {
       ["galaxy-to-galaxy", '[data-compass="trajectory"]'],
       ["back-to-first-galaxy", null],
       ["back-to-universe", null],
+      ["universe-to-trajectory", '[data-marker="trajectory"]'],
+      ["trajectory-to-cards", '[data-marker="zjut"]'],
+      ["trajectory-between-cards", '[data-marker="shu"]'],
     ];
     for (const [i, [, selector]] of plan.entries()) {
       if (selector) await page.locator(selector).evaluate(element => element.click());
@@ -80,7 +83,8 @@ try {
       await page.waitForFunction(count => window.flightResults.length === count, i + 1);
     }
     const flights = (await page.evaluate(() => flightResults)).map((flight, index) => ({ direction: plan[index][0], ...flight }));
-    console.log(JSON.stringify({ label, browser: browser.version(), ready, idle, flights }));
+    const cardsIdle = await page.evaluate(() => window.measureIdle());
+    console.log(JSON.stringify({ label, browser: browser.version(), ready, idle, cardsIdle, flights }));
     await context.close();
   }
 } finally {

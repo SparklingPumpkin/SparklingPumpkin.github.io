@@ -77,8 +77,8 @@ html:not(.immersive) .home-artwork { display: none; }
   width: max-content;
   max-width: 96%;
   color: var(--ink);
-  font: 400 min(clamp(1.375rem, 2vw, 1.875rem), 8vw)/1.1 var(--display);
-  letter-spacing: .012em;
+  font-size: clamp(.84rem, 2.15vw, 1.72rem);
+  letter-spacing: .18em;
   text-align: center;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(5, 7, 13, .9), 0 0 18px rgba(111, 243, 230, .25);
@@ -92,7 +92,6 @@ html:not(.immersive) .home-artwork { display: none; }
   inset: -110% -20%;
   background: radial-gradient(closest-side, rgba(5, 7, 13, .55), rgba(5, 7, 13, .3) 55%, rgba(5, 7, 13, 0));
 }
-.title-letter { display: inline-block; }
 .globe-hint {
   position: absolute;
   inset: calc(50% + var(--globe-diameter) / 2 + 1.35rem) 0 auto;

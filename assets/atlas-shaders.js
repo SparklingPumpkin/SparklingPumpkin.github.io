@@ -18,7 +18,7 @@ export const cloudVertex = `
   attribute vec3 grain;
   uniform vec3 uTint, uLight, uPointer;
   uniform vec2 uViewport;
-  uniform float uOpacity, uRadius, uBudget, uTitle;
+  uniform float uOpacity, uRadius, uBudget;
   varying vec3 vColor;
   varying float vAlpha;
   varying vec2 vPoint;
@@ -38,12 +38,11 @@ export const cloudVertex = `
     float brush = pow(max(0., 1. - distance / min(60., uRadius * 1.4)), 2.) * uPointer.z * .55;
     clip.xy += vec2(1., -1.) * away / max(distance, 1.) * brush * min(11., uRadius * .31) * 2. / uViewport * clip.w;
     vec3 color = mix(uTint * .63, mix(uTint, vec3(1.), .34), day);
-    float titleShade = 1. - .43 * uTitle * (1. - smoothstep(.03, .39, abs(normal.y)));
     float limb = smoothstep(.02, .34, depth);
     float lod = 1. - smoothstep(.82, 1.15, grain.z / uBudget);
     vColor = color;
     float close = smoothstep(13., 105., uRadius);
-    vAlpha = (grain.x * (.34 + .65 * day) + brush * .60) * titleShade * limb * lod * uOpacity
+    vAlpha = (grain.x * (.34 + .65 * day) + brush * .60) * limb * lod * uOpacity
       * mix(.52, .78, close);
     float size = mix(4.05, 3.55, close) + grain.y * .75;
     vPoint = position.xy;
