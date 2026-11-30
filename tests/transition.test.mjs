@@ -9,7 +9,16 @@ after(async () => { await env.close(); });
 test("clicking a planet dives into its page in the same tab; Back restores the globe angle", async () => {
   const { page, context, errors } = await openPage(env.browser, env.base, {
     init: () => addEventListener("pagereveal", event => {
-      document.documentElement.dataset.nativeFlight = String(!!event.viewTransition);
+      const root = document.documentElement;
+      root.dataset.nativeFlight = String(!!event.viewTransition);
+      if (!event.viewTransition) return;
+      const observer = new MutationObserver(() => {
+        if (root.hasAttribute("data-flight-in") && document.querySelector(".scene-stage.is-live")) {
+          root.dataset.earlyScene = "true";
+        }
+      });
+      observer.observe(root, { subtree: true, attributes: true, attributeFilter: ["class", "data-flight-in"] });
+      event.viewTransition.finished.then(() => observer.disconnect(), () => observer.disconnect());
     }),
   });
   await waitForRenderer(page);
@@ -28,6 +37,8 @@ test("clicking a planet dives into its page in the same tab; Back restores the g
   assert.equal(context.pages().length, pages, "same tab");
   assert.equal(await page.locator("h1").innerText(), "Research");
   await page.waitForFunction(() => !document.documentElement.hasAttribute("data-flight-in"));
+  await page.waitForSelector(".scene-stage.is-live");
+  assert.equal(await page.locator("[data-early-scene]").count(), 0, "lazy WebGL setup stays off the transition frames");
   assert.equal(await page.locator(".flight").count(), 0, "transition layers are cleaned up");
   assert.ok(await page.evaluate(() => document.activeElement === document.body), "focus starts at the top of the new page");
   await page.keyboard.press("Tab");

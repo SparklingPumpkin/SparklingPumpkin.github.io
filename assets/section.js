@@ -13,7 +13,16 @@ export const motion = {
   get playing() { return !reduced.matches && !paused; },
   subscribe(listener) { listeners.add(listener); },
 };
-export const idle = callback => ("requestIdleCallback" in window ? requestIdleCallback(callback, { timeout: 900 }) : setTimeout(callback, 200));
+export function idle(callback) {
+  const run = () => {
+    // Keep shader compilation and canvas initialization off the arrival frames.
+    if (root.hasAttribute("data-flight-in")) {
+      root.addEventListener("flightsettled", () => idle(callback), { once: true });
+    } else callback();
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 900 });
+  else setTimeout(run, 200);
+}
 
 function syncMotion() {
   root.dataset.motion = motion.playing ? "playing" : "paused";

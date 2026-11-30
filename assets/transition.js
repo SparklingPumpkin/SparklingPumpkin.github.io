@@ -102,13 +102,27 @@
     root.dispatchEvent(new Event("flightend"));
   }
 
+  function markArrival() {
+    root.dataset.flightIn = here;
+    return () => {
+      delete root.dataset.flightIn;
+      root.dispatchEvent(new Event("flightsettled"));
+    };
+  }
+
   function fallback(from) {
     if (arriving || reduced.matches || !connects(from, here)) return;
     const layer = overlay(here === "home" ? from : here);
     layer.dataset.arrival = "";
-    arriving = layer;
+    const clear = markArrival();
+    const done = () => {
+      if (arriving !== done) return;
+      arriving = undefined;
+      layer.remove();
+      clear();
+    };
+    arriving = done;
     document.body.append(layer);
-    const done = () => { layer.remove(); if (arriving === layer) arriving = undefined; };
     layer.addEventListener("animationend", event => { if (event.target === layer) done(); });
     setTimeout(done, 550);
   }
@@ -157,8 +171,7 @@
     if (reduced.matches || !connects(from, here)) {
       event.viewTransition?.skipTransition();
     } else if (event.viewTransition) {
-      root.dataset.flightIn = here;
-      const clear = () => { delete root.dataset.flightIn; };
+      const clear = markArrival();
       event.viewTransition.finished.then(clear, clear);
     } else fallback(from);
   });
@@ -180,7 +193,6 @@
   reduced.addEventListener("change", () => {
     if (!reduced.matches) return;
     leaving?.navigate();
-    arriving?.remove();
-    arriving = undefined;
+    arriving?.();
   });
 })();
