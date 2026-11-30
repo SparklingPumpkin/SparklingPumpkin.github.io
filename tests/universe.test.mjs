@@ -6,6 +6,7 @@ import { sectors, destination } from "../assets/content.mjs";
 import { bodyLattice, BODY_POINT_FIELDS } from "../assets/body-patterns.js";
 import { DOT_LIGHTING, DOT_PROFILE, GLOBE_SURFACE, fibonacciAngles } from "../assets/dotted-globe.js";
 import { BODY, PARTICLES } from "../assets/globe-shaders.js";
+import { masks } from "../assets/spherical-masks.js";
 
 let server, browser, base;
 
@@ -1025,6 +1026,48 @@ test("the nine masks sample distinct, deterministic patterns on nested Fibonacci
       masks.add(marks.join(","));
     }
     assert.equal(masks.size, 9);
+  }
+});
+
+test("the visible motifs cover both poles and every seam without mirrored hemispheres", () => {
+  const capLimit = Math.sqrt(3) / 2;
+  const directions = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  for (let i = 0; i < 76; i++) {
+    const [lon, lat] = fibonacciAngles(i, 76).map(angle => angle * Math.PI / 180);
+    directions.push([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]);
+  }
+  for (const { id } of sectors.flatMap(sector => sector.bodies)) {
+    const mask = masks[id];
+    for (const fold of [
+      ([x, y, z]) => [-x, y, -z], // old front/back mapping
+      ([x, y, z]) => [x, y, -z],
+      ([x, y, z]) => [-x, -y, -z],
+    ]) {
+      const difference = directions.reduce((sum, p) => sum + Math.abs(mask(p, .015) - mask(fold(p), .015)), 0);
+      assert.ok(difference / directions.length > .15, `${id} must not repeat its motif on the other side`);
+    }
+    for (const compact of [false, true]) {
+      const { data, ends } = bodyLattice(id, compact);
+      for (const [x, y, z] of directions) {
+        let previewCap = 0, previewBand = 0, heroCap = 0, heroBand = 0;
+        for (let i = 0; i < ends.at(-1); i++) {
+          const offset = i * BODY_POINT_FIELDS;
+          if (data[offset + 6] === 1 || data[offset + 3] < .44) continue;
+          const cosine = data[offset] * x + data[offset + 1] * y + data[offset + 2] * z;
+          if (cosine > capLimit) {
+            heroCap++;
+            if (i < ends[0]) previewCap++;
+          }
+          if (Math.abs(cosine) < .1) {
+            heroBand++;
+            if (i < ends[0]) previewBand++;
+          }
+        }
+        const label = `${id}, ${compact ? "compact" : "desktop"}, axis ${[x, y, z]}`;
+        assert.ok(previewCap >= 2 && heroCap >= 65, `${label}: a 30-degree cap lacks motif dots`);
+        assert.ok(previewBand >= 4 && heroBand >= 130, `${label}: an equatorial band lacks motif dots`);
+      }
+    }
   }
 });
 

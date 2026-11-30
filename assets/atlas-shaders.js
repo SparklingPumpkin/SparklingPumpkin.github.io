@@ -1,6 +1,6 @@
 import { GATHER } from "./gather-shader.js?v=1";
 import { DOT_LIGHTING, DOT_PROFILE, GLOBE_COLORS, GLOBE_SURFACE } from "./dotted-globe.js";
-import { LOD_RADII } from "./body-patterns.js";
+import { LOD_RADII } from "./body-patterns.js?v=2";
 
 const palette = `
   uniform vec3 uTint;

@@ -1,8 +1,8 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=2";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=9";
-import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=10";
+import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=2";
 import { advanceBrush, brushState } from "./dotted-globe.js";
 
 const tau = Math.PI * 2;
