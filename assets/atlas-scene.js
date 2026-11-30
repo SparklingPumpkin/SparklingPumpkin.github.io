@@ -200,7 +200,8 @@ export function createUniverse(canvas, gl, options) {
   const homePosition = v(0, 0, 34);
   const homeMeasure = { earth: v(), earthSize: 1, title: emptyTitle };
   const world = v(), local = v(), projection = v(), focus = v(), position = homePosition.clone();
-  const axis = v(), inverse = new T.Quaternion(), deltaRotation = new T.Quaternion();
+  const axis = v(), inverseDragParent = new T.Quaternion(), deltaRotation = new T.Quaternion();
+  const orbitCompensation = new T.Quaternion();
   const discCenter = v(), direction = v(), endPoint = v();
   const discPlane = new T.Plane(), pointerRay = new T.Ray();
   const spinRotation = new T.Quaternion(), earthOrientation = new T.Quaternion();
@@ -267,8 +268,8 @@ export function createUniverse(canvas, gl, options) {
     axis.set(vertical / angle, horizontal / angle, 0);
     if (object !== earth) {
       // Earth is rendered in screen space; Three.js planets need the same axes in parent space.
-      object.grab.parent.getWorldQuaternion(inverse).invert();
-      axis.applyQuaternion(camera.quaternion).applyQuaternion(inverse);
+      object.grab.parent.getWorldQuaternion(inverseDragParent).invert();
+      axis.applyQuaternion(camera.quaternion).applyQuaternion(inverseDragParent);
     }
     turn.rotation.premultiply(deltaRotation.setFromAxisAngle(axis, angle)).normalize();
   }
@@ -346,7 +347,7 @@ export function createUniverse(canvas, gl, options) {
       plane.rotation.set(degToRad(lerp(layout.incline, portrait ? 53 : 47, bodyView)), 0,
         degToRad(lerp(layout.azimuth - (portrait ? 78 : 0), (portrait ? -11 : -2) + layout.azimuth * .26, bodyView)), "ZXY");
       wheel.rotation.z = galaxy.wheelAngle * bodyView;
-      inverse.copy(plane.quaternion).multiply(wheel.quaternion).invert();
+      orbitCompensation.copy(plane.quaternion).multiply(wheel.quaternion).invert();
       galaxy.disk.rotation.z = phase * (portrait ? .38 : .51) + detail * .09 + wheel.rotation.z;
       galaxy.previewFade.value = (1 - detail + .78 * bodyView) * visibility * reveal;
       galaxy.whorl.visible = !!state.texture.value && galaxy.previewFade.value > .005;
@@ -371,7 +372,7 @@ export function createUniverse(canvas, gl, options) {
           : from + angleDelta(from, body.i * wheelStep) * bodyView;
         body.anchor.position.set(orbitRadius * Math.cos(theta), orbitRadius * Math.sin(theta), 0);
         // Orbit the disc without precessing a planet's own spin axis.
-        body.anchor.quaternion.copy(inverse);
+        body.anchor.quaternion.copy(orbitCompensation);
         const hero = smoothstep(Math.cos(body.i * wheelStep + galaxy.wheelAngle), .12, 1);
         const radiusNow = lerp(lerp(previewRadius * galaxyRadius, body.radius, detail),
           lerp((portrait ? .42 : .38) * body.radius, 1.22, hero), bodyView);

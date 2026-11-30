@@ -464,6 +464,16 @@ async function exposeScene(page) {
         visible: wheelTrack.visible && whorl.visible, coordinates: bodies.map(body =>
           plane.worldToLocal(body.anchor.getWorldPosition(new T.Vector3())).toArray()) };
     },
+    testFormation(id) {
+      const { wheel, wheelTrack, bodies } = anchors.get(id);
+      return { wheel: wheel.matrixWorld.toArray(), track: wheelTrack.matrixWorld.toArray(),
+        bodies: bodies.map(({ id, turn, anchor, spin, ring }) => ({
+          id, phase: turn.phase, held: turn.held, velocity: Math.hypot(turn.vx, turn.vy), reset: turn.resetElapsed,
+          grab: turn.rotation.toArray(), position: anchor.getWorldPosition(new T.Vector3()).toArray(),
+          orientation: spin.getWorldQuaternion(new T.Quaternion()).toArray(),
+          ring: ring?.getWorldQuaternion(new T.Quaternion()).toArray(),
+        })) };
+    },
     testMaterial(id) {
       const { surface, anchor, aura, cloud, spin } = anchors.get(id);
       const { material, geometry } = cloud;
@@ -564,6 +574,7 @@ async function exposeScene(page) {
       pick: (x, y) => renderer.pick(x, y)?.id ?? null,
       turn: (id, front) => renderer.testTurn(id, front),
       disc: (...args) => renderer.testDisc(...args),
+      formation: id => renderer.testFormation(id),
       material: id => renderer.testMaterial(id),
       light: (...args) => renderer.testLight(...args),
       introField: time => renderer.testIntroField(time),
@@ -999,6 +1010,72 @@ test("Earth and a small body ease out to their original poles in about 200 ms, w
     const elapsed = end.at - start.at;
     assert.ok(elapsed > 160 && elapsed < 272, `The ${id} pole took ${elapsed.toFixed(1)} ms to settle`);
   }
+});
+
+test("a focused body flick and pole reset leave both siblings on their ambient spin", async t => {
+  for (const [mode, profile] of [["mouse", {}], ["touch", devices["iPhone 13"]]]) await t.test(mode, async t => {
+    const { context, page } = await open(t, profile);
+    await exposeScene(page);
+    await load(page, "/trajectory/?focus=zjut", "body", "trajectory", "zjut");
+    const { x, y, r } = await projected(page, "zjut");
+    await page.evaluate(() => {
+      window.dragFrames = new Promise((resolve, reject) => {
+        const frames = [];
+        const start = performance.now();
+        let held = false;
+        const sample = now => {
+          const frame = testAtlas.formation("trajectory");
+          frames.push(frame);
+          const [hero] = frame.bodies;
+          held ||= hero.held;
+          if (held && !hero.held && hero.velocity === 0 && hero.reset === undefined) resolve(frames);
+          else if (now - start > 4500) reject(new Error("The focused body did not complete its flick and reset"));
+          else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+    });
+    await rendered(page);
+
+    if (mode === "mouse") {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await rendered(page);
+      await page.mouse.move(x + r * .46, y + r * .39, { steps: 6 });
+      await page.mouse.up();
+    } else {
+      const cdp = await context.newCDPSession(page);
+      const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+      await touch("touchStart", x, y);
+      await rendered(page);
+      for (let i = 1; i <= 6; i++) await touch("touchMove", x + r * .46 * i / 6, y + r * .39 * i / 6);
+      await touch("touchEnd");
+    }
+
+    const frames = await page.evaluate(() => window.dragFrames);
+    const [first] = frames, last = frames.at(-1), hero = frame => frame.bodies[0];
+    assert.ok(frames.some(frame => hero(frame).held && axisGap(hero(frame).grab, [0, 0, 0, 1]) > .15));
+    assert.ok(frames.some(frame => !hero(frame).held && hero(frame).velocity > .1), "The gesture must exercise inertia");
+    assert.ok(frames.some(frame => hero(frame).reset > .04), "The gesture must exercise the eased pole reset");
+    assert.deepEqual(hero(last).grab, [0, 0, 0, 1]);
+    assert.ok(axisGap(first.bodies[0].ring, frames.find(frame => hero(frame).held &&
+      axisGap(hero(frame).grab, [0, 0, 0, 1]) > .15).bodies[0].ring) > .1, "The focused ring must follow the drag");
+
+    for (const frame of frames) {
+      assert.deepEqual(frame.wheel, first.wheel, "The wheel must stay fixed");
+      assert.deepEqual(frame.track, first.track, "The visible track must stay fixed");
+      for (const [i, speed] of [[1, .40], [2, .50]]) {
+        const neighbor = frame.bodies[i], initial = first.bodies[i];
+        assert.ok(axisGap(neighbor.position, initial.position) < 1e-9, `${neighbor.id} moved during the gesture`);
+        const halfAngle = (neighbor.phase - initial.phase) * speed / 2;
+        const [qx, qy, qz, qw] = initial.orientation;
+        const s = Math.sin(halfAngle), c = Math.cos(halfAngle);
+        const expected = [qx * c - qz * s, qy * c + qw * s, qz * c + qx * s, qw * c - qy * s];
+        assert.ok(axisGap(neighbor.orientation, expected) < 1e-6, `${neighbor.id} jumped out of its ambient spin`);
+      }
+    }
+    for (const i of [1, 2]) assert.ok(last.bodies[i].phase > first.bodies[i].phase + .3);
+  });
 });
 
 test("the nine masks sample distinct, deterministic patterns on nested Fibonacci lattices", () => {
