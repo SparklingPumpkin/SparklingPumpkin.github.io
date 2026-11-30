@@ -77,7 +77,7 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="stylesheet" href="/assets/site.css?v=19">
   <link rel="stylesheet" href="/assets/atlas.css?v=8">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=7">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=9" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=10" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${escape(title)}</title>
 </head>
 <body>

@@ -1,12 +1,13 @@
 import * as T from "./vendor/three.module.min.js";
-import { createGlobePass } from "./globe-gl.js?v=5";
+import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=2";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=8";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=9";
+import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js";
+import { advanceBrush, brushState } from "./dotted-globe.js";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
 const localY = v(0, 1, 0), discNormal = v(0, 0, 1);
-const lightVector = v(...light).normalize();
 const uniform = value => ({ value });
 const { clamp, lerp, degToRad, smoothstep } = T.MathUtils;
 const tint = hex => v((hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
@@ -91,28 +92,14 @@ function turnState() {
     vx: 0, vy: 0, held: false, blend: 1, phase: 0 };
 }
 
-function pointCloud(seed, count, uniforms) {
-  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const centers = new Float32Array(count * 3);
-  const grains = new Float32Array(count * 3);
-  const phase = random() * tau;
-  for (let i = 0; i < count; i++) {
-    let x, y, z, terrain;
-    do {
-      y = random() * 2 - 1;
-      const azimuth = random() * tau, radius = Math.sqrt(1 - y * y);
-      x = radius * Math.cos(azimuth);
-      z = radius * Math.sin(azimuth);
-      terrain = .5 + .5 * Math.sin(x * 7 + z * 4 + phase) * Math.cos(z * 8 - y * 6 + phase);
-    } while (random() > .47 + terrain * .53);
-    centers.set([x, y, z], i * 3);
-    grains.set([.30 + terrain * .44 + random() * .41, random() ** 2, i + 1], i * 3);
-  }
+function pointCloud(data, uniforms) {
   const geometry = new T.InstancedBufferGeometry();
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   geometry.setAttribute("position", new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
-  geometry.setAttribute("center", new T.InstancedBufferAttribute(centers, 3));
-  geometry.setAttribute("grain", new T.InstancedBufferAttribute(grains, 3));
+  const lattice = new T.InstancedInterleavedBuffer(data, BODY_POINT_FIELDS);
+  geometry.setAttribute("center", new T.InterleavedBufferAttribute(lattice, 3, 0));
+  geometry.setAttribute("info", new T.InterleavedBufferAttribute(lattice, 4, 3));
+  geometry.setAttribute("tier", new T.InterleavedBufferAttribute(lattice, 1, 7));
   const material = shader(cloudVertex, cloudFragment, uniforms, {
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
   });
@@ -152,18 +139,19 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     anchor.add(grab);
     grab.add(spin);
     const opacity = uniform(1);
-    const surfaceUniforms = { uTint: uniform(tint(color)), uLight: uniform(lightVector), uEmphasis: opacity };
+    const surfaceUniforms = { uTint: uniform(tint(color)), uEmphasis: opacity };
     const cloudUniforms = { ...surfaceUniforms, uViewport: state.viewport, uIntro: state.intro,
-      uSeed: uniform((index * 3 + i + 1) * .1031), uRadius: uniform(1), uBudget: uniform(1) };
-    const count = state.compact ? 3100 : 5100;
-    const cloud = pointCloud(723 + index * 3529 + i * 143, count, cloudUniforms);
+      uSeed: uniform((index * 3 + i + 1) * .1031), uRadius: uniform(1), uPointer: uniform(v(-1e4, -1e4, 0)) };
+    const { data, ends } = bodyLattice(body.id, state.compact);
+    const cloud = pointCloud(data, cloudUniforms);
+    cloud.quaternion.copy(spinBase).invert();
     cloud.renderOrder = 2;
     // Keep the sphere in the depth-writing pass so the rear arc of each ring stays hidden.
     const surface = new T.Mesh(sphere, shader(surfaceVertex, cloudSurface, surfaceUniforms, {
-      blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: true,
+      blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: true,
     }));
     const aura = new T.Mesh(sphere, shader(surfaceVertex, atmosphereFragment, {
-      ...surfaceUniforms, uStrength: uniform(.25), uShellScale: uniform(atmosphereScale),
+      ...surfaceUniforms, uShellScale: uniform(atmosphereScale),
     }, { side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
     aura.scale.setScalar(atmosphereScale);
     let ring;
@@ -176,7 +164,8 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
       spin.add(ring);
     }
     spin.add(surface, aura, cloud);
-    return { kind: "body", id: body.id, sector, anchor, grab, spin, spinBase, ring, surface, aura, cloud, cloudUniforms, count, opacity,
+    return { kind: "body", id: body.id, sector, anchor, grab, spin, spinBase, ring, surface, aura, cloud, cloudUniforms,
+      ends, opacity, brush: brushState(),
       radius, size: radius, i, turn: turnState(), screen: {} };
   });
   return { kind: "galaxy", id: sector.id, sector, index, anchor, plane, disk, wheel, wheelTrack,
@@ -441,7 +430,7 @@ export function createUniverse(canvas, gl, options) {
       .applyQuaternion(camera.quaternion).add(camera.position);
   }
 
-  function updateLandmarks(p) {
+  function updateLandmarks(p, dt) {
     const earthOpacity = activeGalaxy ? (selectedBody ? .36 : .42) : 1;
     const earthDensity = activeGalaxy ? .10 : 1;
     density = flight ? lerp(flight.density, earthDensity, p) : earthDensity;
@@ -462,15 +451,21 @@ export function createUniverse(canvas, gl, options) {
       for (const body of galaxy.bodies) {
         const point = cacheProjection(body);
         if (!point.visible) continue;
-        const budget = clamp(point.r ** 2 * .24, 32, body.count * 1.25);
+        const tier = LOD_RADII.findLastIndex(([start]) => point.r >= start);
         body.cloudUniforms.uRadius.value = point.r;
-        body.cloudUniforms.uBudget.value = budget;
-        body.cloud.geometry.instanceCount = Math.min(body.count, Math.ceil(budget * 1.15));
+        body.cloud.geometry.instanceCount = body.ends[tier];
       }
     }
     hot = pointer && !flight && !bodySwitch
       ? pointer.label ? anchors.get(pointer.label) : pick(pointer.x, pointer.y)
       : undefined;
+    for (const body of bodies) {
+      if (!body.screen.visible) continue;
+      const near = state.intro.value === 1 && !reduced && hot === body && !pointer.label && !pointer.dragging;
+      globeAwake = advanceBrush(body.brush, near ? pointer : undefined, dt, reduced) || globeAwake;
+      const { x, y, value } = body.brush;
+      body.cloudUniforms.uPointer.value.set(x, y, Math.max(0, value));
+    }
   }
 
   function cacheProjection(item) {
@@ -550,7 +545,7 @@ export function createUniverse(canvas, gl, options) {
     }
     camera.updateMatrixWorld(true);
     globeAwake = false;
-    updateLandmarks(p);
+    updateLandmarks(p, dt || .016);
     renderer.resetState();
     globeAwake = globe.render({
       dt: dt ? dt * 1000 : 16, ...earth.screen, orientation: earthOrientation,

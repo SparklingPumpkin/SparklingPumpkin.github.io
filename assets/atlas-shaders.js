@@ -1,4 +1,13 @@
 import { GATHER } from "./gather-shader.js?v=1";
+import { DOT_LIGHTING, DOT_PROFILE, GLOBE_COLORS, GLOBE_SURFACE } from "./dotted-globe.js";
+import { LOD_RADII } from "./body-patterns.js";
+
+const palette = `
+  uniform vec3 uTint;
+  ${GLOBE_COLORS}
+  vec3 ice() { return mix(ICE, uTint, .54); }
+  vec3 violet() { return mix(VIOLET, uTint, .57); }
+`;
 
 export const surfaceVertex = `
   varying vec3 vLocal;
@@ -13,92 +22,101 @@ export const surfaceVertex = `
   }
 `;
 
-export const light = [-.61, .46, .65];
+const viewSurface = `
+  varying vec3 vNormal, vSight;
+  uniform float uEmphasis;
+  ${palette}
+  ${GLOBE_SURFACE}
+  vec3 viewDirection(vec3 direction) { return normalize(mat3(viewMatrix) * direction); }
+`;
 
 export const cloudSurface = `
-  uniform vec3 uTint, uLight;
-  uniform float uEmphasis;
-  varying vec3 vNormal, vSight;
+  ${viewSurface}
   void main() {
-    vec3 n = normalize(vNormal);
-    float day = smoothstep(-.42, .83, dot(n, uLight));
-    float rim = pow(1. - max(0., dot(n, normalize(vSight))), 2.8);
-    vec3 fill = vec3(.016,.023,.047) + uTint * (.032 * day + rim * (.10 + day * .08));
-    gl_FragColor = vec4(fill, uEmphasis * .92);
+    vec3 n = viewDirection(vNormal);
+    n.z = max(0., dot(n, viewDirection(vSight)));
+    gl_FragColor = vec4(globeSurface(n, uTint, ice(), violet(), uEmphasis, uEmphasis), uEmphasis);
   }
 `;
 
 export const cloudVertex = `
-  attribute vec3 center, grain;
-  uniform vec3 uTint, uLight;
+  attribute vec3 center;
+  attribute vec4 info;
+  attribute float tier;
   uniform vec2 uViewport;
-  uniform float uEmphasis, uRadius, uBudget, uIntro, uSeed;
+  uniform vec3 uPointer;
+  uniform float uEmphasis, uRadius, uIntro, uSeed;
   varying vec3 vColor;
-  varying float vAlpha;
+  varying float vFlare;
   varying vec2 vPoint;
+  ${palette}
+  ${DOT_LIGHTING}
   ${GATHER}
   void main() {
-    vec4 world = modelMatrix * vec4(center, 1.);
-    vec4 mv = viewMatrix * world;
-    vec3 n = normalize(mat3(modelMatrix) * center);
-    float facing = dot(n, normalize(cameraPosition - world.xyz));
-    if ((uIntro >= 1. && facing <= .035) || grain.z >= 1.15 * uBudget) {
+    vec4 mv = modelViewMatrix * vec4(center, 1.);
+    vec3 n = normalize(mat3(modelViewMatrix) * center);
+    float depth = dot(n, normalize(-mv.xyz));
+    if (uIntro >= 1. && depth <= -.02) {
       gl_Position = vec4(2.,2.,2.,1.);
       return;
     }
-    float day = smoothstep(-.54,.80,dot(n,uLight));
-    vColor = mix(uTint * .64, mix(uTint, vec3(.91,.97,1.), .43), day);
-    float lod = 1. - smoothstep(.77,1.15,grain.z / uBudget);
-    float projected = uRadius * (.046 + .014 * grain.y);
-    // Keep the entire footprint above four CSS pixels; fade instead of shrinking below it.
-    float size = clamp(projected, 4.6, 6.7);
-    float energy = mix(.57, 1., smoothstep(.6, 3., projected));
-    vPoint = position.xy;
+    float lod = 1.0;
+    ${LOD_RADII.slice(1).map(([start, end], i) =>
+    `if (tier > ${i}.5) lod = smoothstep(${start}., ${end}., uRadius);`).join("\n    ")}
     vec4 clip = projectionMatrix * mv;
-    float gathered = 1.;
+    vec2 screen = (clip.xy / clip.w * vec2(.5, -.5) + .5) * uViewport;
+    float age = 1.;
+    vec3 dust = vec3(0.);
     if (uIntro < 1.) {
-      vec3 seed = dustSeed(fract(grain.z * .6180339 + uSeed));
-      vec2 screen = (clip.xy / clip.w * vec2(.5, -.5) + .5) * uViewport;
-      float age;
-      screen = gatherPosition(screen, uViewport, seed, uIntro, age);
-      clip.xy = (screen / uViewport - .5) * vec2(2., -2.) * clip.w;
-      gathered = smoothstep(.27, .8, age);
+      vec3 grain = dustSeed(fract(dot(center, vec3(.77, .39, .87)) * 27.1 + uSeed));
+      screen = gatherPosition(screen, uViewport, grain, uIntro, age);
+      dust = mix(ice(), uTint, grain.y) * (.38 + .47 * info.x);
     }
-    float surface = (.47 + day * .84) * energy * uEmphasis * smoothstep(.035,.31,facing);
-    vAlpha = grain.x * lod * mix(.52, surface, gathered);
-    // Pad the sprite forward before expanding it so the solid sphere does not clip its soft edges.
-    mv.z += clip.w * size / (uViewport.y * projectionMatrix[1][1]);
+    float push = dustBrush(screen, uPointer);
+    float visible = smoothstep(-.02, .10, depth);
+    float gathered = smoothstep(.22, .78, age);
+    vec3 color;
+    float size = globePoint(n, depth, info, push, 1., uTint, ice(), violet(), visible, color, vFlare);
+    vFlare *= gathered;
+    float scale = clamp(uRadius / 154., .62, 1.);
+    float projected = globePointSize(size, scale, vFlare, age);
+    // Sample at floating-point centers; the padded quad and coverage keep small dots from flashing.
+    float coreSize = max(projected, 2.2);
+    float footprint = max(4.6, coreSize * 2.);
+    float energy = smoothstep(.25, 2.55, projected);
+    vColor = mix(dust * .56, color * visible * uEmphasis, gathered) * lod * mix(1., energy, gathered);
+    vPoint = position.xy * footprint / coreSize;
+    mv.z += clip.w * footprint / (uViewport.y * projectionMatrix[1][1]);
     vec4 padded = projectionMatrix * mv;
     clip.z = padded.z * clip.w / padded.w;
-    clip.xy += vPoint * size / uViewport * clip.w;
+    clip.xy = ((screen / uViewport - .5) * vec2(2., -2.) + position.xy * footprint / uViewport) * clip.w;
     gl_Position = clip;
   }
 `;
 
 export const cloudFragment = `
   varying vec3 vColor;
-  varying float vAlpha;
+  varying float vFlare;
   varying vec2 vPoint;
+  ${DOT_PROFILE}
   void main() {
-    float d = dot(vPoint, vPoint);
-    float core = exp(-d * 4.2);
-    float glow = (core * .76 + exp(-d * 1.8) * .24) * (1. - smoothstep(.55, 1., d));
-    gl_FragColor = vec4(mix(vColor, vec3(.91,.97,1.), core * .21), min(1., vAlpha * glow));
+    float core = globeDot(vPoint, vFlare);
+    float bloom = globeDot(vPoint * .5, 0.) * .07;
+    gl_FragColor = vec4(vColor * (core + bloom), 1.);
   }
 `;
 
 export const atmosphereFragment = `
-  uniform vec3 uTint, uLight;
-  uniform float uStrength, uEmphasis, uShellScale;
-  varying vec3 vNormal, vSight;
+  ${viewSurface}
+  uniform float uShellScale;
   void main() {
-    vec3 n = normalize(vNormal);
-    float edge = abs(dot(n, normalize(vSight)));
-    float day = smoothstep(-.45, .73, dot(n,uLight));
-    float distanceFromLimb = abs(sqrt(max(0.,1. - edge*edge)) * uShellScale - 1.);
-    float diffusion = exp(-distanceFromLimb * 23.) * .62 + exp(-distanceFromLimb * 11.) * .38;
-    float glow = diffusion * smoothstep(0.,.25,edge) * (.44 + day * .56);
-    gl_FragColor = vec4(uTint, glow * uStrength * uEmphasis);
+    vec3 n = viewDirection(vNormal), sight = viewDirection(vSight);
+    vec3 limb = n - dot(n, sight) * sight;
+    float d = length(limb) * uShellScale;
+    float edge = max(fwidth(d), .002);
+    float outside = smoothstep(1. - edge, 1. + edge, d);
+    float cutoff = 1. - smoothstep(1.045, uShellScale, d);
+    gl_FragColor = vec4(globeHalo(limb.xy * uShellScale, d, uTint, ice(), violet()) * uEmphasis * outside * cutoff, 1.);
   }
 `;
 

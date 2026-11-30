@@ -2,12 +2,7 @@
 // original 2D renderer's shading term.
 import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=3";
 import { GATHER } from "./gather-shader.js?v=1";
-
-const COLORS = `
-const vec3 CYAN = vec3(0.435, 0.953, 0.902);
-const vec3 ICE = vec3(0.541, 0.706, 1.0);
-const vec3 VIOLET = vec3(0.706, 0.549, 1.0);
-const vec3 LIGHT = vec3(-0.69, 0.45, 0.54);`;
+import { DOT_LIGHTING, DOT_PROFILE, GLOBE_COLORS, GLOBE_SURFACE } from "./dotted-globe.js";
 
 export const PARTICLES = [`
 in vec3 aPos;
@@ -25,14 +20,13 @@ uniform float uTime;
 uniform vec4 uTitle;
 out vec3 vColor;
 out float vFlare;
-${COLORS}
+${GLOBE_COLORS}
+${DOT_LIGHTING}
 ${GATHER}
 void main() {
   vec3 p = uRot * aPos;
-  float east = p.x, north = p.y, depth = p.z;
-  float light = clamp(dot(LIGHT, p) + 0.16, 0.0, 1.0);
-  float strength = aInfo.x, seed = aInfo.y, coast = aInfo.z, kind = aInfo.w;
-  vec2 screen = uCenter + vec2(east, -north) * uRadius;
+  float seed = aInfo.y;
+  vec2 screen = uCenter + vec2(p.x, -p.y) * uRadius;
 
   float age = 1.0, dust = 0.0;
   if (uIntro < 1.0) {
@@ -41,52 +35,19 @@ void main() {
     dust = step(.67, grain.z) * mix(.26, .53, grain.x);
   }
 
-  // Pointer brushes the dust aside within ~60 px.
-  vec2 away = screen - uPointer.xy;
-  float distance = length(away);
-  float push = uPointer.z * pow(max(0.0, 1.0 - distance / 60.0), 2.0);
-  screen += away / max(distance, 1.0) * push * 9.0;
-
-  float visible = smoothstep(-0.02, 0.1, depth);
+  float push = dustBrush(screen, uPointer);
+  float visible = smoothstep(-0.02, 0.1, p.z);
   float gathered = smoothstep(.22, .78, age);
-  float fresnel = 1.0 - depth;
-  float dark = 1.0 - smoothstep(0.03, 0.22, light);
-  float brightness;
-  float size;
+  float shimmer = 1.0 - .08 * smoothstep(.76, 1.0, uIntro) * (1.0 - sin(uTime * (0.6 + seed * 1.3) + seed * 61.0));
   vec3 color;
-  vFlare = 0.0;
-  if (kind > 2.5) {
-    // 15° graticule: barely there on the lit side, gives the night side volume.
-    brightness = 0.16 * (0.3 + 0.7 * fresnel) * (1.0 + 1.1 * dark);
-    color = mix(ICE, VIOLET, 0.3 * dark) * brightness;
-    size = 1.3;
-  } else if (kind > 0.5 && kind < 1.5) {
-    brightness = strength * (0.26 + 0.16 * fresnel) * (0.85 + 0.3 * light);
-    color = ICE * brightness;
-    size = 1.8;
-  } else {
-    float keep = kind > 1.5 ? 0.72 : 0.36;
-    visible *= mix(1.0, step(seed, keep), dark);
-    float shimmer = 1.0 - .08 * smoothstep(.76, 1.0, uIntro) * (1.0 - sin(uTime * (0.6 + seed * 1.3) + seed * 61.0));
-    float grain = 0.62 + 0.76 * pow(fract(seed * 17.13), 1.6);
-    brightness = strength * (0.5 + 0.9 * light) * grain * shimmer * (0.34 + 0.66 * smoothstep(0.0, 0.6, depth)) + push * 0.9;
-    float hot = smoothstep(0.55, 1.0, brightness) * (0.5 + 0.5 * coast);
-    color = mix(CYAN * 0.86, vec3(0.92, 1.0, 0.99), hot * 0.7);
-    color = mix(color, ICE * 0.85, dark * 0.7);
-    color += VIOLET * pow(fresnel, 3.0) * dark * 0.5;
-    color *= brightness * 1.3;
-    size = 1.2 + seed * 0.55 + brightness * 0.8 + (kind > 1.5 ? 0.25 : 0.0);
-    vFlare = step(0.955, seed) * smoothstep(0.75, 0.95, brightness);
-  }
+  float size = globePoint(p, p.z, aInfo, push, shimmer, CYAN, ICE, VIOLET, visible, color, vFlare);
   // Keep "Distill the World" legible over the brightest land.
   vec2 title = (screen - uTitle.xy) / max(uTitle.zw, vec2(1.0));
   color *= mix(1.0, 0.55, 1.0 - smoothstep(0.55, 1.0, length(title)));
-  vec3 dustColor = mix(ICE, CYAN, fract(seed * 7.3)) * (.36 + .66 * strength);
+  vec3 dustColor = mix(ICE, CYAN, fract(seed * 7.3)) * (.36 + .66 * aInfo.x);
   vColor = mix(dustColor * dust, color * visible, gathered) * uAlpha;
   vFlare *= gathered;
-  size *= uScale * (1.0 + vFlare * 2.2);
-  size = max(size, 2.8 * (1.0 - smoothstep(.42,.93,age)));
-  gl_PointSize = size * uDpr;
+  gl_PointSize = globePointSize(size, uScale, vFlare, age) * uDpr;
   if (max(vColor.r, max(vColor.g, vColor.b)) < .001) {
     gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
     return;
@@ -96,14 +57,9 @@ void main() {
 in vec3 vColor;
 in float vFlare;
 out vec4 outColor;
+${DOT_PROFILE}
 void main() {
-  vec2 c = gl_PointCoord * 2.0 - 1.0;
-  float d = dot(c, c);
-  float core = exp(-d * mix(2.2, 14.0, vFlare));
-  float rays = (max(0.0, 1.0 - abs(c.x) * 14.0) * (1.0 - abs(c.y)) +
-                max(0.0, 1.0 - abs(c.y) * 14.0) * (1.0 - abs(c.x))) * 0.55 * vFlare;
-  float value = (core + rays) * (1.0 - smoothstep(.72, 1.0, d));
-  outColor = vec4(vColor * value, 0.0);
+  outColor = vec4(vColor * globeDot(gl_PointCoord * 2.0 - 1.0, vFlare), 0.0);
 }`];
 
 export const BODY = [QUAD_VERTEX, `
@@ -112,28 +68,16 @@ uniform float uHalf;
 uniform float uBody;
 uniform float uAtmo;
 out vec4 outColor;
-${COLORS}
+${GLOBE_COLORS}
+${GLOBE_SURFACE}
 void main() {
   vec2 q = vLocal * 2.3;
   float d = length(q);
-  vec3 light = normalize(LIGHT);
   float edge = 1.5 / (uHalf / 2.3);
   float inside = 1.0 - smoothstep(1.0 - edge, 1.0, d);
   vec3 n = vec3(q, sqrt(max(0.0, 1.0 - d * d)));
-  float diffuse = dot(n, light);
-  vec3 ocean = mix(vec3(0.012, 0.018, 0.04), vec3(0.03, 0.07, 0.11), smoothstep(-0.25, 1.0, diffuse));
-  float fresnel = pow(1.0 - n.z, 2.6);
-  vec3 rim = CYAN * fresnel * smoothstep(-0.35, 0.8, diffuse) * 0.38 +
-             mix(ICE, VIOLET, 0.55) * fresnel * smoothstep(0.25, -0.6, diffuse) * 0.4;
-  vec3 body = ocean * uBody + rim * uAtmo;
-
-  float h = max(0.0, d - 1.0);
-  float side = dot(q / max(d, 1e-4), normalize(light.xy));
-  vec3 tint = mix(mix(ICE, VIOLET, 0.5), CYAN, smoothstep(-0.55, 0.7, side));
-  float shell = exp(-h * 15.0) * (0.2 + 0.36 * smoothstep(-0.9, 0.6, side));
-  float volume = exp(-h * 3.0) * 0.075 * (1.0 - smoothstep(0.6, 1.25, h));
-  shell *= 1.0 - smoothstep(0.8, 1.25, h);
-  vec3 glow = tint * (shell + volume) * uAtmo * (1.0 - inside);
+  vec3 body = globeSurface(n, CYAN, ICE, VIOLET, uBody, uAtmo);
+  vec3 glow = globeHalo(q, d, CYAN, ICE, VIOLET) * uAtmo * (1.0 - inside);
   float alpha = inside * uBody;
   outColor = vec4(body * inside + glow, alpha);
 }`];
@@ -174,7 +118,7 @@ uniform float uDpr;
 uniform float uFade;
 out vec3 vColor;
 out float vFlare;
-${COLORS}
+${GLOBE_COLORS}
 void main() {
   float layer = aStar.z, seed = aStar.w;
   vec2 pixel = aStar.xy * (uViewport + 40.0) - 20.0 + uParallax * (layer + 1.0) / 3.0;

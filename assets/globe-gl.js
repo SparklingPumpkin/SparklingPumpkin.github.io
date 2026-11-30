@@ -1,8 +1,9 @@
 // The original globe and sky shaders, drawn on the shared universe canvas.
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=3";
-import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=7";
+import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=8";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
-import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=3";
+import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=4";
+import { advanceBrush, brushState } from "./dotted-globe.js";
 import { Matrix3, Matrix4, Quaternion, Vector3 } from "./vendor/three.module.min.js";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -101,7 +102,7 @@ export function createGlobePass(gl, compact) {
   const matrix = new Matrix4(), orientation3 = new Matrix3();
   const rotationOf = q => orientation3.setFromMatrix4(matrix.makeRotationFromQuaternion(q)).elements;
   let hasOrientation = false;
-  const push = { x: -1e4, y: -1e4, value: 0, velocity: 0 };
+  const push = brushState();
   const parallax = { x: 0, y: 0 };
   const arcs = [];
   let nextBurst = 2.2;
@@ -232,22 +233,7 @@ export function createGlobePass(gl, compact) {
   }
   function springs(dt, cx, cy, r, playing, reduced, pointer) {
     const near = !reduced && pointer && !pointer.dragging && Math.hypot(pointer.x - cx, pointer.y - cy) < r * 1.12;
-    const target = near ? 1 : 0;
-    if (near) {
-      push.x = pointer.x;
-      push.y = pointer.y;
-    }
-    if (reduced) {
-      push.value = target;
-      push.velocity = 0;
-    } else {
-      // Under-damped spring: the dust overshoots slightly as it settles back.
-      for (let left = dt / 1000; left > 0; left -= .008) {
-        const h = Math.min(.008, left);
-        push.velocity += (160 * (target - push.value) - 11 * push.velocity) * h;
-        push.value += push.velocity * h;
-      }
-    }
+    const settling = advanceBrush(push, near ? pointer : undefined, dt / 1000, reduced);
     if (playing) {
       const x = pointer ? clamp(1 - 2 * pointer.x / cssWidth, -1, 1) * 19 : 0;
       const y = pointer ? clamp(1 - 2 * pointer.y / cssHeight, -1, 1) * 19 : 0;
@@ -257,7 +243,7 @@ export function createGlobePass(gl, compact) {
     } else if (reduced) {
       parallax.x = parallax.y = 0;
     }
-    return Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
+    return settling;
   }
 
   function render({ dt, x: cx, y: cy, r, orientation, fade, density = 1, intro = 1, playing, reduced, pointer, trails, title, quality }) {

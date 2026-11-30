@@ -3,10 +3,10 @@
 // makes it cheap to sample tens of thousands of points and to estimate how
 // close each point lies to a coast.
 import { LAND } from "./land.js?v=2";
+import { fibonacciAngles } from "./dotted-globe.js";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
-const golden = .61803398875;
 const MASK_W = 1440;
 const MASK_H = 720;
 const NEAR_W = 360;
@@ -130,8 +130,7 @@ export function createGlobeData({ land: targetLand, coastSpacing, gridStep }) {
   // Equal-area Fibonacci sampling keeps the fine rows of the approved cloud.
   const total = Math.round(targetLand / landFraction);
   for (let index = 0; index < total; index++) {
-    const lon = (index * golden % 1 - .5) * 360;
-    const lat = Math.asin(2 * (index + .5) / total - 1) / DEG;
+    const [lon, lat] = fibonacciAngles(index, total);
     if (!sample(lon, lat)) continue;
     const coast = coastOf(lon, lat);
     push(land, lon, lat, .6 + random() * .26 + relief(lon, lat) * .1 + coast * .12, coast, 0);

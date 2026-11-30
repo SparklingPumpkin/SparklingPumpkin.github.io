@@ -3,6 +3,9 @@ import { after, before, test } from "node:test";
 import { chromium, devices } from "playwright";
 import { startServer } from "./serve.mjs";
 import { sectors, destination } from "../assets/content.mjs";
+import { bodyLattice, BODY_POINT_FIELDS } from "../assets/body-patterns.js";
+import { DOT_LIGHTING, DOT_PROFILE, GLOBE_SURFACE, fibonacciAngles } from "../assets/dotted-globe.js";
+import { BODY, PARTICLES } from "../assets/globe-shaders.js";
 
 let server, browser, base;
 
@@ -467,6 +470,7 @@ async function exposeScene(page) {
         budget: geometry.instanceCount, total: geometry.getAttribute("center").count,
         additive: material.blending === T.AdditiveBlending, depthWrite: surface.material.depthWrite,
         halo: aura.scale.x, sizeShader: material.vertexShader, glowShader: material.fragmentShader,
+        haloShader: aura.material.fragmentShader, surfaceShader: surface.material.fragmentShader,
         lines: spin.children.some(child => "uPattern" in child.material.uniforms), visible: anchor.visible };
     },
     testLight(id, omitCloud) {
@@ -996,7 +1000,35 @@ test("Earth and a small body ease out to their original poles in about 200 ms, w
   }
 });
 
-test("all nine bodies use additive point clouds with smooth size-based LOD in previews and close-ups", async t => {
+test("the nine masks sample distinct, deterministic patterns on nested Fibonacci lattices", () => {
+  const radians = Math.PI / 180;
+  for (const [compact, count] of [[false, 20480], [true, 9600]]) {
+    const masks = new Set();
+    const tiers = new Map();
+    for (const { id } of sectors.flatMap(sector => sector.bodies)) {
+      const { data, ends } = bodyLattice(id, compact);
+      assert.deepEqual({ data, ends }, bodyLattice(id, compact));
+      const marks = [];
+      for (let point = 0, tier = 0; point < data.length / BODY_POINT_FIELDS; point++) {
+        while (point >= ends[tier]) tier++;
+        const [x, y, z, strength, , , kind, storedTier] = data.subarray(point * BODY_POINT_FIELDS, (point + 1) * BODY_POINT_FIELDS);
+        const index = Math.round((y + 1) * count / 2 - .5);
+        const [lon, lat] = fibonacciAngles(index, count).map(angle => angle * radians);
+        assert.ok(Math.abs(x - Math.cos(lat) * Math.sin(lon)) < 1e-6);
+        assert.ok(Math.abs(z - Math.cos(lat) * Math.cos(lon)) < 1e-6);
+        assert.equal(storedTier, tier);
+        assert.equal(tiers.get(index) ?? tier, tier, "The same lattice position must use the same tier on every planet");
+        tiers.set(index, tier);
+        if (tier === 0 && z > .15 && kind !== 1 && strength > .65) marks.push(index);
+      }
+      assert.ok(marks.length >= 8, `${id} must retain high-contrast marks in its home tier`);
+      masks.add(marks.join(","));
+    }
+    assert.equal(masks.size, 9);
+  }
+});
+
+test("all nine bodies share Earth's dotted-globe shaders with soft, size-based LOD", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
   await load(page, "/", "universe");
@@ -1009,20 +1041,22 @@ test("all nine bodies use additive point clouds with smooth size-based LOD in pr
     return { peak: Math.max(...increase), soft: increase.filter(value => value >= 3 && value < 32).length };
   });
   assert.equal(new Set(materials.map(material => material.tint.join(","))).size, 9);
+  assert.ok(PARTICLES[0].includes(DOT_LIGHTING) && PARTICLES[1].includes(DOT_PROFILE) && BODY[1].includes(GLOBE_SURFACE));
   for (const material of materials) {
     assert.equal(material.name, "Luminous point cloud");
     assert.ok(material.visible && material.additive && material.depthWrite && material.halo > 1 && !material.lines);
     assert.ok(material.budget > 20 && material.budget < material.total);
-    assert.match(material.sizeShader, /clamp\(projected, 4\.6, 6\.7\)/);
-    assert.match(material.sizeShader, /smoothstep\(\.6, 3\., projected\)/);
-    assert.match(material.sizeShader, /smoothstep\(\.77,1\.15,grain\.z \/ uBudget\)/);
-    assert.match(material.glowShader, /exp\(-d \* 4\.2\).*exp\(-d \* 1\.8\)/s);
+    assert.ok(material.sizeShader.includes(DOT_LIGHTING) && material.glowShader.includes(DOT_PROFILE));
+    assert.ok(material.surfaceShader.includes(GLOBE_SURFACE) && material.haloShader.includes(GLOBE_SURFACE));
+    assert.match(material.sizeShader, /float footprint = max\(4\.6, coreSize \* 2\.\)/);
+    assert.match(material.sizeShader, /float energy = smoothstep\(.+projected\)/);
+    assert.match(material.sizeShader, /lod = smoothstep\(.+uRadius\)/);
   }
   const previewLight = await glowContrast();
   assert.ok(previewLight.peak >= 40 && previewLight.soft >= 15, JSON.stringify(previewLight));
   await load(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
   const hero = await page.evaluate(() => testAtlas.material("msr-3d"));
-  assert.ok(hero.budget > materials[0].budget * 4);
+  assert.ok(hero.budget > materials[0].budget * 4 && hero.budget === hero.total);
   assert.deepEqual({ ...hero, budget: materials[0].budget }, materials[0]);
   const heroLight = await glowContrast();
   assert.ok(heroLight.peak >= 120 && heroLight.soft >= 600, JSON.stringify(heroLight));
