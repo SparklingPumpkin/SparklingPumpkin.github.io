@@ -1078,6 +1078,62 @@ test("a focused body flick and pole reset leave both siblings on their ambient s
   });
 });
 
+test("the enlarged body spins at 35–50% speed and eases between rates during camera and wheel flights", async t => {
+  const { page } = await open(t);
+  await exposeScene(page);
+  const collect = async action => {
+    await page.evaluate(inFlight => {
+      window.spinSamples = new Promise((resolve, reject) => {
+        const samples = [];
+        const start = performance.now();
+        let landed = !inFlight, stable = 0;
+        if (inFlight) addEventListener("atlasflightend", () => { landed = true; }, { once: true });
+        const tick = now => {
+          samples.push(testAtlas.formation("research").bodies.map(body => body.phase));
+          if (landed && ++stable === 6) resolve(samples);
+          else if (now - start > 2400) reject(new Error("Timed out collecting the ambient spin"));
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, Boolean(action));
+    if (action) {
+      await rendered(page);
+      await action();
+    }
+    return page.evaluate(() => window.spinSamples);
+  };
+  const ratios = (frames, index) => frames.slice(1).flatMap((frame, i) => {
+    const neighbor = frame[2] - frames[i][2];
+    return neighbor > 0 ? [(frame[index] - frames[i][index]) / neighbor] : [];
+  });
+  const normal = rate => Math.abs(rate - 1) < .001;
+  const slow = rate => rate >= .35 && rate <= .50;
+  const transitioned = (rates, from, to) => {
+    assert.ok(from(rates[0]) && to(rates.at(-1)), `Unexpected spin rates: ${rates[0]} → ${rates.at(-1)}`);
+    assert.ok(rates.filter(rate => rate > .52 && rate < .92).length >= 3, "The speed should pass through intermediate rates");
+    assert.ok(rates.every((rate, i) => !i || Math.abs(rate - rates[i - 1]) < .24), "The apparent speed must not jump");
+  };
+
+  await load(page, "/", "universe");
+  await page.keyboard.press("Escape");
+  const home = await collect();
+  for (const i of [0, 1]) assert.ok(ratios(home, i).length >= 4 && ratios(home, i).every(normal));
+
+  await load(page, "/research/", "galaxy", "research");
+  const enter = await collect(() => page.locator('[data-marker="msr-3d"]').evaluate(link => link.click()));
+  transitioned(ratios(enter, 0), normal, slow);
+  assert.ok(ratios(enter, 1).every(normal), "The neighbor stays at normal speed during the camera flight");
+
+  const wheel = await collect(() => page.keyboard.press("ArrowRight"));
+  transitioned(ratios(wheel, 0), slow, normal);
+  transitioned(ratios(wheel, 1), normal, slow);
+
+  const exit = await collect(() => page.keyboard.press("Escape"));
+  assert.ok(ratios(exit, 0).every(normal));
+  transitioned(ratios(exit, 1), slow, normal);
+});
+
 test("the nine masks sample distinct, deterministic patterns on nested Fibonacci lattices", () => {
   const radians = Math.PI / 180;
   for (const [compact, count] of [[false, 20480], [true, 9600]]) {

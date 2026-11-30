@@ -27,6 +27,7 @@ const galaxyRadius = 4.65;
 const wheelRadius = 1.23;
 const wheelStep = tau / 3;
 const wheelDuration = 600;
+const heroSpinRate = .42;
 const atmosphereScale = 1.14;
 const homeFov = 42;
 const introDuration = 1120;
@@ -378,7 +379,8 @@ export function createUniverse(canvas, gl, options) {
           lerp((portrait ? .42 : .38) * body.radius, 1.22, hero), bodyView);
         body.size = radiusNow * galaxy.anchor.scale.x;
         body.grab.scale.setScalar(radiusNow);
-        advanceTurn(body, dt, home && over ? .13 : 1);
+        const spinRate = home && over ? .13 : lerp(1, heroSpinRate, bodyView * hero);
+        advanceTurn(body, dt, spinRate);
         body.grab.quaternion.copy(body.turn.rotation);
         body.spin.quaternion.copy(body.spinBase)
           .multiply(spinRotation.setFromAxisAngle(localY, body.turn.phase * (.30 + body.i * .10)));
