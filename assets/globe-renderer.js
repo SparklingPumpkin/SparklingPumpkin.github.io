@@ -52,7 +52,7 @@ export function createRenderer(surfaceElement, { ambient, onGesture }) {
 
   function render(time) {
     frame = 0;
-    if (!visible || document.hidden || !radius) {
+    if (!visible || document.hidden || !radius || !surfaceElement.isConnected) {
       motion.pause();
       return;
     }
@@ -62,7 +62,7 @@ export function createRenderer(surfaceElement, { ambient, onGesture }) {
   }
 
   function requestFrame() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render);
+    if (!frame && visible && !document.hidden && surfaceElement.isConnected) frame = requestAnimationFrame(render);
   }
 
   function resize() {

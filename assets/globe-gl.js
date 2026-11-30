@@ -1,25 +1,20 @@
 // WebGL2 renderer for the home sky: point cloud Earth, atmosphere, bloom,
-// star field, nebula, city lights, arcs and the four planets. Interaction
+// star field, nebula, city lights and arcs. Interaction
 // physics live in globe-motion.js and are shared with the 2D fallback.
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
-import { PARTICLES, BODY, SPRITES, STARS, STREAKS, NEBULA } from "./globe-shaders.js?v=3";
+import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=4";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
-import { PLANETS, SPAN } from "./planet-shaders.js?v=3";
 import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=2";
 import { createGlobeMotion, rotation } from "./globe-motion.js?v=1";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-const easeInCubic = t => Math.pow(clamp(t, 0, 1), 3);
 const MAX_SPRITES = 1400;
 const SPRITE_FLOATS = 7;
 const INTRO_SECONDS = 1.8;
-// Lissajous float per planet: amplitude (px) and x/y periods (s).
-const FLOATS = [[4.5, 7.1, 9.3], [3.5, 8.3, 6.1], [3, 6.7, 10.9], [4, 9.7, 7.7]];
-
 export function createGlRenderer(canvas, surface, options) {
-  const { ambient, onGesture, planets, intro = "none", onLost } = options;
+  const { ambient, onGesture, intro = "none", onLost } = options;
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false,
     powerPreference: "high-performance", preserveDrawingBuffer: false });
   if (!gl) return null;
@@ -35,12 +30,10 @@ export function createGlRenderer(canvas, surface, options) {
     body: createProgram(gl, ...BODY),
     sprites: createProgram(gl, ...SPRITES),
     stars: createProgram(gl, ...STARS),
-    streaks: createProgram(gl, ...STREAKS),
     nebula: createProgram(gl, ...NEBULA),
     bright: createProgram(gl, ...BRIGHT),
     blur: createProgram(gl, ...BLUR),
     composite: createProgram(gl, ...COMPOSITE),
-    planets: PLANETS.map(source => createProgram(gl, ...source)),
   };
 
   // Geometry ------------------------------------------------------------
@@ -76,17 +69,6 @@ export function createGlRenderer(canvas, surface, options) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(starData), gl.STATIC_DRAW);
   attribute(programs.stars, "aStar", 4, 4, 0);
   const starCount = starData.length / 4;
-  const streakData = [];
-  for (let index = 0; index < starData.length; index += 4) {
-    for (const end of [0, 1]) streakData.push(starData[index], starData[index + 1], starData[index + 2], starData[index + 3], end);
-  }
-  const streakVao = gl.createVertexArray();
-  gl.bindVertexArray(streakVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(streakData), gl.STATIC_DRAW);
-  attribute(programs.streaks, "aStar", 4, 5, 0);
-  attribute(programs.streaks, "aEnd", 1, 5, 4);
-
   const sprites = new Float32Array(MAX_SPRITES * SPRITE_FLOATS);
   const spriteVao = gl.createVertexArray();
   const spriteBuffer = gl.createBuffer();
@@ -100,7 +82,7 @@ export function createGlRenderer(canvas, surface, options) {
   gl.bindVertexArray(null);
 
   // Quality tiers: 0 full, 1 half the land points and no bloom, 2 minimal.
-  let tier = Number(new URLSearchParams(location.search).get("tier")) || 0;
+  let tier = clamp(Math.floor(Number(options.tier) || 0), 0, 2);
   const landDrawn = () => Math.round(globe.land * [1, .55, .32][tier]);
 
   let cssWidth = 0;
@@ -138,14 +120,12 @@ export function createGlRenderer(canvas, surface, options) {
   let clock = 0;           // effect time; advances only while motion is allowed
   let lastFrame = 0;
   let introAt = intro === "intro" && !reduced.matches ? performance.now() : -Infinity;
-  let returnAt = intro === "return" && !reduced.matches ? performance.now() : -Infinity;
-  let dive;                // { index, at, resolve }
+  const returnAt = intro === "return" && !reduced.matches ? performance.now() : -Infinity;
   let omega = 0;
   let previousYaw = motion.state.yaw;
   const pointer = { x: -1e4, y: -1e4, fine: false, inside: false };
   const push = { x: -1e4, y: -1e4, value: 0, velocity: 0 };
   const parallax = { x: 0, y: 0 };
-  const hover = planets.map(() => ({ target: 0, value: 0 }));
   const arcs = [];
   let nextBurst = 2.2;
   let firstBurst = true;
@@ -337,12 +317,7 @@ export function createGlRenderer(canvas, surface, options) {
     } else if (reduced.matches) {
       parallax.x = parallax.y = 0;
     }
-    let settling = Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
-    for (const state of hover) {
-      state.value += (state.target - state.value) * (reduced.matches ? 1 : 1 - Math.exp(-dt / 70));
-      if (Math.abs(state.target - state.value) > .004) settling = true;
-    }
-    return settling;
+    return Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
   }
 
   function measureFrame(dt, playing) {
@@ -364,7 +339,7 @@ export function createGlRenderer(canvas, surface, options) {
   }
   function render(now) {
     frame = 0;
-    if (!running || document.hidden || !targets.scene || !cssWidth) return;
+    if (!running || document.hidden || !canvas.isConnected || !options.visible() || !targets.scene || !cssWidth) return;
     const dt = lastFrame ? clamp(now - lastFrame, 0, 50) : 16;
     lastFrame = now;
     const playing = ambient();
@@ -381,27 +356,11 @@ export function createGlRenderer(canvas, surface, options) {
     const introSeconds = Math.min(100, (now - introAt) / 1000);
     const returning = easeOutCubic((now - returnAt) / 900);
     const bounds = surface.getBoundingClientRect();
-    let cx = bounds.left + bounds.width / 2;
-    let cy = bounds.top + bounds.height / 2;
-    let r = motion.radius;
-    let blur = 10 * (1 - returning);
-    let fade = .55 + .45 * returning;
-    r *= .86 + .14 * returning;
-    let diveProgress = 0;
-    let diveCenter;
-    if (dive) {
-      const elapsed = now - dive.at;
-      diveProgress = clamp(elapsed / 600, 0, 1);
-      const rect = planets[dive.index].star.getBoundingClientRect();
-      diveCenter = [rect.left + rect.width / 2, rect.top + rect.height / 2];
-      const e = easeOutCubic(diveProgress);
-      cx += (cx - diveCenter[0]) * .09 * e;
-      cy += (cy - diveCenter[1]) * .09 * e;
-      r *= 1 - .1 * e;
-      blur = Math.max(blur, 9 * e);
-      fade *= 1 - .4 * e;
-      if (diveProgress >= 1 && dive.resolve) { dive.resolve(); dive.resolve = undefined; }
-    }
+    const cx = bounds.left + bounds.width / 2;
+    const cy = bounds.top + bounds.height / 2;
+    const r = motion.radius * (.86 + .14 * returning);
+    const blur = 10 * (1 - returning);
+    const fade = .55 + .45 * returning;
     const settling = springs(dt, cx, cy, r, playing);
 
     const bodyFade = smooth(.15, .9, introSeconds);
@@ -416,19 +375,10 @@ export function createGlRenderer(canvas, surface, options) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    const starFade = smooth(0, .9, introSeconds) * (dive ? 1 : fade);
-    const warp = dive ? smooth(.33, .7, diveProgress) * .9 : 0;
-    if (warp > .01) {
-      use(gl, programs.streaks, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uFocus: diveCenter,
-        uWarp: warp, uFade: starFade });
-      gl.bindVertexArray(streakVao);
-      gl.drawArrays(gl.LINES, 0, starCount * 2);
-    } else {
-      use(gl, programs.stars, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uTime: clock,
-        uDpr: dpr, uFade: starFade });
-      gl.bindVertexArray(starVao);
-      gl.drawArrays(gl.POINTS, 0, starCount);
-    }
+    use(gl, programs.stars, { uViewport: viewport, uParallax: [parallax.x, parallax.y], uTime: clock,
+      uDpr: dpr, uFade: smooth(0, .9, introSeconds) * fade });
+    gl.bindVertexArray(starVao);
+    gl.drawArrays(gl.POINTS, 0, starCount);
 
     const batch = buildSprites(cx, cy, r, yaw, pitch, spriteFade * fade, playing);
     gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuffer);
@@ -501,44 +451,14 @@ export function createGlRenderer(canvas, surface, options) {
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const planetAlpha = smooth(1.05, 1.7, introSeconds) * (.4 + .6 * returning);
-    planets.forEach((planet, index) => {
-      const rect = planet.star.getBoundingClientRect();
-      if (!rect.width || rect.bottom < -80 || rect.top > cssHeight + 80) return;
-      const [amplitude, periodX, periodY] = FLOATS[index];
-      const t = clock * Math.PI * 2;
-      let x = rect.left + rect.width / 2 + amplitude * Math.sin(t / periodX + index);
-      let y = rect.top + rect.height / 2 + amplitude * Math.sin(t / periodY + index * 1.7);
-      let radius = rect.width / 2 * (1 + .08 * hover[index].value);
-      let flash = 0;
-      let alpha = planetAlpha;
-      if (dive) {
-        const elapsed = now - dive.at;
-        if (index === dive.index) {
-          // The camera closes in: the surface grows and its detail sharpens.
-          radius *= 1 + 6 * Math.pow(clamp((now - dive.at) / 900, 0, 1), 2);
-          flash = Math.max(0, 1 - Math.abs(elapsed - 70) / 90) * .45;
-        } else alpha *= 1 - easeOutCubic(diveProgress * 1.6);
-      }
-      const toEarth = [cx - x, y - cy];
-      const length = Math.hypot(...toEarth) || 1;
-      use(gl, programs.planets[index], { uToEarth: [toEarth[0] / length, toEarth[1] / length],
-        uCenter: [x, y], uHalf: radius * SPAN, uViewport: viewport, uR: radius,
-        uTime: clock, uHover: hover[index].value, uFlash: flash, uAlpha: alpha });
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    });
-    gl.disable(gl.BLEND);
-
-    const busy = playing || introSeconds < INTRO_SECONDS + .4 || now - returnAt < 1000 || dive || settling ||
+    const busy = playing || introSeconds < INTRO_SECONDS + .4 || now - returnAt < 1000 || settling ||
       motion.active || Math.abs(omega) > rotation * .3;
     if (busy) request();
     else lastFrame = 0;
   }
 
   function request() {
-    if (!frame && running && !document.hidden) frame = requestAnimationFrame(render);
+    if (!frame && running && !document.hidden && canvas.isConnected && options.visible()) frame = requestAnimationFrame(render);
   }
 
   function destroy() {
@@ -554,11 +474,6 @@ export function createGlRenderer(canvas, surface, options) {
   return {
     kind: "webgl", motion, stats, resize, destroy,
     syncMotion() { lastFrame = 0; motion.sync(); },
-    setHover(index, on) { hover[index].target = on ? 1 : 0; request(); },
     skipIntro() { introAt = -Infinity; request(); },
-    replayReturn() { dive = undefined; returnAt = reduced.matches ? -Infinity : performance.now(); request(); },
-    dive(index) {
-      return new Promise(resolve => { dive = { index, at: performance.now(), resolve }; request(); });
-    },
   };
 }

@@ -195,31 +195,6 @@ void main() {
   outColor = vec4(vColor * (core + rays), 0.0);
 }`];
 
-// Warp streaks during the dive: each star becomes a line pointing away from
-// the planet the camera is diving towards.
-export const STREAKS = [`
-in vec4 aStar;
-in float aEnd;
-uniform vec2 uViewport;
-uniform vec2 uParallax;
-uniform vec2 uFocus;
-uniform float uWarp;
-uniform float uFade;
-out vec3 vColor;
-${COLORS}
-void main() {
-  float layer = aStar.z, seed = aStar.w;
-  vec2 pixel = aStar.xy * (uViewport + 40.0) - 20.0 + uParallax * (layer + 1.0) / 3.0;
-  vec2 away = pixel - uFocus;
-  pixel += away * uWarp * (0.18 + 0.32 * layer) * aEnd;
-  float brightness = (0.3 + layer * 0.3) * (0.45 + 0.55 * fract(seed * 7.7)) * uFade * (1.0 + uWarp);
-  vColor = mix(ICE, vec3(0.9, 0.97, 1.0), fract(seed * 3.3)) * brightness * (1.0 - aEnd * 0.95);
-  gl_Position = vec4(pixel / uViewport * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
-}`, `
-in vec3 vColor;
-out vec4 outColor;
-void main() { outColor = vec4(vColor, 0.0); }`];
-
 // Bake the dusty galactic plane and its dark rift into a low-resolution texture.
 export const NEBULA = [FULLSCREEN_VERTEX, `
 in vec2 vUv;

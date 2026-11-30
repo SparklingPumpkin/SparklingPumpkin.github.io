@@ -8,7 +8,7 @@ after(async () => { await env.close(); });
 
 const EAST_ASIA = 106 * Math.PI / 180;
 
-test("home renders the WebGL sky, facing East Asia, with the four planets in their corners", async () => {
+test("home retains its East Asia globe and surrounds it with three three-core galaxies", async () => {
   const { page, context, errors } = await openPage(env.browser, env.base);
   assert.equal(await waitForRenderer(page), "webgl");
   await page.waitForTimeout(1200);
@@ -18,24 +18,25 @@ test("home renders the WebGL sky, facing East Asia, with the four planets in the
   const layout = await page.evaluate(() => {
     const title = document.querySelector("#title").getBoundingClientRect();
     const field = document.querySelector(".field").getBoundingClientRect();
-    const planets = [...document.querySelectorAll(".planet-link")].map(link => {
+    const galaxies = [...document.querySelectorAll(".galaxy-link")].map(link => {
       const r = link.getBoundingClientRect();
-      return { name: link.textContent.trim(), x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+      return { name: link.querySelector(".label-text").textContent, x: r.left + r.width / 2, y: r.top + r.height / 2,
+        w: r.width, h: r.height, cores: [...link.querySelectorAll("[data-body]")].map(core => core.dataset.body) };
     });
-    return { title, center: { x: field.left + field.width / 2, y: field.top + field.height / 2 }, planets,
+    return { title, center: { x: field.left + field.width / 2, y: field.top + field.height / 2 }, galaxies,
       titleLines: Math.round(title.height / parseFloat(getComputedStyle(document.querySelector("#title")).lineHeight)),
       label: document.querySelector("#title").textContent.replace(/\s+/g, " ").includes("Distill the World") };
   });
   assert.equal(layout.titleLines, 1, "title stays on one line");
   assert.ok(layout.label, "title text remains readable to assistive tech");
   assert.ok(Math.abs(layout.title.left + layout.title.width / 2 - layout.center.x) < 2, "title crosses the globe centre");
-  const [research, experience, education, beyond] = layout.planets;
-  assert.deepEqual(layout.planets.map(p => p.name), ["Research", "Experience", "Education", "Beyond Research"]);
+  const [research, trajectory, beyond] = layout.galaxies;
+  assert.deepEqual(layout.galaxies.map(p => p.name), ["Research", "Trajectory", "Beyond Research"]);
   assert.ok(research.x < layout.center.x && research.y < layout.center.y, "Research top left");
-  assert.ok(experience.x > layout.center.x && experience.y < layout.center.y, "Experience top right");
-  assert.ok(education.x < layout.center.x && education.y > layout.center.y, "Education bottom left");
+  assert.ok(trajectory.x > layout.center.x && trajectory.y < layout.center.y, "Trajectory top right");
   assert.ok(beyond.x > layout.center.x && beyond.y > layout.center.y, "Beyond Research bottom right");
-  for (const planet of layout.planets) assert.ok(planet.w >= 44 && planet.h >= 44, `${planet.name} target ≥ 44px`);
+  assert.deepEqual(layout.galaxies.map(g => g.cores), [["msr", "surface", "simulation"], ["zjut", "shu", "51world"], ["music", "painting", "photography"]]);
+  for (const galaxy of layout.galaxies) assert.ok(galaxy.w >= 44 && galaxy.h >= 44, `${galaxy.name} target ≥ 44px`);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -146,8 +147,8 @@ test("the WebGL sky cancels pending frames while hidden and wakes when visible",
 
 test("old hashes and aliases still redirect to the section pages", async () => {
   const { page, context } = await openPage(env.browser);
-  for (const [hash, path] of [["#research", "research/"], ["#experience", "experience/"], ["#education", "education/"],
-    ["#beyond-research", "beyond-research/"], ["#work", "research/"], ["#background", "education/"]]) {
+  for (const [hash, path] of [["#research", "research/"], ["#experience", "trajectory/#51world"], ["#education", "trajectory/#zjut"],
+    ["#beyond-research", "beyond-research/"], ["#work", "research/"], ["#background", "trajectory/#zjut"]]) {
     await page.goto(env.base + hash);
     await page.waitForURL(env.base + path);
   }

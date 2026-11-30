@@ -6,162 +6,122 @@ let env;
 before(async () => { env = await setup(); });
 after(async () => { await env.close(); });
 
-test("clicking a planet dives into its page in the same tab; Back restores the globe angle", async () => {
-  const { page, context, errors } = await openPage(env.browser, env.base, {
-    init: () => addEventListener("pagereveal", event => {
-      const root = document.documentElement;
-      root.dataset.nativeFlight = String(!!event.viewTransition);
-      if (!event.viewTransition) return;
+const routeSettled = (page, route) => page.waitForSelector(`html[data-route="${route}"]:not([data-transition])`, { state: "attached" });
+const watch = page => page.evaluate(() => {
+  window.flights = [];
+  addEventListener("atlasflightstart", event => {
+    const collect = selector => [...document.querySelectorAll(selector)].map(el => {
+      const { x, y, width } = el.getBoundingClientRect();
+      return [x, y, width];
+    });
+    const originals = event.detail.direction === "in" ? ".galaxy .is-travelling" : ".node-orbit .is-travelling";
+    const destination = event.detail.direction === "in" ? ".node-orbit .is-travelling" : ".galaxy .is-travelling";
+    const clones = ".transit-core .celestial";
+    const result = { ...event.detail, source: collect(originals), firstFrame: collect(clones), lastFrame: [], target: collect(destination) };
+    window.flights.push(result);
+    const layers = document.querySelector(".transit-cores");
+    if (layers) {
       const observer = new MutationObserver(() => {
-        if (root.hasAttribute("data-flight-in") && document.querySelector(".scene-stage.is-live")) {
-          root.dataset.earlyScene = "true";
-        }
+        const frame = collect(clones);
+        if (frame.length) result.lastFrame = frame;
       });
-      observer.observe(root, { subtree: true, attributes: true, attributeFilter: ["class", "data-flight-in"] });
-      event.viewTransition.finished.then(() => observer.disconnect(), () => observer.disconnect());
-    }),
+      observer.observe(layers, { subtree: true, attributes: true, attributeFilter: ["style"] });
+      addEventListener("atlasflightend", () => observer.disconnect(), { once: true });
+    }
   });
-  await waitForRenderer(page);
-  await page.keyboard.press("Escape");
-  await page.focus(".field");
-  for (let index = 0; index < 4; index++) await page.keyboard.press("ArrowRight");
-  const angle = await globeState(page);
-  const pages = context.pages().length;
-  await page.locator('.planet-link[href="research/"]').hover();
-  assert.equal(await page.locator('head link[rel="prefetch"][href$="/research/"]').count(), 1);
-  assert.equal(await page.locator('head link[rel="preload"][as="image"][href$="msr-3d-orange-cat.webp"]').count(), 1);
-  await page.locator('.planet-link[href="research/"]').click();
-  assert.equal(await page.locator(".flight .flight-orb").count(), 1, "the star flies in from the selected planet");
-  await page.waitForURL(env.base + "research/");
-  await page.waitForFunction(() => document.documentElement.dataset.nativeFlight === "true");
-  assert.equal(context.pages().length, pages, "same tab");
-  assert.equal(await page.locator("h1").innerText(), "Research");
-  await page.waitForFunction(() => !document.documentElement.hasAttribute("data-flight-in"));
-  await page.waitForSelector(".scene-stage.is-live");
-  assert.equal(await page.locator("[data-early-scene]").count(), 0, "lazy WebGL setup stays off the transition frames");
-  assert.equal(await page.locator(".flight").count(), 0, "transition layers are cleaned up");
-  assert.ok(await page.evaluate(() => document.activeElement === document.body), "focus starts at the top of the new page");
-  await page.keyboard.press("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
-
-  await page.goBack();
-  await page.waitForURL(env.base);
-  await waitForRenderer(page);
-  await page.waitForTimeout(300);
-  const back = await globeState(page);
-  assert.ok(Math.abs(angleDelta(back.yaw, angle.yaw)) < .2, `angle restored (${back.yaw} vs ${angle.yaw})`);
-  assert.ok(Math.abs(back.pitch - angle.pitch) < .01);
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("is-diving")), false);
-  assert.deepEqual(errors, []);
-  await context.close();
 });
 
-test("without cross-document transitions, both directions use the decorative fallback", async () => {
-  const { page, context, errors } = await openPage(env.browser);
-  await page.route("**/flight.css?*", async route => {
-    const response = await route.fetch();
-    const css = (await response.text()).replace("navigation: auto", "navigation: none");
-    await route.fulfill({ response, body: css });
-  });
-  await page.goto(env.base);
-  await page.locator('.planet-link[href="experience/"]').click();
-  await page.waitForURL(env.base + "experience/", { waitUntil: "commit" });
-  await page.waitForSelector(".flight[data-arrival]", { state: "attached" });
-  await page.waitForSelector(".flight", { state: "detached" });
-  assert.equal(await page.locator("h1").innerText(), "Experience");
+function assertMatch(actual, boxes, tolerance) {
+  assert.equal(actual.length, 3);
+  for (let i = 0; i < 3; i++)
+    for (let axis = 0; axis < 3; axis++)
+      assert.ok(Math.abs(actual[i][axis] - boxes[i][axis]) < tolerance, `${actual[i]} matches ${boxes[i]}`);
+}
 
-  await page.locator(".home-link").click();
-  await page.waitForURL(env.base, { waitUntil: "commit" });
-  await page.waitForSelector(".flight[data-arrival]", { state: "attached" });
-  await page.waitForSelector(".flight", { state: "detached" });
-  assert.ok(await page.getByRole("heading", { name: "Distill the World" }).isVisible());
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test("keyboard activation returns focus to the planet on Back and keeps the pause setting", async () => {
-  const { page, context } = await openPage(env.browser, env.base);
-  await waitForRenderer(page);
-  await page.locator(".motion-toggle").click();
-  await page.locator('.planet-link[href="education/"]').focus();
-  await page.keyboard.press("Enter");
-  await page.waitForURL(env.base + "education/");
-  await page.goBack();
-  await page.waitForURL(env.base);
-  await waitForRenderer(page);
-  await page.waitForFunction(() => document.activeElement?.getAttribute("href") === "education/");
-  assert.equal((await page.locator(".motion-toggle").textContent()).trim(), "Resume rotation");
-  await context.close();
-});
-
-test("modified clicks keep normal link behaviour", async () => {
-  const { page, context } = await openPage(env.browser, env.base);
-  await waitForRenderer(page);
-  const opened = context.waitForEvent("page");
-  await page.locator('.planet-link[href="experience/"]').click({ modifiers: ["ControlOrMeta"] });
-  const tab = await opened;
-  await tab.waitForLoadState();
-  assert.equal(new URL(tab.url()).pathname, "/experience/");
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("is-diving")), false);
-  await context.close();
-});
-
-test("reduced motion: no entrance or dive, rotation off, settled first frame", async () => {
-  const { page, context, errors } = await openPage(env.browser, env.base, { reducedMotion: "reduce" });
+test("the same three bodies meet both endpoints in both directions and retain the globe angle", async () => {
+  const { page, context, errors } = await openPage(env.browser, env.base);
   assert.equal(await waitForRenderer(page), "webgl");
-  const state = await page.evaluate(() => ({
-    entry: document.documentElement.dataset.entry,
-    intro: document.documentElement.classList.contains("is-intro"),
-    label: document.querySelector(".motion-toggle").textContent.trim(),
-    disabled: document.querySelector(".motion-toggle").disabled,
-    letters: [...document.querySelectorAll(".title-letter")].every(el => getComputedStyle(el).animationName === "none"),
-  }));
-  assert.deepEqual(state, { entry: "none", intro: false, label: "Rotation off", disabled: true, letters: true });
-  const first = await globeState(page);
-  await page.waitForTimeout(600);
-  assert.equal((await globeState(page)).yaw, first.yaw, "does not rotate");
-  await page.locator('.planet-link[href="research/"]').click();
-  await page.waitForURL(env.base + "research/");
-  assert.equal(await page.locator(".flight, [data-flight-in]").count(), 0, "no navigation animation");
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test("without WebGL2 the 2D globe is used and still rotates and drags", async () => {
-  const init = () => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-      return type === "webgl2" || type === "webgl" ? null : original.call(this, type, ...rest);
-    };
-  };
-  const { page, context, errors } = await openPage(env.browser, env.base, { init });
-  assert.equal(await waitForRenderer(page), "2d");
-  assert.equal(await page.locator(".field-canvas").count(), 1);
-  assert.equal(await page.locator(".sky").isHidden(), true);
-  const nonBlank = await page.evaluate(() => {
-    const canvas = document.querySelector(".field-canvas");
-    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-    let lit = 0;
-    for (let i = 0; i < data.length; i += 4 * 97) if (data[i] + data[i + 1] + data[i + 2] > 60) lit++;
-    return lit;
-  });
-  assert.ok(nonBlank > 50, "2D globe painted");
-  const a = await globeState(page);
-  await page.waitForTimeout(500);
-  assert.ok(angleDelta((await globeState(page)).yaw, a.yaw) > 0, "rotates");
-  assert.deepEqual(errors.filter(e => !/WebGL globe unavailable/.test(e)), []);
-  await context.close();
-});
-
-test("section pages load directly, survive refresh and mark the current page", async () => {
-  const { page, context, errors } = await openPage(env.browser);
-  for (const section of SECTIONS) {
-    const response = await page.goto(env.base + section + "/");
-    assert.equal(response.status(), 200);
-    await page.reload();
-    const current = await page.locator('nav [aria-current="page"]').getAttribute("href");
-    assert.equal(current, `../${section}/`);
+  await page.getByRole("button", { name: "Pause rotation" }).click();
+  const start = await globeState(page);
+  await watch(page);
+  const link = page.locator('.galaxy-link[data-system="research"]');
+  await link.focus();
+  await page.waitForFunction(() => performance.getEntriesByType("resource").some(r => r.name.includes("/orbit-flight.js")));
+  await page.keyboard.press("Enter");
+  await routeSettled(page, "research");
+  assert.equal(page.url(), env.base + "research/");
+  await page.goBack();
+  await routeSettled(page, "home");
+  assert.equal(await link.evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.getByRole("button", { name: "Resume rotation" }).count(), 1);
+  assert.ok(Math.abs(angleDelta(start.yaw, (await globeState(page)).yaw)) < .01);
+  const flights = await page.evaluate(() => window.flights);
+  assert.deepEqual(flights.map(f => [f.mode, f.direction]), [["dive", "in"], ["dive", "out"]]);
+  for (const flight of flights) {
+    assertMatch(flight.firstFrame, flight.source, 1);
+    assertMatch(flight.lastFrame, flight.target, 2);
   }
+  assert.equal(await page.locator(".transit-sky, .transit-cores, .is-frozen").count(), 0);
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("mobile history goes Back and Forward within the same document; the Home link reverses it", async () => {
+  const { page, context } = await openPage(env.browser, env.base, {
+    viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true,
+  });
+  await waitForRenderer(page);
+  await watch(page);
+  for (const section of SECTIONS) {
+    await page.locator(`.galaxy-link[data-system="${section}"]`).click();
+    await routeSettled(page, section);
+    await page.locator(".back-link").click();
+    await routeSettled(page, "home");
+    await page.goForward();
+    await routeSettled(page, section);
+    await page.goBack();
+    await routeSettled(page, "home");
+  }
+  assert.equal(await page.evaluate(() => window.flights.length), SECTIONS.length * 4);
+  await context.close();
+});
+
+test("reduced motion and no-WebGL retain navigation, using only quick fades", async () => {
+  for (const options of [{ reducedMotion: "reduce" }, { init: () => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(kind, ...args) {
+      return kind.startsWith("webgl") ? null : original.call(this, kind, ...args);
+    };
+  } }]) {
+    const { page, context } = await openPage(env.browser, env.base, options);
+    const renderer = await waitForRenderer(page);
+    if (options.init) {
+      assert.equal(renderer, "2d");
+      const initial = await globeState(page);
+      await page.focus(".field");
+      await page.keyboard.press("ArrowRight");
+      assert.ok(Math.abs(angleDelta(initial.yaw, (await globeState(page)).yaw)) > .1);
+    } else {
+      assert.equal(await page.getByRole("button", { name: "Rotation off" }).isDisabled(), true);
+    }
+    await watch(page);
+    await page.locator('.galaxy-link[data-system="trajectory"]').click();
+    await routeSettled(page, "trajectory");
+    await page.goBack();
+    await routeSettled(page, "home");
+    const flights = await page.evaluate(() => window.flights);
+    assert.equal(flights.length, 2);
+    assert.ok(flights.every(f => f.mode === "fade" && f.duration <= 235 && f.source.length === 0));
+    await context.close();
+  }
+});
+
+test("modified clicks preserve real links", async () => {
+  const { page, context } = await openPage(env.browser, env.base, { reducedMotion: "reduce" });
+  const tab = context.waitForEvent("page");
+  await page.locator('.galaxy-link[data-system="trajectory"]').click({ modifiers: ["ControlOrMeta"] });
+  const opened = await tab;
+  await routeSettled(opened, "trajectory");
+  assert.equal(page.url(), env.base);
   await context.close();
 });

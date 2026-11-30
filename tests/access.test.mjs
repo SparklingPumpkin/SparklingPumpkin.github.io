@@ -24,15 +24,15 @@ test("Chrome at a 32 px default font: no horizontal scrolling at 320×568 and 39
         assert.equal(result.root, 32, "the browser font setting applies");
         assert.ok(result.scroll <= result.width, `/${path} at ${viewport.width}px: scrollWidth ${result.scroll}`);
       }
-      // Every planet link stays reachable and inside the viewport.
+      // Every galaxy link stays reachable and inside the viewport.
       await page.goto(env.base);
       await waitForRenderer(page);
-      const links = await page.evaluate(() => [...document.querySelectorAll(".planet-link")].map(link => {
+      const links = await page.evaluate(() => [...document.querySelectorAll(".galaxy-link")].map(link => {
         const r = link.getBoundingClientRect();
         return { left: r.left, right: r.right, height: r.height };
       }));
       for (const link of links) {
-        assert.ok(link.left >= 0 && link.right <= viewport.width + .5, "planet link inside the viewport");
+        assert.ok(link.left >= 0 && link.right <= viewport.width + .5, "galaxy link inside the viewport");
         assert.ok(link.height >= 44);
       }
       const title = await page.evaluate(() => {
@@ -63,7 +63,7 @@ test("keyboard order reaches every control with a visible focus indicator", asyn
     seen.push(info.label);
     assert.ok(info.outline, `${info.label} shows a focus outline`);
   }
-  for (const name of ["Skip to content", "Jianan Fu", "Interactive globe", "Research", "Experience", "Education",
+  for (const name of ["Skip to content", "Jianan Fu", "Interactive globe", "Research", "Trajectory",
     "Beyond Research", "Globe credits", "Pause rotation"]) {
     assert.ok(seen.some(label => label.startsWith(name)), `${name} is reachable (${seen.join(" | ")})`);
   }
@@ -73,7 +73,7 @@ test("keyboard order reaches every control with a visible focus indicator", asyn
 test("approved facts are unchanged on the section pages", async () => {
   const { page, context } = await openPage(env.browser);
   await page.goto(env.base + "research/");
-  const research = (await page.locator("main").textContent()).replace(/\s+/g, " ");
+  const research = (await page.locator("#main").textContent()).replace(/\s+/g, " ");
   assert.match(research, /First author · NeurIPS 2026/);
   assert.match(research, /Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints\./);
   assert.match(research, /Surface Detail in 3D Graphics/);
@@ -82,10 +82,9 @@ test("approved facts are unchanged on the section pages", async () => {
   assert.match(research, /Reconstructing Scenes for Driving Simulation/);
   assert.match(research, /Submitted to CVPR 2027/);
   assert.match(research, /This work explores how to reconstruct changing road scenes for use in driving simulators\./);
-  await page.goto(env.base + "experience/");
-  assert.match(await page.locator("main").innerText(), /51WORLD/);
-  await page.goto(env.base + "education/");
-  const education = await page.locator("main").innerText();
+  await page.goto(env.base + "trajectory/");
+  const education = await page.locator("#main").innerText();
+  assert.match(education, /51WORLD/);
   assert.match(education, /Zhejiang University of Technology/);
   assert.match(education, /Mathematics and Applied Mathematics/);
   assert.match(education, /Shanghai University/);

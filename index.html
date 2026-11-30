@@ -14,18 +14,17 @@
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css?v=16">
-  <link rel="stylesheet" href="assets/flight.css?v=1">
-  <link rel="stylesheet" href="assets/home.css?v=7">
-  <link rel="modulepreload" href="assets/globe-gl.js?v=5">
+  <link rel="stylesheet" href="assets/celestial.css?v=2">
+  <link rel="stylesheet" href="assets/home.css?v=8">
+  <link rel="modulepreload" href="assets/globe-gl.js?v=6">
   <link rel="modulepreload" href="assets/globe-data.js?v=2">
   <link rel="modulepreload" href="assets/land.js?v=2">
-  <script src="assets/transition.js?v=3"></script>
   <script>
     (() => {
       const sections = new Map([
-        ["#research", "research/"], ["#experience", "experience/"],
-        ["#education", "education/"], ["#beyond-research", "beyond-research/"],
-        ["#work", "research/"], ["#background", "education/"],
+        ["#research", "research/"], ["#experience", "trajectory/#51world"],
+        ["#education", "trajectory/#zjut"], ["#beyond-research", "beyond-research/"],
+        ["#work", "research/"], ["#background", "trajectory/#zjut"],
       ]);
       function redirectSection() {
         const path = sections.get(location.hash);
@@ -58,10 +57,12 @@
       if (entry === "intro") root.classList.add("is-intro");
     })();
   </script>
-  <script src="assets/home.js?v=7" type="module"></script>
+  <script src="assets/navigation.js?v=2" type="module"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
-<body class="home">
+<body>
+  <div id="site">
+  <div class="site-view home" data-route="home">
   <canvas class="sky" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell site-header">
@@ -81,13 +82,21 @@
         <div class="fallback-orbit" aria-hidden="true"><div class="fallback-globe"></div></div>
         <h1 id="title">Distill the <em>World</em></h1>
         <p class="visually-hidden" id="globe-gesture">Drag or use the arrow keys to rotate the globe.</p>
-        <p class="globe-hint" aria-hidden="true"><span class="hint-long">Drag to rotate <span class="dot">·</span> Select a planet to explore</span><span class="hint-short">Drag <span class="dot">·</span> Tap a planet</span></p>
+        <p class="globe-hint" aria-hidden="true"><span class="hint-long">Drag to rotate <span class="dot">·</span> Select a galaxy to explore</span><span class="hint-short">Drag <span class="dot">·</span> Tap a galaxy</span></p>
       </div>
       <nav class="sections" aria-label="Portfolio sections">
-        <a class="planet-link" href="research/" data-color="#6FF3E6"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Research</span></span></a>
-        <a class="planet-link" href="experience/" data-color="#8AB4FF"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Experience</span></span></a>
-        <a class="planet-link" href="education/" data-color="#A9BCD6"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Education</span></span></a>
-        <a class="planet-link" href="beyond-research/" data-color="#B48CFF"><span class="star" aria-hidden="true"></span><span class="planet-label"><span class="label-text">Beyond Research</span></span></a>
+        <a class="galaxy-link" href="research/" data-system="research">
+          <span class="galaxy" aria-hidden="true"><span class="celestial" data-body="msr"></span><span class="celestial" data-body="surface"></span><span class="celestial" data-body="simulation"></span></span>
+          <span class="galaxy-label"><span class="label-text">Research</span><span class="galaxy-index" aria-hidden="true">01 / Publications</span></span>
+        </a>
+        <a class="galaxy-link" href="trajectory/" data-system="trajectory" aria-label="Trajectory: education and experience">
+          <span class="galaxy" aria-hidden="true"><span class="celestial" data-body="zjut"></span><span class="celestial" data-body="shu"></span><span class="celestial" data-body="51world"></span></span>
+          <span class="galaxy-label"><span class="label-text">Trajectory</span><span class="galaxy-index" aria-hidden="true">02 / Education &amp; experience</span></span>
+        </a>
+        <a class="galaxy-link" href="beyond-research/" data-system="beyond-research">
+          <span class="galaxy" aria-hidden="true"><span class="celestial" data-body="music"></span><span class="celestial" data-body="painting"></span><span class="celestial" data-body="photography"></span></span>
+          <span class="galaxy-label"><span class="label-text">Beyond Research</span><span class="galaxy-index" aria-hidden="true">03 / Creative interests</span></span>
+        </a>
       </nav>
     </div>
   </main>
@@ -97,5 +106,7 @@
       <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
     </button>
   </footer>
+  </div>
+  </div>
 </body>
 </html>

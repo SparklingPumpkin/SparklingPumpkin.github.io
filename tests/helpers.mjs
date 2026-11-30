@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startServer } from "./serve.mjs";
 
-export const SECTIONS = ["research", "experience", "education", "beyond-research"];
+export const SECTIONS = ["research", "trajectory", "beyond-research"];
 
 export async function setup() {
   const server = await startServer(0);

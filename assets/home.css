@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse at 29% 42%, #152640 0, transparent 47%),
     radial-gradient(ellipse at 73% 56%, #21182f 0, transparent 44%),
@@ -116,16 +117,12 @@
 .globe-hint.is-dismissed { opacity: 0; }
 .sections { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
 
-/* Each link box is centred on its planet; the label hangs below and outwards.
-   Positions are deliberately uneven so the four bodies read as one system. */
-.planet-link {
-  --star: #6ff3e6;
-  --star-size: 76px;
-  --star-visual: radial-gradient(circle at 29% 27%, #e1fff9, #7fe9dc 14%, #2f6f72 43%, #143243 64%, #0b1726 85%);
+.galaxy-link {
+  --star-size: 142px;
   --side: -1;
   --row: -1;
-  --dx: .86;
-  --dy: 1.1;
+  --dx: .99;
+  --dy: .94;
   position: absolute;
   top: calc(50% + var(--row) * var(--orbit-y) * var(--dy));
   left: calc(50% + var(--side) * var(--orbit-x) * var(--dx));
@@ -143,70 +140,36 @@
   pointer-events: auto;
 }
 
-.planet-link:nth-child(even) { --side: 1; }
-.planet-link:nth-child(n + 3) { --row: 1; }
-.planet-link:nth-child(2) {
-  --star: #8ab4ff;
-  --star-size: 60px;
-  --dx: .8;
-  --dy: .9;
-  --star-visual: radial-gradient(ellipse at 20% 21%, #d9e6ff 0, #8aa9e0 22%, transparent 68%),
-    linear-gradient(137deg, #4f6f9c 8%, #33507a 48%, #121c34 52%, #0a1122 88%);
-}
-.planet-link:nth-child(3) {
-  --star: #a9bcd6;
-  --star-size: 54px;
-  --dx: 1.08;
-  --dy: 1.18;
-  --star-visual: radial-gradient(circle at 31% 27%, #d2deea, #8399b2 21%, #435a72 44%, #172236 75%);
-}
-.planet-link:nth-child(4) {
-  --star: #b48cff;
-  --star-size: 46px;
-  --dx: .98;
-  --dy: .82;
-  --star-visual: radial-gradient(circle at 30% 25%, #e6d6ff, #a88ad8 17%, #574477 44%, #221a3a 68%, #140f26 82%);
-}
+.galaxy-link:nth-child(n + 2) { --side: 1; }
+.galaxy-link:nth-child(2) { --star-size: 126px; --dx: .9; --dy: 1.04; }
+.galaxy-link:nth-child(3) { --star-size: 134px; --row: 1; --dx: .98; --dy: .95; }
 
-.star {
-  position: relative;
-  display: block;
-  width: calc(var(--star-size) * var(--star-scale, 1));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--star-visual);
-  box-shadow: 0 0 1.2rem -.4rem var(--star);
-}
-/* The WebGL sky draws each planet with its own material at this spot. */
-[data-renderer="webgl"] .star { background: none; box-shadow: none; }
-
-.planet-label {
+.galaxy-label {
   position: absolute;
-  top: calc(100% + .55rem);
+  top: calc(100% + .1rem);
   display: block;
   width: max-content;
   white-space: nowrap;
 }
-.planet-link:nth-child(odd) .planet-label { right: 42%; text-align: right; }
-.planet-link:nth-child(even) .planet-label { left: 42%; text-align: left; }
-.label-scramble { position: absolute; inset: 0; color: var(--star); visibility: hidden; }
+.galaxy-link:first-child .galaxy-label { right: 52%; text-align: right; }
+.galaxy-link:nth-child(n + 2) .galaxy-label { left: 42%; text-align: left; }
+.galaxy-index { display: block; margin-top: .35rem; color: #a2b3c9; font-size: .73em; letter-spacing: .08em; }
+.label-scramble { position: absolute; inset: 0 0 auto; color: var(--signal); visibility: hidden; }
 .is-scrambling .label-text { color: transparent; }
 .is-scrambling .label-scramble { visibility: visible; }
-.planet-label::after {
+.galaxy-label::after {
   position: absolute;
   content: "";
   inset: auto 0 -.45em;
   height: 1px;
-  background: var(--star);
+  background: var(--signal);
   transform: scaleX(0);
   transform-origin: left;
 }
-.planet-link:nth-child(odd) .planet-label::after { transform-origin: right; }
-
-.planet-link:is(:hover, :focus-visible, :active, .is-hovered) { color: var(--star); }
-.planet-link:is(:hover, :focus-visible, :active) .star { filter: brightness(1.28); }
-.planet-link:is(:hover, :focus-visible, .is-hovered) .planet-label::after { transform: scaleX(1); }
-[data-renderer="webgl"] .planet-link .star { filter: none; }
+.galaxy-link:first-child .galaxy-label::after { transform-origin: right; }
+.galaxy-link:is(:hover, :focus-visible, :active, .is-hovered) { color: var(--signal); }
+.galaxy-link:is(:hover, :focus-visible, :active) .galaxy::before { filter: var(--dust, brightness(1)) brightness(1.21); }
+.galaxy-link:is(:hover, :focus-visible, .is-hovered) .galaxy-label::after { transform: scaleX(1); }
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -229,7 +192,7 @@
   margin: -17px;
   box-shadow: inset 0 0 0 1px rgba(230, 237, 242, .45);
 }
-.cursor.is-planet .cursor-ring { box-shadow: inset 0 0 0 .6px rgba(111, 243, 230, .8); }
+.cursor.is-galaxy .cursor-ring { box-shadow: inset 0 0 0 .6px rgba(111, 243, 230, .8); }
 .cursor.is-grabbing .cursor-ring { box-shadow: inset 0 0 0 3px var(--cyan); }
 .is-diving .cursor { opacity: 0; }
 @media (max-width: 700px) {
@@ -239,19 +202,19 @@
     --stage-height: clamp(25rem, calc(100svh - 12.5rem), 46rem);
     --orbit-x: min(30vw, 164px);
     --orbit-y: max(calc(var(--globe-diameter) / 2 + 66px), clamp(115.2px, 22svh, 200px));
-    --star-scale: .84;
+    --star-scale: .76;
   }
-  .planet-link { letter-spacing: .1em; }
-  .planet-link:nth-child(3) { --dy: 1.22; }
-  .planet-link:nth-child(4) { --dy: 1.02; --dx: .94; }
-  .planet-link:is(:nth-child(odd), :nth-child(even)) .planet-label {
+  .galaxy-link { letter-spacing: .1em; }
+  .galaxy-link:nth-child(3) { --dy: 1.02; --dx: .94; }
+  .galaxy-link:nth-child(n) .galaxy-label {
     right: auto;
     left: 50%;
-    max-width: 10ch;
+    max-width: 14ch;
     white-space: normal;
     text-align: center;
     translate: -50% 0;
   }
+  .galaxy-index { letter-spacing: .04em; }
   .globe-hint {
     inset-inline: 0;
     top: calc(50% + var(--globe-diameter) / 2 + .9rem);
@@ -272,7 +235,6 @@
 @media (max-width: 24em) {
   .home-scene {
     --stage-height: calc(60vw + 9rem);
-    --star-scale: .84;
     height: auto;
   }
   .artwork { position: relative; height: var(--stage-height); }
@@ -288,7 +250,7 @@
     gap: .5rem;
     margin: 0 min(7.5vw, 2rem) 1.2rem;
   }
-  .planet-link {
+  .galaxy-link {
     position: static;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -297,48 +259,39 @@
     width: auto;
     max-width: none;
     padding: .55rem .5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
     letter-spacing: .08em;
     text-align: start;
     overflow-wrap: anywhere;
     transform: none;
   }
-  .home-scene { --star-scale: .62; }
-  .planet-link .planet-label,
-  .planet-link:is(:nth-child(odd), :nth-child(even)) .planet-label {
+  .home-scene { --star-scale: .46; }
+  .galaxy-link:nth-child(n) .galaxy-label {
     position: static;
+    width: auto;
     max-width: none;
     white-space: normal;
     text-align: start;
     translate: none;
   }
-  /* The WebGL planets render behind the cards, so the cards stay clear. */
-  html:not([data-renderer="webgl"]) .planet-link { background: rgba(10, 16, 34, .4); }
 }
 
-/* Leaving for a section: labels and chrome step back while the camera dives. */
-.is-diving :is(.site-header, .site-footer, #title, .globe-hint, .planet-label) { opacity: 0; transition: opacity .3s; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .planet-link { transition: color .18s, transform .09s ease-out; }
-  .star { transition: filter .18s; }
-  .planet-label::after { transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
+  .galaxy-link { transition: color .18s, transform .09s ease-out; }
+  .galaxy-label::after { transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
   .globe-hint { transition: opacity .32s ease; }
-  html:not([data-renderer="webgl"]) [data-motion="playing"] .star { animation: planet-float 5.6s ease-in-out infinite; }
 
   /* Entrance: dust gathers (WebGL), then the title condenses letter by letter,
-     then the planets and finally the name and links. */
+     then the galaxies and finally the name and links. */
   .is-intro #title { animation: title-track .9s 1s cubic-bezier(.16, 1, .3, 1) both; }
   .is-intro .title-letter { animation: letter-in .7s calc(1s + var(--i) * 32ms) cubic-bezier(.16, 1, .3, 1) both; }
-  .is-intro .planet-label, .is-intro .globe-hint { animation: fade-in .6s 1.35s ease-out both; }
+  .is-intro .galaxy, .is-intro .galaxy-label, .is-intro .globe-hint { animation: fade-in .6s 1.35s ease-out both; }
   .is-intro .site-header, .is-intro .site-footer { animation: fade-in .7s 1.7s ease-out both; }
   .is-intro .fallback-orbit { animation: fade-in .8s ease-out both; }
-  .is-intro.intro-skipped :is(#title, .title-letter, .planet-label, .globe-hint, .site-header, .site-footer) { animation: none; }
-  [data-entry="return"] #title { animation: fade-in .6s .2s ease-out both; }
+  .is-intro.intro-skipped :is(#title, .title-letter, .galaxy, .galaxy-label, .globe-hint, .site-header, .site-footer) { animation: none; }
 
   @keyframes title-track { from { letter-spacing: min(.6em, 2.4vw); } }
   @keyframes letter-in { from { opacity: 0; filter: blur(10px); transform: translateY(.12em); } }
   @keyframes fade-in { from { opacity: 0; } }
-  @keyframes planet-float { 50% { transform: translateY(-4px); } }
 }

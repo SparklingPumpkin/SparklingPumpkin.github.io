@@ -8,78 +8,80 @@
   <link rel="canonical" href="https://sparklingpumpkin.github.io/research/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=16">
-  <link rel="stylesheet" href="../assets/flight.css?v=1">
-  <link rel="stylesheet" href="../assets/skeleton.css?v=3">
-  <link rel="stylesheet" href="../assets/research.css?v=8">
-  <script src="../assets/transition.js?v=3"></script>
-  <script src="../assets/research.js?v=8" type="module"></script>
+  <link rel="stylesheet" href="../assets/celestial.css?v=2">
+  <script type="module" src="../assets/navigation.js?v=2"></script>
   <title>Research — Jianan Fu</title>
 </head>
-<body class="page research-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="shell topbar">
-    <a class="home-link" href="../" aria-label="Jianan Fu, home">
-      <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="13" cy="13" r="10.5"/><ellipse cx="13" cy="13" rx="4.6" ry="10.5"/><path d="M2.8 9.5h20.4M2.8 16.5h20.4"/></svg>
-      <span>Jianan Fu</span>
-    </a>
-    <nav aria-label="Portfolio sections">
-      <a href="../research/" aria-current="page">Research</a>
-      <a href="../experience/">Experience</a>
-      <a href="../education/">Education</a>
-      <a href="../beyond-research/">Beyond Research</a>
-    </nav>
-  </header>
-  <main class="shell research" id="main" tabindex="-1">
-    <div class="celestial-hero">
-      <h1 class="display-title">Research</h1>
-      <div class="celestial-art" aria-hidden="true"><div class="celestial-world"></div></div>
-    </div>
-
-    <article class="paper paper-feature glass" aria-labelledby="msr-title" data-reveal>
-      <div class="scene-stage" aria-hidden="true">
-        <canvas></canvas>
-        <p class="query"><span class="query-label">Query</span><span class="query-text"></span><span class="caret"></span></p>
-      </div>
-      <div class="paper-copy">
-        <div class="paper-lead">
-          <p class="eyebrow">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
-          <h2 id="msr-title"><a class="paper-link" href="https://sparklingpumpkin.github.io/MSR-3D/">MSR-3D<span class="visually-hidden">, project page</span></a></h2>
-          <p class="paper-summary">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
-          <p class="paper-cta" aria-hidden="true">Project page <span class="arrow">↗</span></p>
+<body>
+  <div id="site">
+    <div class="site-view system-page" data-route="research" data-system="research">
+      <div class="system-sky" aria-hidden="true"></div>
+      <a class="skip" href="#main">Skip to content</a>
+      <header class="shell system-top">
+        <a class="home-link" href="../"><svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="13" cy="13" r="10.5"/><ellipse cx="13" cy="13" rx="4.6" ry="10.5"/><path d="M2.8 9.5h20.4M2.8 16.5h20.4"/></svg>Jianan Fu</a>
+        <nav aria-label="Portfolio sections">
+          <a href="../research/" aria-current="page">Research</a>
+          <a href="../trajectory/">Trajectory</a>
+          <a href="../beyond-research/">Beyond Research</a>
+        </nav>
+      </header>
+      <main class="shell system" id="main" tabindex="-1">
+        <div class="system-heading" data-hud>
+          <p class="system-kicker">Sector 01 / Publications</p>
+          <h1>Research</h1>
+          <p class="system-index">3 bodies &nbsp;·&nbsp; 3D vision / simulation</p>
         </div>
-        <figure class="paper-figure">
-          <!-- Poster from the public MSR-3D project page, converted to WebP. -->
-          <span class="frame"><img src="../assets/research/msr-3d-orange-cat.webp" width="1280" height="720" alt="A reconstructed tabletop scene with the orange cat figurine highlighted and the other objects dimmed."></span>
-          <figcaption><span>Query</span> “orange cat”</figcaption>
-        </figure>
-      </div>
-    </article>
-
-    <div class="paper-row">
-      <article class="paper paper-static glass" aria-labelledby="aaai-title" data-reveal>
-        <canvas class="paper-ambient" data-scene="surface" aria-hidden="true"></canvas>
-        <p class="eyebrow">Submitted to AAAI</p>
-        <h2 id="aaai-title">Surface Detail in 3D Graphics</h2>
-        <p>How can a 3D surface retain fine visual details when viewed from a new angle? This work explores that question for mesh-based scenes.</p>
-      </article>
-      <article class="paper paper-static glass" aria-labelledby="cvpr-title" data-reveal>
-        <canvas class="paper-ambient" data-scene="road" aria-hidden="true"></canvas>
-        <p class="eyebrow">Submitted to CVPR 2027</p>
-        <h2 id="cvpr-title">Reconstructing Scenes for Driving Simulation</h2>
-        <p>This work explores how to reconstruct changing road scenes for use in driving simulators.</p>
-      </article>
+        <svg class="system-map" data-hud viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
+          <path opacity=".2" d="M230 540L660 330 630 740 230 540" stroke-dasharray="2 7"/>
+          <path opacity=".25" d="M0 960H1000M502 72v888M493 103h18m-18 205h18m-18 205h18m-18 205h18"/>
+        </svg>
+        <ol class="system-nodes" aria-label="Research projects" role="list">
+          <li class="system-node" id="msr-3d">
+            <div class="node-orbit">
+              <a href="https://sparklingpumpkin.github.io/MSR-3D/" aria-label="MSR-3D project page"><span class="celestial" data-body="msr" aria-hidden="true"></span></a>
+            </div>
+            <div class="node-data" data-hud>
+              <p class="node-id" aria-hidden="true">01.01 / Primary</p>
+              <h2>MSR-3D</h2>
+              <p class="node-meta">First author · NeurIPS 2026</p>
+              <p class="node-description">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+              <span class="node-action" aria-hidden="true">Project page ↗</span>
+            </div>
+          </li>
+          <li class="system-node" id="surface">
+            <div class="node-orbit">
+              <button type="button" aria-label="Surface Detail in 3D Graphics details" aria-controls="surface-info" aria-expanded="false"><span class="celestial" data-body="surface" aria-hidden="true"></span></button>
+            </div>
+            <div class="node-data" data-hud>
+              <p class="node-id" aria-hidden="true">01.02 / Surface</p>
+              <h2>Surface Detail in 3D Graphics</h2>
+              <p class="node-meta">Submitted to AAAI</p>
+              <p class="node-description">How can a 3D surface retain fine visual details when viewed from a new angle? This work explores that question for mesh-based scenes.</p>
+              <span class="node-action" aria-hidden="true">Explore details +</span>
+              <p class="node-extra" id="surface-info" hidden>Study focus: visual detail across viewpoints in mesh-based scenes.</p>
+            </div>
+          </li>
+          <li class="system-node" id="simulation">
+            <div class="node-orbit">
+              <button type="button" aria-label="Reconstructing Scenes for Driving Simulation details" aria-controls="simulation-info" aria-expanded="false"><span class="celestial" data-body="simulation" aria-hidden="true"></span></button>
+            </div>
+            <div class="node-data" data-hud>
+              <p class="node-id" aria-hidden="true">01.03 / Simulation</p>
+              <h2>Reconstructing Scenes for Driving Simulation</h2>
+              <p class="node-meta">Submitted to CVPR 2027</p>
+              <p class="node-description">This work explores how to reconstruct changing road scenes for use in driving simulators.</p>
+              <span class="node-action" aria-hidden="true">Explore details +</span>
+              <p class="node-extra" id="simulation-info" hidden>Study focus: dynamic road-scene reconstruction for simulation.</p>
+            </div>
+          </li>
+        </ol>
+      </main>
+      <footer class="shell system-foot">
+        <a class="back-link draw-link no-wrap" href="../">← Back to home</a>
+        <span aria-hidden="true">J.F. / Celestial Atlas</span>
+      </footer>
     </div>
-
-    <a class="next-star glass" href="../experience/" data-planet="1" style="--next: #8ab4ff" data-reveal>
-      <span><span class="eyebrow">Next star</span><strong>Experience</strong></span>
-      <span class="next-planet" aria-hidden="true"></span>
-    </a>
-  </main>
-  <footer class="shell page-footer">
-    <a class="back-link draw-link" href="../"><span aria-hidden="true">←</span> <span class="link-text">Back to home</span></a>
-    <button type="button" class="motion-toggle" hidden><span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span></button>
-  </footer>
+  </div>
 </body>
 </html>
