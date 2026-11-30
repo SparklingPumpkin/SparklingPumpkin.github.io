@@ -471,6 +471,29 @@ test("the intro can be skipped and is absent with reduced motion", async t => {
   assert.equal(await reduced.getByRole("button", { name: "Skip intro" }).isVisible(), false);
 });
 
+test("narrow phones keep vertical Earth drags separate from empty-sky scrolling", async t => {
+  const { context, page } = await open(t, {
+    ...devices["iPhone 13"], viewport: { width: 320, height: 505 }, reducedMotion: "reduce",
+  });
+  await exposeScene(page);
+  await load(page, "/", "universe");
+  const cdp = await context.newCDPSession(page);
+  async function drag(x, y, dy) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 5; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + dy * i / 5 }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+  const earth = await projected(page, "earth");
+  await drag(earth.x, earth.y - 20, 44);
+  assert.ok((await turn(page, "earth")).pitch > .25);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await drag(7, 420, -90);
+  assert.ok(await page.evaluate(() => scrollY > 0));
+  assert.equal(await page.locator("html").getAttribute("data-route"), "home");
+});
+
 test("body labels use the current frame projection without flipping", async t => {
   const { page } = await open(t);
   await exposeScene(page);
@@ -581,8 +604,8 @@ test("grabs respect screen direction and radius without pointerdown jumps; relea
   await rendered(page);
   const dragged = await turn(page, id, initial.front);
   assert.equal(dragged.phase, held.phase);
-  assert.ok(Math.abs(dragged.x - initial.x - 23) < 3, JSON.stringify(dragged));
-  assert.ok(Math.abs(dragged.y - initial.y - 13) < 3, JSON.stringify(dragged));
+  assert.ok(Math.abs(dragged.x - initial.x - 23) < 1, JSON.stringify(dragged));
+  assert.ok(Math.abs(dragged.y - initial.y - 13) < 1, JSON.stringify(dragged));
   await page.mouse.move(body.x + 88, body.y + 17, { steps: 4 });
   await page.mouse.up();
   const release = await turn(page, id);

@@ -67,6 +67,8 @@ try {
     const plan = [
       ["universe-to-galaxy", '[data-marker="research"]'],
       ["galaxy-to-body", '[data-marker="msr-3d"]'],
+      ["body-to-neighbor", '[data-marker="surface"]'],
+      ["neighbor-back-to-body", null],
       ["body-back-to-galaxy", null],
       ["galaxy-to-galaxy", '[data-compass="trajectory"]'],
       ["back-to-first-galaxy", null],

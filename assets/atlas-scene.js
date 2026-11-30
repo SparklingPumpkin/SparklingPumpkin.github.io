@@ -452,7 +452,10 @@ export function createUniverse(canvas, gl, options) {
     projection.copy(world).project(camera);
     out.x = (projection.x * .5 + .5) * width;
     out.y = (.5 - projection.y * .5) * height;
-    out.r = height * item.size / (2 * Math.tan(degToRad(camera.fov) / 2) * Math.max(.1, -local.z));
+    const depth = Math.max(.1, -local.z);
+    out.r = height * item.size / (2 * Math.tan(degToRad(camera.fov) / 2) * depth);
+    // At the front surface, the same turn travels farther than at the center plane.
+    item.grabRadius = out.r / (item === earth ? 1 : Math.max(.5, 1 - item.size / depth));
     out.visible = local.z < -.1 && out.x > -out.r && out.x < width + out.r && out.y > -out.r && out.y < height + out.r &&
       item.anchor.visible && (item.kind !== "body" || galaxies[sectors.indexOf(item.sector)].anchor.visible);
     return out;
@@ -594,17 +597,17 @@ export function createUniverse(canvas, gl, options) {
   }
 
   function hold(target) {
-    const { turn } = anchors.get(target.id);
+    const { turn, grabRadius } = anchors.get(target.id);
     turn.held = true;
     turn.vx = turn.vy = 0;
     turn.blend = 0;
-    turn.radius = Math.max(4, target.screen.r);
+    turn.radius = Math.max(4, grabRadius);
   }
 
   function drag(target, dx, dy) {
     const object = anchors.get(target.id);
     const { turn } = object;
-    const radius = turn.held ? turn.radius : Math.max(4, object.screen.r);
+    const radius = turn.held ? turn.radius : Math.max(4, object.grabRadius);
     rotate(object, dx / radius, dy / radius);
     request();
   }

@@ -327,9 +327,14 @@ function addControls() {
       if (target) {
         canvas.classList.add("is-grabbing");
         renderer.drag(target, sample.x - start.x, sample.y - start.y);
+      } else if (pointer.type === "touch" && !route.sector &&
+          Math.abs(sample.y - start.y) > Math.abs(sample.x - start.x) * 1.15) {
+        pointer.scrolling = true;
+        scrollBy(0, start.y - sample.y);
       }
       if (target?.kind === "earth" && !route.sector) homeHint.classList.add("is-dismissed");
     } else if (pointer.dragging && target) renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
+    else if (pointer.scrolling) scrollBy(0, previous.y - sample.y);
     samples.push(sample);
     while (samples.length > 2 && sample.time - samples[1].time >= velocityWindow) samples.shift();
   }
@@ -342,7 +347,7 @@ function addControls() {
     if (pointer?.id !== event.pointerId) return;
     const clicked = event.type === "pointerup";
     if (clicked && renderer) record(sampleOf(event));
-    const { start, samples, target, type, dragging } = pointer;
+    const { start, samples, target, type, dragging, scrolling } = pointer;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     pointer = undefined;
     canvas.classList.remove("is-grabbing");
@@ -357,7 +362,7 @@ function addControls() {
       renderer.release(target, latest.x - oldestX, latest.y - oldestY,
         clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0);
     }
-    if (!clicked) return;
+    if (!clicked || scrolling) return;
     if (!target && type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
     else if (!dragging && Math.hypot(dx, dy) < dragThreshold) selectTarget(target);
   }

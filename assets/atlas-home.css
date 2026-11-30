@@ -233,7 +233,6 @@ html:not(.immersive) .home-artwork { display: none; }
   .profiles a { font-size: .625rem; }
 }
 @media (max-width: 24em) {
-  .immersive[data-level="universe"] .universe-canvas { touch-action: pan-y; }
   .immersive .home-scene {
     --stage-height: calc(60vw + 9rem);
     --star-scale: .46;
