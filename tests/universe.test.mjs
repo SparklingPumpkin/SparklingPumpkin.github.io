@@ -883,7 +883,7 @@ test("star map names appear on hover and keyboard focus; the current location st
   const currentBody = page.locator(".compass-bodies:visible a[aria-current]");
   assert.equal(await currentBody.getAttribute("data-compass-body"), "msr-3d");
   assert.ok(Number(await currentBody.locator(".chart-dot").evaluate(dot => getComputedStyle(dot, "::before").opacity)) > .7);
-  const surface = page.getByRole("navigation", { name: "Star map" }).getByRole("link", { name: "Surface Detail in 3D Graphics" });
+  const surface = page.getByRole("navigation", { name: "Star map" }).getByRole("link", { name: "Texture Enhancement for 3D Reconstruction" });
   await surface.focus();
   await page.keyboard.press("Enter");
   await expectRoute(page, "/research/?focus=surface", "body", "research", "surface");

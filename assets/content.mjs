@@ -5,13 +5,13 @@ export const profiles = [
 ];
 
 export const ui = {
-  tagline: { en: "3D vision & simulation", zh: "三维视觉与仿真" },
+  tagline: { en: "3D vision & world models", zh: "三维视觉与世界模型" },
   skip: { en: "Skip to content", zh: "跳转到正文" },
   profiles: { en: "Profiles", zh: "个人主页链接" },
   language: { en: "Language", zh: "语言" },
   toEnglish: { en: "English", zh: "切换至英文" },
   toChinese: { en: "Switch to Chinese", zh: "中文" },
-  world: { en: "Distill the World", zh: "凝练世界" },
+  world: { en: "Distill the World", zh: "蒸馏 世界" },
   rotateEarth: { en: "Rotate Earth with the arrow keys", zh: "用方向键旋转地球" },
   homeHint: { en: "Drag Earth · Select a galaxy to explore", zh: "拖动地球 · 选择星系展开探索" },
   shortHint: { en: "Drag Earth · Tap a galaxy", zh: "拖动地球 · 轻触星系" },
@@ -75,8 +75,8 @@ export const sectors = [
       },
       {
         id: "surface",
-        name: { en: "Surface Detail in 3D Graphics", zh: "三维图形中的表面细节" },
-        short: { en: "Surface Detail", zh: "表面细节" },
+        name: { en: "Texture Enhancement for 3D Reconstruction", zh: "3D 重建纹理增强" },
+        short: { en: "Texture Enhancement", zh: "纹理增强" },
         type: { en: "Surface", zh: "图形学" },
         meta: { en: "Second author · Submitted to AAAI", zh: "第二作者 · 已投稿 AAAI" },
         cards: [
@@ -98,7 +98,7 @@ export const sectors = [
         meta: { en: "Submitted to CVPR 2027", zh: "已投稿 CVPR 2027" },
         cards: [
           {
-            title: { en: "Rebuild a changing road scene", zh: "重建动态道路场景" },
+            title: { en: "Feed-forward 4DGS reconstruction", zh: "4DGS 前馈重建" },
             text: { en: "Driving simulators need reconstructions of moving road scenes. This work explores a feed-forward alternative to optimizing each scene from scratch.", zh: "驾驶仿真需要重建不断变化的道路场景。这项工作探索用前馈推理替代逐场景的迭代优化。" },
           },
           {
