@@ -249,7 +249,9 @@ test("mobile horizontal touches jump sectors and tapping a body opens its detail
   assert.equal(await page.getByRole("link", { name: "Project page" }).isVisible(), true);
   await page.goBack();
   await expectRoute(page, "/research/", "galaxy", "research");
-  await page.touchscreen.tap(110, 291);
+  const path = await page.locator('#leaders .marker-line:not([hidden])').first().getAttribute("d");
+  const [, x, y] = path.match(/^M([\d.]+) ([\d.]+)/);
+  await page.touchscreen.tap(+x, +y - 4);
   await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
   assert.ok(await page.evaluate(() => {
     const canvas = document.querySelector("canvas");

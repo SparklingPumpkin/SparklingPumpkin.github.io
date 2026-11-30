@@ -254,7 +254,14 @@ export async function createUniverse(canvas, gl, options) {
   function resize() {
     width = Math.max(1, canvas.clientWidth || innerWidth);
     height = Math.max(1, canvas.clientHeight || innerHeight);
-    portrait = width / height < .95;
+    const narrow = width / height < .95;
+    if (portrait !== narrow) {
+      portrait = narrow;
+      for (const galaxy of galaxies) {
+        const [x, y, z] = galaxy.layout.center;
+        galaxy.root.position.set(portrait ? x * .63 : x, portrait ? y * 1.13 : y, z);
+      }
+    }
     dpr.value = Math.min(devicePixelRatio || 1, portrait || compact ? 1.15 : 1.45);
     renderer.setPixelRatio(dpr.value);
     renderer.setSize(width, height, false);
