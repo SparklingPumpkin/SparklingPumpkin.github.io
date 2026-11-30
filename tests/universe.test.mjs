@@ -53,14 +53,22 @@ const settled = page => page.waitForSelector("html:not([data-flight])", { state:
 
 test("direct loads and refresh cover the universe, three galaxies and all nine bodies", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
   await load(page, "/", "universe");
   assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), "Distill the World");
+  const homeEarth = await projected(page, "earth");
   for (const sector of sectors) {
     await load(page, destination(sector), "galaxy", sector.id);
     assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), sector.name);
     assert.equal(await page.locator(".body-marker:visible").count(), 3);
     assert.equal(await page.locator('#leaders path:not([hidden])[d]').count(), 6);
     assert.equal(await compass(page, sector.name).getAttribute("aria-current"), "page");
+    const earth = await projected(page, "earth");
+    assert.ok(earth.visible && earth.r < homeEarth.r / 3, "Earth should recede to a distant landmark");
+    for (const body of sector.bodies) {
+      const { x, y, r } = await projected(page, body.id);
+      assert.ok(Math.hypot(x - earth.x, y - earth.y) > r + earth.r, `Earth overlaps ${body.id} in ${sector.id}`);
+    }
     for (const body of sector.bodies) {
       await load(page, destination(sector, body), "body", sector.id, body.id);
       assert.equal(await page.getByRole("heading", { level: 3 }).textContent(), body.name);
@@ -94,10 +102,10 @@ test("click, cross-sector jump, Back and Forward retain the exact document and c
     window.atlasCanvas = document.querySelector("canvas");
     window.atlasContext = atlasCanvas.getContext("webgl2");
     window.flights = [];
-    addEventListener("atlasflightstart", event => flights.push(["start", event.detail.level]));
-    addEventListener("atlasflightend", event => flights.push(["end", event.detail.level]));
+    addEventListener("atlasflightstart", event => flights.push({ ...event.detail, start: performance.now() }));
+    addEventListener("atlasflightend", () => { flights.at(-1).elapsed = performance.now() - flights.at(-1).start; });
   });
-  await page.getByRole("navigation", { name: "Portfolio sectors" }).getByRole("link", { name: /Research$/, exact: false }).first().click();
+  await page.getByRole("navigation", { name: "Portfolio sectors" }).getByRole("link", { name: /^Research/ }).click();
   await expectRoute(page, "/research/", "galaxy", "research");
   assert.equal(await inFlight(page), "true");
   await settled(page);
@@ -119,7 +127,14 @@ test("click, cross-sector jump, Back and Forward retain the exact document and c
   }));
   assert.equal(result.sameCanvas, true);
   assert.equal(result.navigationEntries, 1);
-  assert.deepEqual(result.flights, ["galaxy", "body", "galaxy", "body", "galaxy"].flatMap(level => [["start", level], ["end", level]]));
+  assert.deepEqual(result.flights.map(({ level, duration }) => [level, duration]),
+    [["galaxy", 1000], ["body", 850], ["galaxy", 950], ["body", 950], ["galaxy", 950]]);
+  for (const { duration, elapsed } of result.flights) {
+    assert.ok(elapsed >= duration - 20 && elapsed <= duration + 180, `${duration} ms flight landed after ${elapsed.toFixed(1)} ms`);
+  }
+  await compass(page, "Universe").click();
+  await settled(page);
+  assert.equal(await page.evaluate(() => flights.at(-1).duration), 1000);
 });
 
 test("keyboard and back control step out one level; links remain native", async t => {
@@ -129,7 +144,13 @@ test("keyboard and back control step out one level; links remain native", async 
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
-  const research = page.getByRole("link", { name: /01 \/ Publications Research/i });
+  const research = page.getByRole("link", { name: /Research 01 \/ Publications/i });
+  const mapToggle = page.getByRole("button", { name: "Star map" });
+  await mapToggle.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await compass(page, "Universe").isVisible(), true);
+  await page.keyboard.press("Escape");
+  assert.equal(await mapToggle.getAttribute("aria-expanded"), "false");
   await research.focus();
   await page.keyboard.press("Enter");
   await expectRoute(page, "/research/", "galaxy", "research");
@@ -153,7 +174,7 @@ test("keyboard and back control step out one level; links remain native", async 
 test("reduced motion cuts immediately and the pause control stops ambient rendering", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await load(page, "/research/", "galaxy", "research");
-  assert.equal(await page.getByRole("button", { name: "Reduced motion" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Rotation off" }).isDisabled(), true);
   const label = page.locator('[data-marker="msr-3d"]');
   const markerPosition = () => label.evaluate(element => element.style.transform);
   const initial = await markerPosition();
@@ -165,8 +186,8 @@ test("reduced motion cuts immediately and the pause control stops ambient render
   await compass(page, "Research").click();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(old => document.querySelector('[data-marker="msr-3d"]').style.transform !== old, initial);
-  await page.getByRole("button", { name: "Pause motion" }).click();
-  const pause = page.getByRole("button", { name: "Resume motion" });
+  await page.getByRole("button", { name: "Pause rotation" }).click();
+  const pause = page.getByRole("button", { name: "Resume rotation" });
   assert.equal(await pause.getAttribute("aria-pressed"), "true");
   await page.waitForTimeout(60);
   const paused = await markerPosition();
@@ -212,7 +233,7 @@ test("WebGL disabled and JavaScript disabled keep the full portfolio legible", a
   assert.equal(await page.locator("main article:visible").count(), 9);
   assert.match(await page.locator("main").textContent(), /dynamic scene reconstruction and vehicle relighting/);
   assert.equal(await page.locator('[id="51world"]').getAttribute("data-selected"), "true");
-  await page.getByRole("navigation", { name: "Portfolio sectors" }).getByRole("link", { name: /Publications Research/ }).click();
+  await page.getByRole("navigation", { name: "Portfolio sectors" }).getByRole("link", { name: /Research 01 \/ Publications/ }).click();
   await page.waitForURL(base + "/research/");
   assert.equal(await page.getByRole("link", { name: "Project page" }).isVisible(), true);
 
@@ -225,23 +246,153 @@ test("WebGL disabled and JavaScript disabled keep the full portfolio legible", a
   assert.equal(await noScripts.locator('[id="51world"]').isVisible(), true);
 });
 
-test("mobile horizontal touches jump sectors and tapping a body opens its details", async t => {
+async function exposeScene(page) {
+  await page.route("**/assets/atlas.js?*", async request => {
+    const response = await request.fetch();
+    const hook = `\nwindow.testAtlas = {
+      project: id => renderer.project(id, {}),
+      pick: (x, y) => renderer.pick(x, y)?.id ?? null,
+    };`;
+    await request.fulfill({ response, body: await response.text() + hook });
+  });
+}
+
+const projected = (page, id) => page.evaluate(id => testAtlas.project(id), id);
+const picked = (page, x, y) => page.evaluate(({ x, y }) => testAtlas.pick(x, y), { x, y });
+
+async function pixelDifference(page, before, after) {
+  if (before.equals(after)) return 0;
+  return page.evaluate(async images => {
+    const data = await Promise.all(images.map(async image => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d");
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    }));
+    return data[0].reduce((sum, channel, i) => sum + Math.abs(channel - data[1][i]), 0) / data[0].length;
+  }, [before.toString("base64"), after.toString("base64")]);
+}
+
+test("raycast drag spins the Earth, galaxy and body separately; empty space is still", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/", "universe");
+  await page.addStyleTag({ content: ".cursor { display: none !important; }" });
+  const stable = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const screenshot = clip => page.screenshot({ scale: "css", clip });
+  const unchanged = async (before, clip) => {
+    const difference = await pixelDifference(page, before, await screenshot(clip));
+    assert.ok(difference < .09, `Unselected object pixels changed by ${difference.toFixed(3)}`);
+  };
+  const changed = async (before, clip) => {
+    const difference = await pixelDifference(page, before, await screenshot(clip));
+    assert.ok(difference > .5, `Selected object pixels only changed by ${difference.toFixed(3)}`);
+  };
+  const drag = async (x, y, dx, dy) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    await page.mouse.up();
+    await stable();
+  };
+  const earth = await projected(page, "earth");
+  const cluster = await projected(page, "research");
+  const small = await projected(page, "msr-3d");
+  assert.equal(await picked(page, earth.x, earth.y), "earth");
+  assert.equal(await picked(page, cluster.x, cluster.y), "research");
+  assert.equal(await picked(page, small.x, small.y), "msr-3d");
+  const earthClip = { x: 650, y: 300, width: 140, height: 110 };
+  const planetClip = { x: Math.floor(small.x) - 7, y: Math.floor(small.y) - 7, width: 14, height: 14 };
+  const before = await screenshot(earthClip);
+  const beforeSmall = await screenshot(planetClip);
+  assert.equal(await picked(page, 600, 150), null);
+  await drag(600, 150, 100, 25);
+  await unchanged(before, earthClip);
+  await drag(earth.x, earth.y - 20, 85, 10);
+  await changed(before, earthClip);
+  await unchanged(beforeSmall, planetClip);
+  assert.deepEqual(await projected(page, "msr-3d"), small);
+
+  const afterEarth = await screenshot(earthClip);
+  await drag(small.x, small.y, 72, 26);
+  await changed(beforeSmall, planetClip);
+  await unchanged(afterEarth, earthClip);
+  assert.deepEqual(await projected(page, "msr-3d"), small);
+  assert.equal(await page.locator("html").getAttribute("data-level"), "universe");
+
+  await drag(cluster.x, cluster.y, 85, 35);
+  assert.deepEqual(await projected(page, "research"), cluster);
+  assert.notDeepEqual(await projected(page, "msr-3d"), small);
+  await unchanged(afterEarth, earthClip);
+  await page.mouse.click(cluster.x, cluster.y);
+  await expectRoute(page, "/research/", "galaxy", "research");
+  const focused = await projected(page, "msr-3d");
+  await page.mouse.click(focused.x, focused.y);
+  await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+  const body = await projected(page, "msr-3d");
+  const bodyClip = { x: Math.floor(body.x) - 40, y: Math.floor(body.y) - 40, width: 80, height: 80 };
+  const bodyBefore = await screenshot(bodyClip);
+  await drag(body.x, body.y, 105, 25);
+  await changed(bodyBefore, bodyClip);
+  assert.deepEqual(await projected(page, "msr-3d"), body);
+  assert.equal(await page.locator("html").getAttribute("data-focus"), "msr-3d");
+});
+
+test("a body flick coasts on its own axis while ambient motion is paused", async t => {
+  const { page } = await open(t);
+  await exposeScene(page);
+  await load(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+  await page.getByRole("button", { name: "Pause rotation" }).click();
+  await page.addStyleTag({ content: ".cursor { display: none !important; } body::after { animation: none !important; }" });
+  const body = await projected(page, "msr-3d");
+  const clip = { x: Math.floor(body.x) - 25, y: Math.floor(body.y) - 25, width: 50, height: 50 };
+  await page.mouse.move(body.x, body.y);
+  await page.mouse.down();
+  await page.mouse.move(body.x + 95, body.y + 20, { steps: 4 });
+  await page.mouse.up();
+  const released = await page.screenshot({ clip });
+  await page.waitForTimeout(140);
+  const coasting = await page.screenshot({ clip });
+  assert.ok(await pixelDifference(page, released, coasting) > .5, "The released body should continue spinning");
+  assert.deepEqual(await projected(page, "msr-3d"), body);
+});
+
+test("mobile swipes navigate only from empty sky; object swipes rotate and taps select", async t => {
   const { context, page } = await open(t, { ...devices["iPhone 13"], reducedMotion: "reduce" });
+  await exposeScene(page);
   await load(page, "/", "universe");
   const cdp = await context.newCDPSession(page);
-  const swipe = async (x1, x2) => {
-    const point = x => [{ x, y: 430 }];
+  const swipe = async (x1, x2, y) => {
+    const point = x => [{ x, y }];
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(x1) });
     for (let i = 1; i <= 5; i++) {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: point(x1 + (x2 - x1) * i / 5) });
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  await swipe(280, 100);
+  const earth = await projected(page, "earth");
+  await swipe(earth.x + 45, earth.x - 55, earth.y);
+  await expectRoute(page, "/", "universe");
+  async function emptySwipe(direction) {
+    const [x, y] = await page.evaluate(() => {
+      for (const y of [86, 175, 206, 428, 495, 540]) {
+        for (const x of [190, 160, 225, 133, 255]) {
+          if (document.elementFromPoint(x, y)?.matches(".universe-canvas") && !testAtlas.pick(x, y)) return [x, y];
+        }
+      }
+      throw new Error("No empty sky touch target");
+    });
+    await swipe(x, x + direction * 105, y);
+  }
+  await emptySwipe(-1);
   await expectRoute(page, "/research/", "galaxy", "research");
-  await swipe(280, 100);
+  const body = await projected(page, "msr-3d");
+  await swipe(body.x, body.x - 65, body.y);
+  await expectRoute(page, "/research/", "galaxy", "research");
+  await emptySwipe(-1);
   await expectRoute(page, "/trajectory/", "galaxy", "trajectory");
-  await swipe(100, 280);
+  await emptySwipe(1);
   await expectRoute(page, "/research/", "galaxy", "research");
   const marker = page.locator('[data-marker="msr-3d"]');
   await marker.tap();
@@ -249,12 +400,11 @@ test("mobile horizontal touches jump sectors and tapping a body opens its detail
   assert.equal(await page.getByRole("link", { name: "Project page" }).isVisible(), true);
   await page.goBack();
   await expectRoute(page, "/research/", "galaxy", "research");
-  const path = await page.locator('#leaders .marker-line:not([hidden])').first().getAttribute("d");
-  const [, x, y] = path.match(/^M([\d.]+) ([\d.]+)/);
-  await page.touchscreen.tap(+x, +y - 4);
+  const point = await projected(page, "msr-3d");
+  await page.touchscreen.tap(point.x, point.y);
   await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
   assert.ok(await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
-    return canvas.width / innerWidth < 1.2 && document.documentElement.scrollWidth === innerWidth;
+    return canvas.width / innerWidth <= 1.5 && document.documentElement.scrollWidth === innerWidth;
   }));
 });

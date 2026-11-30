@@ -8,6 +8,7 @@ const kicker = document.querySelector("#view-kicker");
 const description = document.querySelector("#view-description");
 const instructions = document.querySelector("#view-instructions");
 const map = document.querySelector(".compass");
+const mapToggle = document.querySelector(".star-map-toggle");
 const mapPosition = document.querySelector("#compass-position");
 const earthControl = document.querySelector(".earth-control");
 const zoomOut = document.querySelector("#zoom-out");
@@ -16,9 +17,14 @@ const motion = document.querySelector(".motion-toggle");
 const leaders = document.querySelector("#leaders");
 const sectorMarkers = document.querySelector("#sector-markers");
 const landmarkMarkers = document.querySelector("#landmark-markers");
-const viewfinder = document.querySelector(".viewfinder");
+const header = document.querySelector(".site-header");
+const homeTitle = document.querySelector("#home-title");
+const homeGlobe = document.querySelector(".home-globe");
+const homeHint = document.querySelector(".globe-hint");
+const galaxySlots = [...sectorMarkers.querySelectorAll(".galaxy-slot")];
+const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
-const markers = new Map([...main.querySelectorAll("[data-marker], [data-landmark]")].map(link => {
+const markers = new Map([...main.querySelectorAll(".body-marker, [data-landmark]")].map(link => {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   const landmark = !!link.dataset.landmark;
   path.setAttribute("class", landmark ? "landmark-line" : "marker-line");
@@ -29,6 +35,8 @@ const markers = new Map([...main.querySelectorAll("[data-marker], [data-landmark
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
+const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
+const compactLayout = matchMedia("(max-width: 700px)");
 const oldHashes = {
   research: "/research/", work: "/research/", experience: "/trajectory/#51world",
   education: "/trajectory/#zjut", background: "/trajectory/#zjut", "beyond-research": "/beyond-research/",
@@ -41,6 +49,26 @@ let activeMarkers = [];
 let measureMarkers = true;
 let paused = false;
 let pointer;
+const dragThreshold = 7;
+
+function box(element) {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return { x: x + width / 2, y: y + height / 2, r: width / 2, height };
+}
+
+function measureHome() {
+  if (route.sector) main.style.setProperty("--home-top", `calc(${header.getBoundingClientRect().height}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
+  const title = box(homeTitle);
+  return {
+    earth: box(homeGlobe), galaxies: galaxySizes.map(box),
+    title: [title.x, title.y, title.r * 1.4, Math.max(title.height * 1.5, 26)],
+  };
+}
+
+function showMap(open) {
+  map.classList.toggle("is-open", open);
+  mapToggle.setAttribute("aria-expanded", String(open));
+}
 
 function readRoute(url = new URL(location.href)) {
   const hash = url.hash.slice(1);
@@ -73,21 +101,21 @@ function reflectRoute(focusHeading) {
   main.style.setProperty("--sector-color", { research: "#79f6dc", trajectory: "#a9b9ff", "beyond-research": "#f1b6df" }[page] ?? "var(--cyan)");
   document.title = `${body?.name ?? sector?.name ?? "Distill the World"} — ${name}`;
   if (sector) heading.textContent = sector.name;
-  else heading.innerHTML = "Distill the <em>World</em>";
   kicker.textContent = sector ? `Sector ${sector.number} / ${sector.field}` : "Celestial atlas / Portfolio";
   description.textContent = sector ? `3 bodies · ${sector.summary}` : "A spatial index of work, study & other curiosities.";
   zoomOut.hidden = !sector;
   zoomOut.href = urlFor(parentOf(route));
   zoomOut.querySelector("span").textContent = body ? "Back to sector" : "Universe";
   earthControl.hidden = Boolean(sector);
-  sectorMarkers.hidden = Boolean(sector);
+  sectorMarkers.inert = Boolean(sector);
+  mapToggle.hidden = Boolean(sector);
+  showMap(false);
   landmarkMarkers.hidden = !sector || Boolean(body);
   mapPosition.textContent = sector ? sector.number : "00";
 
   const mobile = touch.matches || innerWidth < 680;
-  instructions.textContent = body ? (mobile ? "Swipe sectors" : "Drag to orbit · Esc to return") :
-    sector ? (mobile ? "Swipe sectors" : `${sector.coordinates} · Esc to return`) :
-      (mobile ? "Swipe / Tap" : "Drag Earth · Select a sector to explore");
+  instructions.textContent = body ? (mobile ? "Drag body · Swipe empty sky" : "Drag body · Esc to return") :
+    sector ? (mobile ? "Swipe empty sky" : `${sector.coordinates} · Esc to return`) : "";
   for (const link of map.querySelectorAll("[data-compass]")) current(link, link.dataset.compass === page);
 
   for (const section of sectorElements) {
@@ -102,7 +130,7 @@ function reflectRoute(focusHeading) {
   activeMarkers = body ? [] : sector ? [
     ...sector.bodies.map(item => item.id), "landmark:earth",
     ...sectors.filter(item => item !== sector).map(item => `landmark:${item.id}`),
-  ] : sectors.map(item => item.id);
+  ] : [];
   const active = new Set(activeMarkers);
   for (const [id, marker] of markers) {
     marker.path.toggleAttribute("hidden", !active.has(id));
@@ -111,7 +139,7 @@ function reflectRoute(focusHeading) {
   measureMarkers = true;
 
   status.textContent = body ? `${body.name}, body in ${sector.name}` : sector ? `${sector.name}, galaxy` : "Universe overview";
-  if (focusHeading) (body ? document.getElementById(body.id) : heading).focus({ preventScroll: true });
+  if (focusHeading) (body ? document.getElementById(body.id) : sector ? heading : homeTitle).focus({ preventScroll: true });
 }
 
 function move(next, { replace = false, focusHeading = true } = {}) {
@@ -123,6 +151,13 @@ function move(next, { replace = false, focusHeading = true } = {}) {
 
 function activate(next, focusHeading) {
   if (urlFor(next) === urlFor(route)) return;
+  if (pointer) {
+    const { id, target } = pointer;
+    pointer = undefined;
+    if (target) renderer.release(target, 0, 0, 0);
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    canvas.classList.remove("is-grabbing");
+  }
   route = next;
   reflectRoute(focusHeading);
   renderer.setRoute(next);
@@ -137,19 +172,21 @@ function stepOut() {
 
 function startFlight(duration) {
   root.dataset.flight = "true";
+  delete root.dataset.flightLanding;
   dispatchEvent(new CustomEvent("atlasflightstart", { detail: { duration, level: root.dataset.level } }));
 }
 
 function endFlight() {
   if (!root.hasAttribute("data-flight")) return;
   delete root.dataset.flight;
+  delete root.dataset.flightLanding;
   dispatchEvent(new CustomEvent("atlasflightend", { detail: { level: root.dataset.level } }));
 }
 
 function syncMotion() {
   motion.dataset.playing = String(!paused && !reduce.matches);
   motion.setAttribute("aria-pressed", String(paused || reduce.matches));
-  motion.querySelector(".motion-label").textContent = reduce.matches ? "Reduced motion" : paused ? "Resume motion" : "Pause motion";
+  motion.querySelector(".motion-label").textContent = reduce.matches ? "Rotation off" : paused ? "Resume rotation" : "Pause rotation";
   motion.disabled = reduce.matches;
   root.toggleAttribute("data-motion-paused", paused || reduce.matches);
   renderer.setMotion(paused, reduce.matches);
@@ -178,8 +215,9 @@ function place(marker, x, y, width, height, point, margin, radiusFactor, fromAbo
   }
 }
 
-function drawHUD(project, width, height, flying) {
-  if (flying || !activeMarkers.length) return;
+function drawHUD(project, width, height, flying, landing) {
+  root.toggleAttribute("data-flight-landing", flying && landing);
+  if ((flying && !landing) || !activeMarkers.length) return;
   const mobile = width < 720 || width / height < .94;
   const margin = mobile ? 20 : 54;
   if (measureMarkers) {
@@ -207,15 +245,12 @@ function drawHUD(project, width, height, flying) {
       const inset = width > 1100 ? 77 : 54;
       const left = point.x < width * .53;
       x = left ? inset : width - inset - marker.width;
-      y = slot === 0 ? height * .63 : clamp(point.y - marker.height * .5, height * .31, height * (.66 + slot * .055));
+      y = slot === 0 ? clamp(point.y - marker.height * .5, height * .20, height * .63) :
+        clamp(point.y - marker.height * .5, height * .31, height * (.66 + slot * .055));
       if (left && y < height * .48) y = height * .48;
     } else if (mobile) {
       x = i === 1 ? width - margin - marker.width : margin;
-      y = height * (sector ? [.66, .75, .83][i] : [.64, .70, .80][i]);
-    } else if (!sector) {
-      x = point.x + [-point.r * .87 - marker.width, point.r * .65, -point.r * .87 - marker.width][i];
-      y = point.y + [43, -point.r * .83, point.r * .40][i];
-      y = clamp(y, height * (i === 1 ? .166 : .21), height * .79);
+      y = Math.min(height * [.655, .73, .81][i], height - marker.height - 84);
     } else {
       const gap = 28;
       const left = point.x - point.r - gap - marker.width;
@@ -242,26 +277,17 @@ function drawHUD(project, width, height, flying) {
         if (score < best) { best = score; x = px; y = py; }
       }
     }
-    place(marker, x, y, width, height, point, margin, landmark ? (id.endsWith("earth") ? .89 : .38) : sector ? .93 : .49,
-      mobile && Boolean(sector));
+    place(marker, x, y, width, height, point, margin, landmark ? (id.endsWith("earth") ? .89 : .38) : .93, mobile);
   }
 }
 
 const centerPoint = {};
 
-function clickAt(x, y) {
-  if (route.body || root.hasAttribute("data-flight")) return;
-  let closest, score = Infinity;
-  const objects = route.sector?.bodies ?? sectors;
-  for (const object of objects) {
-    const { x: px, y: py, r, visible } = renderer.project(object.id, {});
-    const distance = Math.hypot(x - px, y - py);
-    if (visible && distance < Math.max(23, r) && distance < score) {
-      closest = object;
-      score = distance;
-    }
-  }
-  if (closest) move(route.sector ? { sector: route.sector, body: closest } : { sector: closest });
+function selectTarget(target) {
+  if (!target || target.kind === "earth" || root.hasAttribute("data-flight")) return;
+  const { sector } = target;
+  const body = target.kind === "body" && route.sector === sector ? sector.bodies.find(item => item.id === target.id) : undefined;
+  move({ sector, body });
 }
 
 function swipe(delta) {
@@ -292,14 +318,19 @@ function onClick(event) {
 
 function onKeydown(event) {
   if (!renderer) return;
-  if (event.key === "Escape" && route.sector) {
+  if (event.key === "Escape" && !route.sector && map.classList.contains("is-open")) {
+    event.preventDefault();
+    showMap(false);
+    mapToggle.focus();
+  } else if (event.key === "Escape" && route.sector) {
     event.preventDefault();
     stepOut();
   } else if (event.target === earthControl || (route.body && event.target === document.getElementById(route.body.id))) {
     const delta = { ArrowLeft: [-17, 0], ArrowRight: [17, 0], ArrowUp: [0, -17], ArrowDown: [0, 17] }[event.key];
     if (delta) {
       event.preventDefault();
-      renderer.drag(...delta);
+      renderer.drag({ id: route.body?.id ?? "earth" }, ...delta);
+      if (!route.body) homeHint.classList.add("is-dismissed");
     }
   }
 }
@@ -309,32 +340,122 @@ function addControls() {
   document.addEventListener("keydown", onKeydown);
   addEventListener("popstate", () => { if (renderer) activate(readRoute(), true); });
   addEventListener("resize", () => { measureMarkers = true; });
-  document.fonts.ready.then(() => { measureMarkers = true; renderer?.refresh(); });
+  document.fonts.ready.then(() => { measureMarkers = true; renderer?.relayout(); });
   motion.addEventListener("click", () => { if (renderer) { paused = !paused; syncMotion(); } });
+  mapToggle.addEventListener("click", () => showMap(!map.classList.contains("is-open")));
   reduce.addEventListener("change", () => { if (renderer) syncMotion(); });
 
   canvas.addEventListener("pointerdown", event => {
     if (!renderer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
-    pointer = { id: event.pointerId, type: event.pointerType, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+    const sample = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    const target = renderer.pick(sample.x, sample.y);
+    pointer = { id: event.pointerId, type: event.pointerType, start: sample, samples: [sample], target, dragging: false };
+    if (target) renderer.hold(target);
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", event => {
-    if (pointer?.id !== event.pointerId) return;
-    const dx = event.clientX - pointer.x - pointer.dx;
-    const dy = event.clientY - pointer.y - pointer.dy;
-    pointer.dx += dx;
-    pointer.dy += dy;
-    if (pointer.type !== "touch" || Math.abs(pointer.dy) > Math.abs(pointer.dx) * 1.2) renderer?.drag(dx, dy);
+    if (pointer?.id !== event.pointerId || !renderer) return;
+    const { start, target, samples } = pointer;
+    const sample = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (!pointer.dragging && Math.hypot(sample.x - start.x, sample.y - start.y) >= dragThreshold) {
+      pointer.dragging = true;
+      if (target) canvas.classList.add("is-grabbing");
+      if (target?.kind === "earth" && !route.sector) homeHint.classList.add("is-dismissed");
+    }
+    if (pointer.dragging && target) {
+      const previous = samples.at(-1);
+      renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
+      samples.push(sample);
+      while (samples.length > 1 && sample.time - samples[0].time > 100) samples.shift();
+    }
   });
-  canvas.addEventListener("pointerup", event => {
+  function finishPointer(event) {
     if (pointer?.id !== event.pointerId) return;
-    const { dx, dy, type } = pointer;
+    const { start, samples, target, type, dragging } = pointer;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
     pointer = undefined;
+    canvas.classList.remove("is-grabbing");
     if (!renderer) return;
-    if (type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
-    else if (Math.hypot(dx, dy) < 8) clickAt(event.clientX, event.clientY);
-  });
-  canvas.addEventListener("pointercancel", () => { pointer = undefined; });
+    const clicked = event.type === "pointerup";
+    if (target) {
+      const latest = samples.at(-1);
+      const first = samples.find(sample => event.timeStamp - sample.time <= 100) ?? latest;
+      renderer.release(target, latest.x - first.x, latest.y - first.y, clicked && dragging ? (event.timeStamp - first.time) / 1000 : 0);
+    }
+    if (!clicked) return;
+    if (!target && type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
+    else if (!dragging && Math.hypot(dx, dy) < dragThreshold) selectTarget(target);
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, finishPointer);
+}
+
+function addCursor() {
+  const cursor = document.createElement("div");
+  cursor.className = "cursor";
+  cursor.setAttribute("aria-hidden", "true");
+  cursor.innerHTML = '<span class="cursor-ring"></span><span class="cursor-dot"></span>';
+  document.body.append(cursor);
+  const [ring, dot] = cursor.children;
+  let x = 0, y = 0, ringX = 0, ringY = 0, size = 34, last = 0, frame = 0, target, visible = false;
+  let galaxyPoint;
+
+  function draw(now) {
+    frame = 0;
+    const grabbing = canvas.classList.contains("is-grabbing");
+    const galaxy = !grabbing && galaxyPoint;
+    const gx = galaxy ? galaxy.x : x, gy = galaxy ? galaxy.y : y;
+    const desiredSize = grabbing ? 16 : galaxy ? galaxy.r * 2.16 + 18 : target?.closest?.("a, button") ? 46 : 34;
+    const dt = last ? Math.min(50, now - last) : 16;
+    const snap = !visible || reduce.matches;
+    const follow = snap ? 1 : 1 - Math.exp(-dt / (galaxy ? 32 : 20));
+    ringX += (gx - ringX) * follow;
+    ringY += (gy - ringY) * follow;
+    size += (desiredSize - size) * (snap ? 1 : 1 - Math.exp(-dt / 30));
+    const settling = Math.hypot(gx - ringX, gy - ringY, desiredSize - size) > .25;
+    if (!settling) { ringX = gx; ringY = gy; size = desiredSize; }
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${size / 34})`;
+    cursor.classList.toggle("is-galaxy", Boolean(galaxy));
+    cursor.classList.toggle("is-grabbing", grabbing);
+    root.classList.add("has-cursor");
+    cursor.classList.add("is-visible");
+    visible = true;
+    last = settling ? now : 0;
+    if (settling) frame = requestAnimationFrame(draw);
+  }
+
+  function hide() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    visible = false;
+    root.classList.remove("has-cursor");
+    cursor.classList.remove("is-visible");
+    renderer?.hover();
+    for (const slot of galaxySlots) slot.classList.remove("is-hovered");
+  }
+
+  function move(event) {
+    if (!event.isPrimary) return;
+    if (event.pointerType === "touch" || !finePointer.matches || document.hidden) { hide(); return; }
+    target = event.target;
+    x = event.clientX;
+    y = event.clientY;
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    const picking = renderer && target === canvas && !root.hasAttribute("data-flight");
+    const object = picking ? pointer?.target ?? renderer.pick(x, y) : undefined;
+    const slot = target.closest?.(".galaxy-slot")?.dataset.system;
+    const id = !route.sector ? slot ?? object?.sector?.id : undefined;
+    for (const item of galaxySlots) item.classList.toggle("is-hovered", item.dataset.system === id);
+    canvas.classList.toggle("is-over-object", Boolean(object));
+    galaxyPoint = id && renderer?.project(id, {});
+    renderer?.hover({ x, y, dragging: Boolean(pointer?.dragging) });
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  for (const type of ["pointermove", "pointerover", "pointerdown", "pointerup"]) addEventListener(type, move, { passive: true });
+  for (const type of ["pointercancel", "blur"]) addEventListener(type, hide);
+  document.documentElement.addEventListener("pointerleave", hide);
+  finePointer.addEventListener("change", () => { if (!finePointer.matches) hide(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hide(); });
 }
 
 function showFallback(error) {
@@ -342,12 +463,14 @@ function showFallback(error) {
   renderer?.dispose();
   renderer = undefined;
   delete root.dataset.flight;
+  delete root.dataset.flightLanding;
   root.dataset.renderer = "static";
   root.classList.remove("immersive");
   root.dataset.entry = route.sector?.id ?? "home";
   for (const { link } of markers.values()) link.style.removeProperty("transform");
-  for (const item of [canvas, leaders, map, landmarkMarkers, viewfinder, motion, zoomOut, instructions, earthControl]) item.setAttribute("hidden", "");
+  for (const item of [canvas, leaders, map, mapToggle, landmarkMarkers, motion, zoomOut, instructions, earthControl]) item.setAttribute("hidden", "");
   sectorMarkers.hidden = false;
+  sectorMarkers.inert = false;
   for (const section of sectorElements) {
     section.hidden = false;
     for (const item of section.querySelectorAll("[hidden]")) item.hidden = false;
@@ -362,20 +485,23 @@ function showFallback(error) {
 
 async function boot() {
   normalizeLegacy();
+  addCursor();
   const context = canvas.getContext("webgl2", {
     alpha: false, antialias: false, depth: true, stencil: false, powerPreference: "high-performance",
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js");
+    const { createUniverse } = await import("./atlas-scene.js?v=2");
     renderer = await createUniverse(canvas, context, {
-      compact: innerWidth < 720 || touch.matches, onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
+      compact: innerWidth <= 700 || touch.matches, measureHome,
+      onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
     });
     canvas.addEventListener("webglcontextlost", () => showFallback(), { once: true });
     route = readRoute();
-    for (const item of [canvas, leaders, map, viewfinder, motion, instructions]) item.removeAttribute("hidden");
+    for (const item of [canvas, leaders, map, motion, instructions]) item.removeAttribute("hidden");
     root.classList.add("immersive");
     reflectRoute(false);
+    renderer.relayout();
     syncMotion();
     renderer.setRoute(route, false);
     root.dataset.renderer = "webgl2";

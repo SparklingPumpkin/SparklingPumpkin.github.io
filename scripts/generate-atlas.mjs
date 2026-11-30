@@ -3,10 +3,14 @@ import { name, tagline, profiles, sectors, destination } from "../assets/atlas-c
 
 const escape = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const bodyNumber = (sector, index) => `${sector.number}.0${index + 1}`;
-const sectorLinks = sectors.map(sector => `        <a class="marker" data-marker="${sector.id}" href="${destination(sector)}">
-          <span class="marker-code">${sector.number} / ${escape(sector.field)}</span>
-          <span class="marker-name">${sector.name}</span>
-        </a>`).join("\n");
+const letters = text => [...text].map(letter => `<span class="title-letter">${letter}</span>`).join("");
+const sectorLinks = sectors.map(sector => `        <div class="galaxy-slot" data-system="${sector.id}">
+          <span class="galaxy-size" aria-hidden="true"></span>
+          <a class="galaxy-label" data-marker="${sector.id}" href="${destination(sector)}">
+            <span class="label-text">${sector.name}</span>
+            <span class="galaxy-index">${sector.number} / ${escape(sector.field)}</span>
+          </a>
+        </div>`).join("\n");
 const sections = sectors.map(sector => `      <section class="atlas-sector" id="${sector.id}" aria-labelledby="heading-${sector.id}">
         <h2 class="fallback-heading" id="heading-${sector.id}">${sector.name}</h2>
         <ol class="body-list" aria-label="${sector.name} bodies">
@@ -45,24 +49,35 @@ function documentFor(sector) {
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=17">
-  <link rel="stylesheet" href="/assets/atlas.css?v=1">
-  <script type="module" src="/assets/atlas.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=2">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=1">
+  <script type="module" src="/assets/atlas.js?v=2"></script>
   <title>${title}</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <canvas class="universe-canvas" hidden aria-hidden="true"></canvas>
-  <div class="viewfinder" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <header class="atlas-header">
+  <header class="shell site-header">
     <div class="identity">
       <a class="brand" href="/">${name}</a>
-      <p class="tagline">${escape(tagline)}</p>
+      <p class="intro">${escape(tagline)}</p>
     </div>
     <nav class="profiles" aria-label="Profiles">
 ${profiles.map(([label, url]) => `      <a class="draw-link" href="${url}"><span class="link-text">${label}</span> <span aria-hidden="true">↗</span></a>`).join("\n")}
     </nav>
   </header>
   <main id="main" class="atlas-main" tabindex="-1">
+    <div class="home-scene">
+      <div class="home-artwork">
+        <div class="home-globe" aria-hidden="true"></div>
+        <h1 id="home-title" tabindex="-1" aria-label="Distill the World">${letters("Distill")} ${letters("the")} <em>${letters("World")}</em></h1>
+        <button class="earth-control visually-hidden" hidden type="button" aria-label="Rotate Earth with the arrow keys">Rotate Earth with the arrow keys</button>
+        <p class="globe-hint" aria-hidden="true"><span class="hint-long">Drag to rotate <span class="dot">·</span> Select a galaxy to explore</span><span class="hint-short">Drag <span class="dot">·</span> Tap a galaxy</span></p>
+      </div>
+      <nav id="sector-markers" aria-label="Portfolio sectors">
+${sectorLinks}
+      </nav>
+    </div>
     <div class="atlas-heading">
       <p class="eyebrow"><span aria-hidden="true"></span><span id="view-kicker">Celestial atlas / Portfolio</span></p>
       <h1 id="view-title" tabindex="-1">${sector?.name ?? "Distill the <em>World</em>"}</h1>
@@ -71,15 +86,11 @@ ${profiles.map(([label, url]) => `      <a class="draw-link" href="${url}"><span
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
     <svg id="leaders" hidden aria-hidden="true" focusable="false"></svg>
-    <button class="earth-control visually-hidden" hidden type="button" aria-label="Rotate Earth with the arrow keys">Rotate Earth with the arrow keys</button>
-    <nav id="sector-markers" aria-label="Portfolio sectors">
-${sectorLinks}
-    </nav>
     <nav id="landmark-markers" hidden aria-label="Distant landmarks">
       <a class="landmark" data-landmark="earth" href="/"><span>00</span> Earth</a>
 ${sectors.map(item => `      <a class="landmark" data-landmark="${item.id}" href="${destination(item)}"><span>${item.number}</span> ${item.name}</a>`).join("\n")}
     </nav>
-    <nav class="compass" hidden aria-label="Star map">
+    <nav class="compass" id="star-map" hidden aria-label="Star map">
       <p class="compass-title"><span></span> Star map <span id="compass-position">00</span></p>
       <svg viewBox="0 0 164 83" fill="none" aria-hidden="true">
         <path d="M92 39 29 60 128 17 141 61 92 39 128 17M29 60 141 61" stroke="currentColor" stroke-dasharray="2 4"/>
@@ -90,11 +101,14 @@ ${sectors.map(item => `      <a href="${destination(item)}" data-compass="${item
     </nav>
 ${sections}
   </main>
-  <footer class="atlas-footer">
+  <footer class="shell site-footer">
     <a class="draw-link" href="/assets/world/credits.html"><span class="link-text">Globe credits</span></a>
+    <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
+      <span class="map-icon" aria-hidden="true">✦</span><span class="map-label">Star map</span>
+    </button>
     <p id="view-instructions" hidden aria-hidden="true"></p>
     <button type="button" class="motion-toggle" hidden>
-      <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause motion</span>
+      <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
     </button>
   </footer>
 </body>
