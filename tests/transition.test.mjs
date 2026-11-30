@@ -73,7 +73,7 @@ test("mobile history goes Back and Forward within the same document; the Home li
   await waitForRenderer(page);
   await watch(page);
   for (const section of SECTIONS) {
-    await page.locator(`.galaxy-link[data-system="${section}"]`).click();
+    await page.locator(`.galaxy-link[data-system="${section}"]`).tap();
     await routeSettled(page, section);
     await page.locator(".back-link").click();
     await routeSettled(page, "home");

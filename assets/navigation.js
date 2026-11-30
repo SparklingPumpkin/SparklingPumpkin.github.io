@@ -30,7 +30,7 @@ function route(url) {
 }
 
 function homeStyle() {
-  const href = new URL("assets/home.css?v=8", base).href;
+  const href = new URL("assets/home.css?v=9", base).href;
   const existing = document.querySelector(`link[href="${href}"]`);
   if (existing?.sheet || initialHome) return Promise.resolve();
   return new Promise((resolve, reject) => {
