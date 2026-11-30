@@ -1,5 +1,5 @@
 // Experience page effects. The text is readable before any of this runs.
-import { motion, idle } from "./section.js?v=1";
+import { motion, idle } from "./section.js?v=2";
 
 idle(async () => {
   const stage = document.querySelector(".lidar-stage");

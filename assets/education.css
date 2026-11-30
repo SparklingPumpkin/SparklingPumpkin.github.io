@@ -13,7 +13,11 @@
   unicode-range: U+2202, U+2207, U+2211, U+221E, U+222B, U+2248;
 }
 
-.education-page { --accent: #a9bcd6; }
+.education-page {
+  --accent: #a9bcd6;
+  --orbit-angle: 17deg;
+  --world-bands: repeating-radial-gradient(ellipse at 27% 26%, transparent 0 7%, #e0efff75 8%, transparent 9% 12%);
+}
 /* Graph paper behind the page, fading out towards the edges. */
 .graph-paper {
   position: fixed;
@@ -25,17 +29,14 @@
   -webkit-mask: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent);
   mask: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent);
 }
-.education { margin-top: clamp(1.1rem, 4vh, 2.6rem); }
-.education .display-title { margin-bottom: clamp(1.4rem, 4vh, 2.6rem); }
-
 /* One orbit: a track on the left, the two stops, and the morphing
    formula-to-network drawing beside them on wide screens. */
 .orbit-path {
-  --track: clamp(2.2rem, 5vw, 4rem);
+  --track: clamp(1.65rem, 4vw, 3.3rem);
   position: relative;
   display: grid;
-  grid-template-columns: var(--track) minmax(0, 1.15fr) minmax(0, .85fr);
-  column-gap: clamp(.8rem, 2.4vw, 2rem);
+  grid-template-columns: var(--track) minmax(0, 1.23fr) minmax(0, .77fr);
+  column-gap: clamp(.66rem, 2vw, 1.5rem);
 }
 .track { position: absolute; inset: 0 auto 0 0; width: var(--track); height: 100%; overflow: visible; pointer-events: none; }
 .track path { fill: none; stroke-linecap: round; }
@@ -48,11 +49,11 @@
 
 .stops { grid-column: 2; margin: 0; padding: 0; list-style: none; }
 .stop { position: relative; }
-.stop + .stop { margin-top: clamp(10rem, 27vh, 15rem); }
+.stop + .stop { margin-top: clamp(4.5rem, 10vh, 6.5rem); }
 .stop-marker {
   position: absolute;
   top: clamp(1.4rem, 3vw, 2.2rem);
-  left: calc(-1 * (var(--track) / 2) - clamp(.8rem, 2.4vw, 2rem) - 6px);
+  left: calc(-1 * (var(--track) / 2) - clamp(.66rem, 2vw, 1.5rem) - 6px);
   width: 12px;
   height: 12px;
   border: 1px solid #a9bcd6;
@@ -61,19 +62,20 @@
 }
 .stop-current .stop-marker { border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
 
-.stop-card { display: grid; gap: .55rem; padding: clamp(1.2rem, 3.2vw, 2.4rem); }
+.stop-card { display: grid; gap: .65rem; padding: var(--section-gutter); }
+.stop-current .stop-card { background: linear-gradient(140deg, #172238, #0b111e 69%); }
 .stop-period { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
-.stop-status { display: inline-flex; align-items: center; gap: .55rem; color: var(--muted); font-size: .8125rem; }
+.stop-status { display: inline-flex; align-items: center; gap: .55rem; color: var(--reading-ink); font-size: .875rem; }
 .stop-current .stop-status { color: var(--ink); }
-.stop-card h2 { font: 400 min(clamp(2rem, 4.2vw, 3.6rem), 12vw)/1.02 var(--display); letter-spacing: -.015em; }
-.stop-degree { color: #cfd9e2; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.5; }
+.stop-card h2 { font: 400 clamp(1.9rem, 4.4vw, 3.85rem)/.98 var(--display); letter-spacing: -.024em; }
+.stop-degree { max-width: 48ch; color: var(--reading-ink); font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.58; }
 
 /* "Currently enrolled": a steadily breathing cyan dot. */
 .breathing-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
 
 .morph { pointer-events: none; }
 .morph canvas { display: block; width: 100%; height: 100%; }
-.morph-side { grid-column: 3; grid-row: 1; align-self: start; position: sticky; top: 14vh; height: min(62vh, 30rem); }
+.morph-side { grid-column: 3; grid-row: 1; align-self: start; position: sticky; top: 11vh; height: min(50vh, 27rem); }
 .morph-inline { display: none; }
 
 @media (max-width: 52rem) {

@@ -163,49 +163,7 @@ body::after {
   border-inline: 2px solid currentColor;
 }
 
-/* Section colour veil. On the home page it grows from the planet; on arrival
-   it shrinks to the centre. The edge is feathered (~70 px) and carries a
-   slight RGB split. --r is registered so the radius itself can transition. */
-@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --fill { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-.dive, .arriving body::before {
-  --tint: color-mix(in oklab, var(--color, #6ff3e6) 18%, #05070d);
-  position: fixed;
-  z-index: 80;
-  inset: 0;
-  background:
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 44px)),
-      rgba(255, 86, 150, .16) max(0px, calc(var(--r) - 28px)), transparent max(0px, calc(var(--r) - 12px))),
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 25px)),
-      color-mix(in oklab, var(--color, #6ff3e6) 42%, transparent) max(0px, calc(var(--r) - 15px)), transparent max(0px, calc(var(--r) - 5px))),
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent max(0px, calc(var(--r) - 18px)),
-      rgba(110, 140, 255, .16) max(0px, calc(var(--r) - 3px)), transparent calc(var(--r) + 12px)),
-    radial-gradient(circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--tint) var(--fill), transparent) max(0px, calc(var(--r) - 72px)), transparent var(--r));
-  pointer-events: none;
-}
-.dive { --r: var(--r0, 0px); --fill: 0%; opacity: 0; }
-.dive.is-expanding {
-  --r: calc(var(--reach, 100vmax) + 140px);
-  --fill: 100%;
-  opacity: 1;
-  transition: --r .46s cubic-bezier(.55, 0, .75, .2), --fill .4s cubic-bezier(.7, 0, .9, .5), opacity .1s;
-}
-/* The last beat: a short white-cyan flash before the page changes. */
-.dive::after, .arriving body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #f2fffd, #bff8f1 45%, color-mix(in oklab, var(--color, #6ff3e6) 60%, #e9fffc));
-  opacity: 0;
-}
-.dive.is-flashing::after { opacity: .9; transition: opacity .08s ease-out; }
-.arriving body::before { content: ""; --color: var(--arrive, #6ff3e6); --r: 85vmax; }
-.arriving.is-revealing body::before { --r: 0px; transition: --r .7s cubic-bezier(.45, 0, .2, 1); }
-.arriving body::after { content: none; }
-
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: .22s; }
   body::after { animation: grain 1.2s steps(6) infinite; }
   .draw-link, .draw-link .link-text { transition: background-size .32s cubic-bezier(.2, .7, .2, 1); }
   @keyframes grain {
@@ -213,4 +171,3 @@ body::after {
     60% { translate: -7px 20px; } 80% { translate: 19px 4px; } 100% { translate: 0 0; }
   }
 }
-@media (prefers-reduced-motion: reduce) { .dive, .arriving body::before { display: none; } }

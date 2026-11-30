@@ -1,90 +1,76 @@
-.experience-page { --accent: var(--ice); }
-.experience { margin-top: clamp(.4rem, 2vh, 1.4rem); }
+.experience-page {
+  --accent: var(--ice);
+  --orbit-angle: -10deg;
+  --world-bands: repeating-linear-gradient(169deg, transparent 0 4%, #bdd5ff75 5%, transparent 6% 9%);
+}
 
-/* Lidar hero: the scene fills the band; the title sits on its lower left. */
-.lidar-hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: clamp(17rem, 50vh, 30rem);
-  padding-bottom: clamp(.8rem, 2.5vh, 1.6rem);
-}
-.lidar-stage { position: absolute; inset: 0 0 -2.5rem; }
-.lidar-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  /* Fade the sides, and let the road dissolve into the page at the bottom. */
-  -webkit-mask: radial-gradient(62% 72% at 55% 46%, #000 52%, transparent), linear-gradient(#000 62%, transparent);
-  -webkit-mask-composite: source-in;
-  mask: radial-gradient(62% 72% at 55% 46%, #000 52%, transparent) intersect, linear-gradient(#000 62%, transparent);
-}
-/* A feathered dark backing keeps the title legible over the sweep. */
-.lidar-hero::after {
-  content: "";
-  position: absolute;
-  left: -4%;
-  bottom: -10%;
-  width: 46%;
-  height: 72%;
-  background: radial-gradient(closest-side, rgba(5, 7, 13, .6), rgba(5, 7, 13, .35) 55%, rgba(5, 7, 13, 0));
-  pointer-events: none;
-}
-.lidar-hero .display-title { position: relative; z-index: 1; text-shadow: 0 2px 24px #05070d, 0 0 2px #05070d; }
-.lidar-stage.no-scene { display: none; }
-.lidar-stage.no-scene + .display-title { margin-top: 1rem; }
-.lidar-hero:has(.no-scene) { min-height: 0; }
-
-/* Timeline: the date column stays in view while its entry scrolls. */
-.roles { margin: clamp(1rem, 3vh, 2rem) 0 0; padding: 0; list-style: none; }
+.roles { margin: 0; padding: 0; list-style: none; }
 .role article {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(10rem, .3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(10rem, .27fr) minmax(0, 1fr);
   gap: clamp(1rem, 3vw, 2.5rem);
   align-items: start;
 }
 .role-period {
   position: sticky;
   top: 1.5rem;
-  padding-top: clamp(1.3rem, 3vw, 2.2rem);
+  padding-top: var(--section-gutter);
   padding-left: 1.1rem;
-  font-size: .75rem;
 }
 .role-period::before {
   content: "";
   position: absolute;
   left: 0;
-  top: calc(clamp(1.3rem, 3vw, 2.2rem) + .45em);
+  top: calc(var(--section-gutter) + .45em);
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--ice);
   box-shadow: 0 0 10px var(--ice);
 }
-/* A hairline runs from the date dot down to the end of the entry and
-   draws itself in once, top to bottom, when it scrolls into view. */
 .role-line {
   position: absolute;
   left: 2.5px;
-  top: calc(clamp(1.3rem, 3vw, 2.2rem) + 1.1em);
+  top: calc(var(--section-gutter) + 1.1em);
   bottom: 0;
   width: 1px;
-  background: linear-gradient(var(--cyan), rgba(111, 243, 230, .25) 60%, transparent);
+  background: linear-gradient(var(--ice), rgba(138, 180, 255, .25) 60%, transparent);
 }
-.reveal-ready .role-line[data-reveal] { filter: none; translate: none; opacity: 1; }
-.reveal-ready .role-line[data-reveal].is-revealed { transition: clip-path 1.2s cubic-bezier(.4, 0, .2, 1) .2s; }
-.role-card { display: grid; gap: .7rem; padding: clamp(1.2rem, 3.4vw, 2.6rem); }
-.role-card h2 { font: 400 min(clamp(3rem, 6.4vw, 5.4rem), 17vw)/.95 var(--display); letter-spacing: -.02em; }
-.role-title { color: var(--ink); font-weight: 500; }
+.role-card {
+  display: grid;
+  min-height: clamp(19rem, 45vh, 28rem);
+  align-items: center;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  overflow: clip;
+  background: radial-gradient(ellipse at 76% 57%, #192d48, transparent 69%), #0d1524;
+}
+.role-copy { z-index: 1; grid-area: 1 / 1; display: grid; gap: .85rem; padding: var(--section-gutter); }
+.role-card h2 { font: 400 clamp(3rem, 6.4vw, 6rem)/.92 var(--display); letter-spacing: -.038em; }
+.role-title { color: var(--paper-ink); font-weight: 500; line-height: 1.55; }
 .role-title span { margin-inline: .2em; color: var(--ice); }
-.role-card p:last-child { color: var(--muted); font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.65; }
+.role-copy .measure { color: var(--reading-ink); font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.65; }
 
-@media (max-width: 43rem) {
-  .role article { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.lidar-stage { position: relative; grid-area: 1 / 2; align-self: stretch; }
+.lidar-stage canvas {
+  position: absolute;
+  inset: 0 -3% 0 -18%;
+  display: block;
+  width: 121%;
+  height: 100%;
+  mask: radial-gradient(ellipse at 56% 49%, #000 29%, transparent 72%);
+}
+.lidar-stage.no-scene { display: none; }
+.role-card:has(.no-scene) { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+
+@media (max-width: 50rem) {
+  .role article { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .role-period { position: static; padding-top: 0; }
   .role-period::before { top: .45em; }
-  .lidar-hero { min-height: clamp(15rem, 62vw, 20rem); }
-  .lidar-hero::after { left: -8%; width: 116%; height: 46%; bottom: -6%; }
+  .role-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .role-copy { padding-bottom: 0; }
+  .lidar-stage { grid-area: 2 / 1; min-height: clamp(10rem, 62vw, 18rem); }
+  .lidar-stage canvas { inset: 0; width: 100%; }
+  .role-card:has(.no-scene) .role-copy { padding-bottom: var(--section-gutter); }
   .role-line { display: none; }
 }

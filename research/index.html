@@ -8,28 +8,13 @@
   <link rel="canonical" href="https://sparklingpumpkin.github.io/research/">
   <link rel="icon" href="data:,">
   <link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=15">
-  <link rel="stylesheet" href="../assets/skeleton.css?v=2">
-  <link rel="stylesheet" href="../assets/research.css?v=7">
-  <script>
-    try {
-      const root = document.documentElement;
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const dive = JSON.parse(sessionStorage.getItem("distill:dive"));
-      if (dive && Date.now() - dive.at < 4000 && !still) {
-        root.classList.add("arriving");
-        root.style.setProperty("--arrive", dive.color);
-      }
-      // Reveal on scroll only when scripts run; never leave text hidden.
-      if (!still) {
-        root.classList.add("reveal-ready");
-        setTimeout(() => { if (!root.classList.contains("reveal-live")) root.classList.remove("reveal-ready"); }, 2500);
-      }
-    } catch {}
-  </script>
-  <script src="../assets/transition.js?v=1" type="module"></script>
-  <script src="../assets/research.js?v=6" type="module"></script>
+  <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css?v=16">
+  <link rel="stylesheet" href="../assets/flight.css?v=1">
+  <link rel="stylesheet" href="../assets/skeleton.css?v=3">
+  <link rel="stylesheet" href="../assets/research.css?v=8">
+  <script src="../assets/transition.js?v=2"></script>
+  <script src="../assets/research.js?v=7" type="module"></script>
   <title>Research — Jianan Fu</title>
 </head>
 <body class="page research-page">
@@ -47,7 +32,10 @@
     </nav>
   </header>
   <main class="shell research" id="main" tabindex="-1">
-    <h1 class="display-title" data-reveal>Research</h1>
+    <div class="celestial-hero">
+      <h1 class="display-title">Research</h1>
+      <div class="celestial-art" aria-hidden="true"><div class="celestial-world"></div></div>
+    </div>
 
     <article class="paper paper-feature glass" aria-labelledby="msr-title" data-reveal>
       <div class="scene-stage" aria-hidden="true">
@@ -55,10 +43,12 @@
         <p class="query"><span class="query-label">Query</span><span class="query-text"></span><span class="caret"></span></p>
       </div>
       <div class="paper-copy">
-        <p class="eyebrow">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
-        <h2 id="msr-title"><a class="paper-link" href="https://sparklingpumpkin.github.io/MSR-3D/">MSR-3D<span class="visually-hidden">, project page</span></a></h2>
-        <p class="paper-summary">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
-        <p class="paper-cta" aria-hidden="true">Project page <span class="arrow">↗</span></p>
+        <div class="paper-lead">
+          <p class="eyebrow">First author <span aria-hidden="true">·</span> NeurIPS 2026</p>
+          <h2 id="msr-title"><a class="paper-link" href="https://sparklingpumpkin.github.io/MSR-3D/">MSR-3D<span class="visually-hidden">, project page</span></a></h2>
+          <p class="paper-summary">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+          <p class="paper-cta" aria-hidden="true">Project page <span class="arrow">↗</span></p>
+        </div>
         <figure class="paper-figure">
           <!-- Poster from the public MSR-3D project page, converted to WebP. -->
           <span class="frame"><img src="../assets/research/msr-3d-orange-cat.webp" width="1280" height="720" alt="A reconstructed tabletop scene with the orange cat figurine highlighted and the other objects dimmed."></span>

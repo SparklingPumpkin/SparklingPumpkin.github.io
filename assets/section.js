@@ -35,25 +35,25 @@ reduced.addEventListener("change", syncMotion);
 syncMotion();
 
 function reveal() {
-  if (!root.classList.contains("reveal-ready")) return;
-  root.classList.add("reveal-live");
-  if (reduced.matches || !("IntersectionObserver" in window)) {
-    root.classList.remove("reveal-ready");
-    return;
-  }
-  // Items entering together are staggered by 60 ms.
+  if (reduced.matches || !("IntersectionObserver" in window)) return;
+  root.classList.add("reveal-ready");
   const observer = new IntersectionObserver(entries => {
-    let order = 0;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const item = entry.target;
-      item.style.setProperty("--i", order++);
+      item.classList.remove("is-pending");
       item.classList.add("is-revealed");
-      setTimeout(() => item.classList.add("is-settled"), 900 + order * 60);
+      setTimeout(() => item.classList.add("is-settled"), 460);
       observer.unobserve(item);
     }
-  }, { rootMargin: "0px 0px -6% 0px" });
-  document.querySelectorAll("[data-reveal]").forEach(item => observer.observe(item));
+  });
+  document.querySelectorAll("[data-reveal]").forEach(item => {
+    if (item.getBoundingClientRect().top < innerHeight) item.classList.add("is-settled");
+    else {
+      item.classList.add("is-pending");
+      observer.observe(item);
+    }
+  });
 }
 reveal();
 

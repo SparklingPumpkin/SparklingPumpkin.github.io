@@ -1,11 +1,15 @@
-.beyond-page { --accent: var(--violet); }
-.beyond { margin-top: clamp(1.1rem, 4vh, 2.6rem); }
+.beyond-page {
+  --accent: var(--violet);
+  --orbit-angle: 23deg;
+  --world-bands: repeating-radial-gradient(ellipse at 75% 14%, transparent 0 6%, #e0cbff80 7%, transparent 8% 12%);
+}
+.beyond .display-title { max-width: 13ch; font-size: clamp(3rem, 7.8vw, 7.35rem); }
 .beyond-intro {
   max-width: 34ch;
   margin-top: .8rem;
-  color: #d5dde6;
-  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
-  line-height: 1.45;
+  color: var(--reading-ink);
+  font-size: clamp(1rem, 1.55vw, 1.3rem);
+  line-height: 1.6;
 }
 
 .pastime {
@@ -62,6 +66,7 @@
 .is-drawing .draw-hint { opacity: 0; }
 
 @media (max-width: 43rem) {
+  .beyond .celestial-copy { max-width: 82%; }
   .pastime-go { min-height: clamp(22rem, 70vh, 34rem); }
   .go-log { font-size: .6875rem; gap: .1rem; }
   .pastime-drawing { min-height: 60vh; }

@@ -7,23 +7,28 @@ before(async () => { env = await setup(); });
 after(async () => { await env.close(); });
 
 test("clicking a planet dives into its page in the same tab; Back restores the globe angle", async () => {
-  const { page, context, errors } = await openPage(env.browser, env.base);
+  const { page, context, errors } = await openPage(env.browser, env.base, {
+    init: () => addEventListener("pagereveal", event => {
+      document.documentElement.dataset.nativeFlight = String(!!event.viewTransition);
+    }),
+  });
   await waitForRenderer(page);
   await page.keyboard.press("Escape");
   await page.focus(".field");
   for (let index = 0; index < 4; index++) await page.keyboard.press("ArrowRight");
   const angle = await globeState(page);
   const pages = context.pages().length;
-  const started = Date.now();
+  await page.locator('.planet-link[href="research/"]').hover();
+  assert.equal(await page.locator('head link[rel="prefetch"][href$="/research/"]').count(), 1);
+  assert.equal(await page.locator('head link[rel="preload"][as="image"][href$="msr-3d-orange-cat.webp"]').count(), 1);
   await page.locator('.planet-link[href="research/"]').click();
-  assert.ok(await page.evaluate(() => document.documentElement.classList.contains("is-diving")), "dive plays");
+  assert.equal(await page.locator(".flight .flight-orb").count(), 1, "the star flies in from the selected planet");
   await page.waitForURL(env.base + "research/");
-  const took = Date.now() - started;
-  assert.ok(took > 500 && took < 2500, `dive takes about 0.8 s (${took} ms)`);
+  await page.waitForFunction(() => document.documentElement.dataset.nativeFlight === "true");
   assert.equal(context.pages().length, pages, "same tab");
   assert.equal(await page.locator("h1").innerText(), "Research");
-  await page.waitForTimeout(1000);
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("arriving")), false, "veil clears");
+  await page.waitForFunction(() => !document.documentElement.hasAttribute("data-flight-in"));
+  assert.equal(await page.locator(".flight").count(), 0, "transition layers are cleaned up");
   assert.ok(await page.evaluate(() => document.activeElement === document.body), "focus starts at the top of the new page");
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
@@ -36,6 +41,29 @@ test("clicking a planet dives into its page in the same tab; Back restores the g
   assert.ok(Math.abs(angleDelta(back.yaw, angle.yaw)) < .2, `angle restored (${back.yaw} vs ${angle.yaw})`);
   assert.ok(Math.abs(back.pitch - angle.pitch) < .01);
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("is-diving")), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("without cross-document transitions, both directions use the decorative fallback", async () => {
+  const { page, context, errors } = await openPage(env.browser);
+  await page.route("**/flight.css?*", async route => {
+    const response = await route.fetch();
+    const css = (await response.text()).replace("navigation: auto", "navigation: none");
+    await route.fulfill({ response, body: css });
+  });
+  await page.goto(env.base);
+  await page.locator('.planet-link[href="experience/"]').click();
+  await page.waitForURL(env.base + "experience/", { waitUntil: "commit" });
+  await page.waitForSelector(".flight[data-arrival]", { state: "attached" });
+  await page.waitForSelector(".flight", { state: "detached" });
+  assert.equal(await page.locator("h1").innerText(), "Experience");
+
+  await page.locator(".home-link").click();
+  await page.waitForURL(env.base, { waitUntil: "commit" });
+  await page.waitForSelector(".flight[data-arrival]", { state: "attached" });
+  await page.waitForSelector(".flight", { state: "detached" });
+  assert.ok(await page.getByRole("heading", { name: "Distill the World" }).isVisible());
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -59,7 +87,7 @@ test("modified clicks keep normal link behaviour", async () => {
   const { page, context } = await openPage(env.browser, env.base);
   await waitForRenderer(page);
   const opened = context.waitForEvent("page");
-  await page.locator('.planet-link[href="experience/"]').click({ modifiers: ["Control"] });
+  await page.locator('.planet-link[href="experience/"]').click({ modifiers: ["ControlOrMeta"] });
   const tab = await opened;
   await tab.waitForLoadState();
   assert.equal(new URL(tab.url()).pathname, "/experience/");
@@ -83,7 +111,7 @@ test("reduced motion: no entrance or dive, rotation off, settled first frame", a
   assert.equal((await globeState(page)).yaw, first.yaw, "does not rotate");
   await page.locator('.planet-link[href="research/"]').click();
   await page.waitForURL(env.base + "research/");
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("arriving")), false, "no veil");
+  assert.equal(await page.locator(".flight, [data-flight-in]").count(), 0, "no navigation animation");
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -2,7 +2,7 @@
 // second as the reader scrolls (stroke-dashoffset follows progress), with a
 // comet tail that grows with scroll speed. The drawing beside it turns
 // formulas into a network, and the graph paper behind bends into a surface.
-import { motion, idle } from "./section.js?v=1";
+import { motion, idle } from "./section.js?v=2";
 
 const path = document.querySelector(".orbit-path");
 const svg = path?.querySelector(".track");

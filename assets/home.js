@@ -12,7 +12,6 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
 const orbitGrid = matchMedia("(max-width: 24em)");
 const STATE_KEY = "distill:globe";
-const DIVE_KEY = "distill:dive";
 
 const store = {
   get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
@@ -25,17 +24,15 @@ const saved = store.get(STATE_KEY);
 let paused = entry === "return" && !!saved?.paused;
 try { paused ||= sessionStorage.getItem("distill:paused") === "1"; } catch { /* private mode */ }
 let renderer;
-let diving = false;
 
 const planets = [...document.querySelectorAll(".planet-link")].map((link, index) => ({
   link, index,
   star: link.querySelector(".star"),
   text: link.querySelector(".label-text"),
-  color: link.dataset.color,
 }));
 
 function playing() {
-  return !reduced.matches && !paused;
+  return !reduced.matches && !paused && !root.classList.contains("is-diving");
 }
 
 function updateMotion() {
@@ -295,42 +292,14 @@ function saveState(extra = {}) {
   store.set(STATE_KEY, { ...previous, yaw: state?.yaw, pitch: state?.pitch, paused, ...extra });
 }
 
-const overlay = document.createElement("div");
-overlay.className = "dive";
-overlay.setAttribute("aria-hidden", "true");
-document.body.append(overlay);
-
 function onPlanetClick(event, planet) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      root.classList.contains("is-diving")) return;
   dismissHint();
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   saveState({ planet: planet.index, keyboard: event.detail === 0 });
-  if (reduced.matches || diving) return;
-  event.preventDefault();
-  diving = true;
-  const rect = planet.star.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const reach = Math.max(Math.hypot(x, y), Math.hypot(innerWidth - x, y),
-    Math.hypot(x, innerHeight - y), Math.hypot(innerWidth - x, innerHeight - y));
-  overlay.style.setProperty("--x", `${x}px`);
-  overlay.style.setProperty("--y", `${y}px`);
-  overlay.style.setProperty("--reach", `${Math.ceil(reach)}px`);
-  overlay.style.setProperty("--color", planet.color);
-  // Start where the planet's surface will be once the camera has closed in.
-  overlay.style.setProperty("--r0", `${Math.round(rect.width * 2.4)}px`);
-  root.classList.add("is-diving");
-  overlay.getBoundingClientRect();
-  renderer?.dive?.(planet.index);
-  store.set(DIVE_KEY, { color: planet.color, at: Date.now() });
-  setTimeout(() => overlay.classList.add("is-expanding"), 380);
-  setTimeout(() => overlay.classList.add("is-flashing"), 820);
-  setTimeout(() => location.assign(planet.link.href), 900);
 }
 
 function settleReturn(fromCache) {
-  diving = false;
-  overlay.classList.remove("is-expanding", "is-flashing");
-  root.classList.remove("is-diving");
   if (fromCache) renderer?.replayReturn?.();
   const state = store.get(STATE_KEY);
   const planet = planets[state?.planet];
@@ -344,6 +313,7 @@ addEventListener("pageshow", event => {
   }
 });
 addEventListener("pagehide", () => saveState());
+for (const type of ["flightstart", "flightend"]) root.addEventListener(type, () => renderer?.syncMotion());
 
 reduced.addEventListener("change", updateMotion);
 motionButton.addEventListener("click", () => {
