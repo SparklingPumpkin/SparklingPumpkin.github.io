@@ -13,68 +13,81 @@ export const surfaceVertex = `
 
 export const light = [-.61, .46, .65];
 
-export const cloudVertex = `
-  attribute vec3 center;
-  attribute vec3 grain;
-  uniform vec3 uTint, uLight, uPointer;
-  uniform vec2 uViewport;
-  uniform float uOpacity, uRadius, uBudget;
-  varying vec3 vColor;
-  varying float vAlpha;
-  varying vec2 vPoint;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(center, 1.);
-    vec3 normal = normalize(mat3(modelViewMatrix) * center);
-    float depth = dot(normal, normalize(-mv.xyz));
-    if (depth <= .02 || grain.z >= 1.15 * uBudget) {
-      gl_Position = vec4(2., 2., 2., 1.);
-      return;
-    }
-    float day = smoothstep(-.38, .82, dot(normal, uLight));
-    vec4 clip = projectionMatrix * mv;
-    vec2 screen = (clip.xy / clip.w * vec2(.5, -.5) + .5) * uViewport;
-    vec2 away = screen - uPointer.xy;
-    float distance = length(away);
-    float brush = pow(max(0., 1. - distance / min(60., uRadius * 1.4)), 2.) * uPointer.z * .55;
-    clip.xy += vec2(1., -1.) * away / max(distance, 1.) * brush * min(11., uRadius * .31) * 2. / uViewport * clip.w;
-    vec3 color = mix(uTint * .63, mix(uTint, vec3(1.), .34), day);
-    float limb = smoothstep(.02, .34, depth);
-    float lod = 1. - smoothstep(.82, 1.15, grain.z / uBudget);
-    vColor = color;
-    float close = smoothstep(13., 105., uRadius);
-    vAlpha = (grain.x * (.34 + .65 * day) + brush * .60) * limb * lod * uOpacity
-      * mix(.52, .78, close);
-    float size = mix(4.05, 3.55, close) + grain.y * .75;
-    vPoint = position.xy;
-    // Keep the soft edges clear of their own curved depth surface.
-    mv.z += clip.w * size / (uViewport.y * projectionMatrix[1][1]);
-    vec4 padded = projectionMatrix * mv;
-    clip.z = padded.z * clip.w / padded.w;
-    clip.xy += vPoint * size / uViewport * clip.w;
-    gl_Position = clip;
-  }
-`;
-
-export const cloudSurface = `
+export const lineSurface = `
   uniform vec3 uTint, uLight;
   uniform float uEmphasis;
-  varying vec3 vNormal, vSight;
-  void main() {
-    float day = smoothstep(-.42, .83, dot(normalize(vNormal), uLight));
-    float rim = pow(1. - max(0., dot(normalize(vNormal), normalize(vSight))), 2.8);
-    vec3 fill = vec3(.023, .034, .065) + uTint * (.031 * day + rim * (.050 + .047 * day));
-    gl_FragColor = vec4(fill, uEmphasis * .80);
-  }
-`;
+  uniform int uPattern;
+  varying vec3 vLocal, vNormal, vSight;
 
-export const cloudFragment = `
-  varying vec3 vColor;
-  varying float vAlpha;
-  varying vec2 vPoint;
+  vec2 footprintLine(float phase, float footprint) {
+    float d = abs(fract(phase + .5) - .5);
+    float aa = max(.001, footprint * .52);
+    float core = 1. - smoothstep(max(0., .043 - aa), .043 + aa, d);
+    float halo = 1. - smoothstep(.034, .185 + aa, d);
+    return vec2(core, halo) * (1. - smoothstep(.26, .72, footprint));
+  }
+
+  vec2 trace(float phase, float footprint) {
+    float lod = smoothstep(.18, .42, footprint);
+    if (lod == 0.) return footprintLine(phase, footprint);
+    return mix(footprintLine(phase, footprint), footprintLine(phase*.5, footprint*.5), lod);
+  }
+
+  vec2 trace(float phase) {
+    return trace(phase, fwidth(phase));
+  }
+
   void main() {
-    float d = dot(vPoint, vPoint);
-    float falloff = exp(-d * 1.65) * (1. - smoothstep(.35, 1., d));
-    gl_FragColor = vec4(vColor, vAlpha * falloff);
+    vec3 p = normalize(vLocal);
+    vec2 lines;
+    if (uPattern == 0) {
+      // Topographic contours.
+      float terrain = sin(p.x*3.1 + p.z*1.6) * cos(p.y*3.3 - p.z*2.7);
+      lines = trace(4.6*p.y + 1.35*terrain + .31*sin(dot(p,vec3(7.,5.,4.))));
+    } else if (uPattern == 1) {
+      // Flow field.
+      lines = trace(5.8*p.y + 1.12*sin(3.8*p.z + p.x) + .62*p.x*p.z);
+    } else if (uPattern == 2) {
+      // Interlocking circuitry.
+      vec3 q = vec3(p.x*.8 + p.z*.6, p.y, p.z*.8 - p.x*.6);
+      vec2 a = trace(4.7*q.x + .21*sin(10.*q.y));
+      vec2 b = trace(4.9*q.y) * smoothstep(.18,.64,abs(sin(14.*q.x)));
+      lines = max(a, b*.62);
+    } else if (uPattern == 3) {
+      // Meridians and parallels; derive the angular footprint without its branch cut.
+      float longitude = atan(p.z,p.x);
+      float angularFootprint = 2.55 * length(fwidth(p.xz)) / max(.05, length(p.xz));
+      lines = max(trace(longitude * (8. / 3.14159265), angularFootprint)*.66, trace(5.2*p.y));
+    } else if (uPattern == 4) {
+      // Inclined interference fringes.
+      lines = trace(4.5*(p.y+p.x*.47) + 1.2*cos(p.z*4.4-p.y*1.7)
+                    + .43*sin(p.x*5.2+p.y*4.));
+    } else if (uPattern == 5) {
+      // Curved ridges.
+      lines = trace(6.6 * (p.x*.22+p.y*.63-p.z*.74) + .88*sin(5.*p.x*p.y+2.6*p.z));
+    } else if (uPattern == 6) {
+      // Paired, gently displaced sound waves.
+      float wave = 4.65*p.y + .91*sin(2.9*p.x-3.8*p.z) + .29*sin(7.*p.x+3.*p.z);
+      lines = max(trace(wave), trace(wave + .18)*.43);
+    } else if (uPattern == 7) {
+      // Organic brush contours.
+      lines = trace(3.9*p.z + .94*sin(3.4*p.x+3.*p.y)
+                    + .44*cos(6.3*p.y-2.1*p.z) + .23*sin(dot(p,vec3(9.,3.,5.))));
+    } else {
+      // Lens-like concentric rings, crossed by faint diagonal guides.
+      vec3 center = normalize(vec3(.4,.58,.68));
+      float radial = acos(clamp(dot(p,center),-.999,.999));
+      lines = max(trace(3.8*radial + .23*p.y), trace(3.2*(p.x+p.y))*.38);
+    }
+
+    vec3 n = normalize(vNormal);
+    float day = smoothstep(-.48, .85, dot(n,uLight));
+    float edge = max(0., dot(n, normalize(vSight)));
+    float rim = pow(1. - edge, 3.);
+    vec3 fill = vec3(.015,.021,.045) + uTint * (.044*day + .145*rim);
+    vec3 core = mix(uTint, vec3(.88,.96,1.), .35 * day);
+    vec3 emission = core * .90 * lines.x + uTint * .25 * lines.y;
+    gl_FragColor = vec4(fill + emission * (.47+.53*day) * smoothstep(.03,.25,edge), uEmphasis);
   }
 `;
 
@@ -86,7 +99,7 @@ export const atmosphereFragment = `
     vec3 n = normalize(vNormal);
     float edge = abs(dot(n, normalize(vSight)));
     float day = smoothstep(-.45, .73, dot(n,uLight));
-    float glow = (exp(-edge * 16.) * .7 + exp(-edge * 5.) * .3) * (.28 + day * .72);
+    float glow = smoothstep(.01,.43,edge) * (.23 + day * .66);
     gl_FragColor = vec4(uTint, glow * uStrength * uEmphasis);
   }
 `;

@@ -37,12 +37,21 @@
   --radius: 14px;
   --display: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: Inter, system-ui, sans-serif;
   color-scheme: dark;
   background: var(--background);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--sans);
   font-synthesis: none;
 }
+
+:lang(zh) {
+  --han: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --sans: Inter, var(--han);
+  --mono: "JetBrains Mono", var(--han);
+  --display: var(--han);
+}
+.brand:lang(zh) { font-weight: 500; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

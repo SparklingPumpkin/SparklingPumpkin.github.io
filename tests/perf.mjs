@@ -47,7 +47,7 @@ try {
         addEventListener("atlasflightend", () => {
           cancelAnimationFrame(frame);
           const end = performance.now();
-          setTimeout(() => flightResults.push({ level: event.detail.level, plannedMs: event.detail.duration,
+          setTimeout(() => flightResults.push({ level: event.detail.level, kind: event.detail.kind, plannedMs: event.detail.duration,
             elapsedMs: round(end - start), ...measure(times, start, end) }), 90);
         }, { once: true });
       });

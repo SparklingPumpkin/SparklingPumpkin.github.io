@@ -1,9 +1,10 @@
-import { name, sectors, destination } from "./atlas-content.mjs?v=4";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=1";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
 const main = document.querySelector("#main");
 const heading = document.querySelector("#view-title");
+const description = document.querySelector("#view-description");
 const instructions = document.querySelector("#view-instructions");
 const map = document.querySelector(".compass");
 const mapToggle = document.querySelector(".star-map-toggle");
@@ -23,12 +24,8 @@ const galaxySlots = [...sectorMarkers.querySelectorAll(".galaxy-slot")];
 const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
-const notes = new Map([...main.querySelectorAll(".body-detail")].map(article => {
-  const title = article.querySelector("h3");
-  const longestWord = Math.max(...title.textContent.split(/\s+/).map(word => word.length));
-  return [article.id, { title, longestWord, copy: article.querySelector(".body-notes"),
-    cards: article.querySelector(".trajectory-cards") }];
-}));
+const languages = [...document.querySelectorAll("[data-language]")];
+const routeLinks = [...document.querySelectorAll("[data-destination]")];
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
@@ -42,10 +39,10 @@ const oldHashes = {
 const current = (link, active) => active ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
 let renderer, pointer, cursor;
 let route = readRoute();
+let lang, copy, languageQuery, leaving;
 let activeMarkers = [];
 let paused = false;
 let previousHot;
-let stageBottom = 0;
 const dragThreshold = 5;
 const velocityWindow = 80;
 
@@ -56,11 +53,18 @@ function box(element) {
 
 function measureHome() {
   const headerBottom = header.getBoundingClientRect().bottom;
-  stageBottom = Math.min(innerHeight - 40, footer.getBoundingClientRect().top);
-  if (route.sector) main.style.setProperty("--home-top", `calc(${headerBottom}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
+  const footerTop = Math.min(innerHeight - 40, footer.getBoundingClientRect().top);
+  const bodyStageBottom = Math.max(headerBottom + 48,
+    Math.min(footerTop - 114, headerBottom + Math.min(innerWidth * .66, innerHeight * .42)));
+  if (route.sector) {
+    main.style.setProperty("--home-top", `calc(${headerBottom}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
+    main.style.setProperty("--header-bottom", `${headerBottom}px`);
+    main.style.setProperty("--footer-top", `${footerTop}px`);
+    main.style.setProperty("--body-stage-bottom", `${bodyStageBottom}px`);
+  }
   const title = box(homeTitle);
   return {
-    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop: stageBottom,
+    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop, bodyStageBottom,
     title: [title.x, title.y, title.r * 1.4, Math.max(title.height * 1.5, 26)],
   };
 }
@@ -72,7 +76,7 @@ function showMap(open) {
 
 function readRoute(url = new URL(location.href)) {
   const hash = url.hash.slice(1);
-  const pathname = url.pathname.endsWith("/index.html") ? url.pathname.slice(0, -10) : url.pathname;
+  const pathname = url.pathname.replace(/^\/zh(?=\/|$)/, "").replace(/\/index\.html$/, "/");
   const sector = sectors.find(item => `/${item.id}/` === pathname || `/${item.id}` === pathname);
   const focus = url.searchParams.get("focus") || hash;
   const body = sector?.bodies.find(item => item.id === focus);
@@ -89,8 +93,78 @@ function normalizeLegacy() {
   }
 }
 
-const urlFor = next => destination(next.sector, next.body);
+const routeKey = next => destination(next.sector, next.body);
+const urlFor = next => destination(next.sector, next.body, languageQuery);
 const parentOf = next => next.body ? { sector: next.sector } : {};
+
+function storedLanguage(value) {
+  try {
+    if (value) localStorage.setItem("atlas-language", value);
+    else return localStorage.getItem("atlas-language");
+  } catch (error) {
+    console.warn("Could not access the atlas language preference.", error);
+  }
+}
+
+const validLanguage = value => value === "en" || value === "zh";
+
+function languageFromURL() {
+  const url = new URL(location.href);
+  const query = url.searchParams.get("lang");
+  const explicit = validLanguage(query) ? query : /^\/zh(?:\/|$)/.test(url.pathname) ? "zh" : undefined;
+  const preference = explicit ?? storedLanguage();
+  languageQuery = explicit ?? (preference === "zh" ? "zh" : undefined);
+  if (explicit) storedLanguage(explicit);
+  return validLanguage(preference) ? preference : "en";
+}
+
+function syncLinks() {
+  for (const link of routeLinks) {
+    const [sectorId, bodyId] = link.dataset.destination.split("/");
+    const sector = sectors.find(item => item.id === sectorId);
+    const body = sector?.bodies.find(item => item.id === bodyId);
+    link.href = destination(sector, body, languageQuery);
+  }
+  for (const link of languages) {
+    link.href = destination(route.sector, route.body, link.dataset.language);
+    if (link.dataset.language === lang) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+  document.querySelector("[data-credits]").href = lang === "zh" ? "/zh/credits/" : "/assets/world/credits.html";
+}
+
+function updateLanguage(next) {
+  lang = next;
+  copy = pageCopy(lang);
+  root.lang = lang === "zh" ? "zh-CN" : "en";
+  for (const element of document.querySelectorAll("[data-l10n]")) element.textContent = copy[element.dataset.l10n];
+  for (const element of document.querySelectorAll("[data-l10n-label]")) {
+    element.setAttribute("aria-label", copy[element.dataset.l10nLabel]);
+  }
+  syncLinks();
+  reflectCopy();
+  if (renderer) {
+    reflectMotion();
+    renderer.relayout();
+  }
+}
+
+function reflectCopy() {
+  const { sector, body } = route;
+  const metadata = pageMetadata(lang, sector, body);
+  document.title = metadata.title;
+  document.querySelector('meta[name="description"]').content = metadata.description;
+  document.querySelector('meta[property="og:title"]').content = metadata.title;
+  document.querySelector('meta[property="og:description"]').content = metadata.description;
+  document.querySelector('meta[property="og:locale"]').content = lang === "zh" ? "zh_CN" : "en_US";
+  heading.textContent = sector?.name[lang] ?? copy.world;
+  description.textContent = sector ? copy[`${sector.id}.summary`] : copy.homeSummary;
+  const mobile = touch.matches || smallMap.matches;
+  instructions.textContent = body ? (mobile ? copy.swipeBody : copy.stepBody)
+    : sector ? (mobile ? copy.swipeGalaxy : `${sector.coordinates[lang]} · ${copy.back}`) : "";
+  status.textContent = body ? `${body.name[lang]} · ${sector.name[lang]}`
+    : sector ? `${sector.name[lang]} · ${copy.galaxy}` : copy.overview;
+}
 
 function reflectMap() {
   mapToggle.hidden = Boolean(route.sector) && !smallMap.matches;
@@ -104,18 +178,16 @@ function reflectRoute(focusHeading) {
   root.dataset.level = body ? "body" : sector ? "galaxy" : "universe";
   root.dataset.focus = body?.id ?? "";
   main.style.setProperty("--sector-color", { research: "#79f6dc", trajectory: "#a9b9ff", "beyond-research": "#f1b6df" }[page] ?? "var(--cyan)");
-  document.title = `${body?.name ?? sector?.name ?? "Distill the World"} — ${name}`;
-  if (sector) heading.textContent = sector.name;
+  reflectCopy();
+  syncLinks();
   earthControl.hidden = Boolean(sector);
   earthLink.hidden = !sector;
   sectorMarkers.inert = Boolean(sector);
   reflectMap();
-  mapPosition.textContent = body ? `${sector.number}.0${sector.bodies.indexOf(body) + 1}` : sector?.number ?? "00";
-
-  const mobile = touch.matches || smallMap.matches;
-  instructions.textContent = body ? (mobile ? "Swipe sky to change body" : "← / → Change body   ·   Esc to return") :
-    sector ? (mobile ? "Swipe sky to change galaxy" : `${sector.coordinates} · Esc to return`) : "";
+  mapPosition.textContent = body ? bodyNumber(sector, sector.bodies.indexOf(body)) : sector?.number ?? "00";
   for (const link of map.querySelectorAll("[data-compass]")) current(link, link.dataset.compass === page);
+  for (const list of map.querySelectorAll("[data-compass-sector]")) list.hidden = !body || list.dataset.compassSector !== page;
+  for (const link of map.querySelectorAll("[data-compass-body]")) current(link, link.dataset.compassBody === body?.id);
 
   for (const section of sectorElements) {
     section.hidden = section.id !== sector?.id;
@@ -124,23 +196,25 @@ function reflectRoute(focusHeading) {
       const marker = row.querySelector(".body-marker");
       marker.hidden = active;
       marker.classList.toggle("is-neighbor", Boolean(body));
-      row.querySelector(".body-detail").hidden = !active;
+      const article = row.querySelector(".body-detail");
+      article.hidden = !active && article !== leaving;
+      article.inert = !active;
+      article.querySelector(".body-panel").tabIndex = active ? 0 : -1;
     }
   }
   activeMarkers = sector ? ["earth", ...sector.bodies.filter(item => item !== body).map(item => item.id)] : [];
-  status.textContent = body ? `${body.name}, body in ${sector.name}` : sector ? `${sector.name}, galaxy` : "Universe overview";
   if (focusHeading) (body ? document.getElementById(body.id) : sector ? heading : homeTitle).focus({ preventScroll: true });
 }
 
 function move(next, { replace = false, focusHeading = true } = {}) {
-  if (urlFor(next) === urlFor(route)) return;
-  const state = { atlasPrevious: replace ? history.state?.atlasPrevious : urlFor(route) };
+  if (routeKey(next) === routeKey(route)) return;
+  const state = { atlasPrevious: replace ? history.state?.atlasPrevious : routeKey(route) };
   history[replace ? "replaceState" : "pushState"](state, "", urlFor(next));
   activate(next, focusHeading);
 }
 
 function activate(next, focusHeading) {
-  if (urlFor(next) === urlFor(route)) return;
+  if (routeKey(next) === routeKey(route)) return;
   if (pointer) {
     const { id, target } = pointer;
     pointer = undefined;
@@ -149,8 +223,15 @@ function activate(next, focusHeading) {
     canvas.classList.remove("is-grabbing");
   }
   renderer.skipIntro();
+  clearLeaving();
+  if (route.body && next.body && route.sector === next.sector && !reduce.matches &&
+      (!root.hasAttribute("data-flight") || root.hasAttribute("data-body-switch"))) {
+    leaving = document.getElementById(route.body.id);
+    leaving.dataset.leaving = "";
+  }
   route = next;
   reflectRoute(focusHeading);
+  if (route.body) document.querySelector(`#${CSS.escape(route.body.id)} .body-panel`).scrollTop = 0;
   renderer.relayout();
   renderer.setRoute(next);
 }
@@ -158,20 +239,30 @@ function activate(next, focusHeading) {
 function stepOut() {
   if (!route.sector) return;
   const parent = parentOf(route);
-  if (history.state?.atlasPrevious === urlFor(parent)) history.back();
+  if (history.state?.atlasPrevious === routeKey(parent)) history.back();
   else move(parent, { replace: true });
 }
 
-function startFlight(duration) {
+function startFlight(duration, kind = "camera") {
   root.dataset.flight = "true";
+  root.toggleAttribute("data-body-switch", kind === "body-switch");
   delete root.dataset.flightLanding;
-  dispatchEvent(new CustomEvent("atlasflightstart", { detail: { duration, level: root.dataset.level } }));
+  dispatchEvent(new CustomEvent("atlasflightstart", { detail: { duration, level: root.dataset.level, kind } }));
+}
+
+function clearLeaving() {
+  if (!leaving) return;
+  leaving.hidden = true;
+  delete leaving.dataset.leaving;
+  leaving = undefined;
 }
 
 function endFlight() {
   if (!root.hasAttribute("data-flight")) return;
   delete root.dataset.flight;
   delete root.dataset.flightLanding;
+  delete root.dataset.bodySwitch;
+  clearLeaving();
   dispatchEvent(new CustomEvent("atlasflightend", { detail: { level: root.dataset.level } }));
 }
 
@@ -182,14 +273,18 @@ function endIntro() {
   if (document.activeElement === introSkip) homeTitle.focus({ preventScroll: true });
 }
 
-function syncMotion() {
-  const label = reduce.matches ? "Rotation disabled by reduced motion" : paused ? "Resume rotation" : "Pause rotation";
+function reflectMotion() {
+  const label = reduce.matches ? copy.motionOff : paused ? copy.resume : copy.pause;
   motion.dataset.playing = String(!paused && !reduce.matches);
   motion.setAttribute("aria-pressed", String(paused || reduce.matches));
   motion.setAttribute("aria-label", label);
   motion.title = label;
   motion.disabled = reduce.matches;
   root.toggleAttribute("data-motion-paused", paused || reduce.matches);
+}
+
+function syncMotion() {
+  reflectMotion();
   renderer.setMotion(paused, reduce.matches);
 }
 
@@ -198,12 +293,7 @@ const transformAt = (element, x, y) => {
   const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   if (element.style.transform !== transform) element.style.transform = transform;
 };
-const sizeAt = (element, property, size) => {
-  const value = `${size.toFixed(2)}px`;
-  if (element.style.getPropertyValue(property) !== value) element.style.setProperty(property, value);
-};
-
-function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
+function drawHUD(project, _width, _height, flying, landing, hot, hasFirstFrame) {
   if (!hasFirstFrame) {
     root.dataset.renderer = "webgl2";
     root.classList.remove("scene-loading");
@@ -216,25 +306,6 @@ function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
       element.classList.toggle("offscreen", !point.visible);
       if (point.visible) transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
     }
-    if (route.body) {
-      const { title, longestWord, copy, cards } = notes.get(route.body.id);
-      const point = project(route.body.id, hudPoint);
-      const below = point.y + point.r + (width < 720 ? 19 : 25);
-      const titleWidth = point.r * 1.80;
-      transformAt(title, point.x, point.y);
-      sizeAt(title, "--hero-width", titleWidth);
-      // Allow for glyph advance and tracking without breaking a word across lines.
-      sizeAt(title, "--hero-size", Math.min(point.r * (title.hasAttribute("data-long") ? .155 : .245),
-        titleWidth / (longestWord * .80)));
-      transformAt(copy, point.x, below);
-      const space = `${Math.max(58, stageBottom - below - 7).toFixed(2)}px`;
-      if (copy.style.maxHeight !== space) copy.style.maxHeight = space;
-      if (cards) {
-        transformAt(cards, point.x, point.y);
-        sizeAt(cards, "--orbit-radius", point.r);
-        sizeAt(cards, "--panel-room", stageBottom - point.y - 7);
-      }
-    }
   }
   if (hot !== previousHot) {
     markers.get(previousHot)?.classList.remove("is-hovered");
@@ -243,11 +314,13 @@ function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
     for (const slot of galaxySlots) slot.classList.toggle("is-hovered", slot.dataset.system === sector?.id);
     previousHot = hot;
   }
-  canvas.classList.toggle("is-over-object", Boolean(hot));
+  canvas.classList.toggle("is-over-object", Boolean(hot && anchorsAreDraggable(hot)));
   const id = !route.sector && hot !== "earth" ? sectors.find(item => item.id === hot || item.bodies.some(body => body.id === hot))?.id : hot;
   const clickable = id && id !== route.body?.id && id !== route.sector?.id && (id !== "earth" || route.sector);
   cursor?.setObject(clickable ? project(id, ringPoint) : undefined, Boolean(hot && hot !== "earth" && hot !== route.sector?.id));
 }
+
+const anchorsAreDraggable = id => !sectors.some(sector => sector.id === id);
 
 function selectTarget(target) {
   if (!target || root.hasAttribute("data-flight")) return;
@@ -275,19 +348,28 @@ function swipe(delta) {
 }
 
 function onClick(event) {
-  if (!renderer) return;
   const link = event.target.closest("a[href]");
   if (!link || link.target || link.hasAttribute("download") || event.defaultPrevented || event.button > 0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const nextLanguage = link.dataset.language;
+  if (nextLanguage) {
+    event.preventDefault();
+    languageQuery = nextLanguage;
+    storedLanguage(nextLanguage);
+    const url = new URL(location.href);
+    url.searchParams.set("lang", nextLanguage);
+    history.replaceState(history.state, "", url);
+    updateLanguage(nextLanguage);
+    return;
+  }
+  if (!renderer) return;
   if (link.classList.contains("skip")) {
     event.preventDefault();
     main.focus();
     return;
   }
   const url = new URL(link.href);
-  if (url.origin !== location.origin ||
-      (url.pathname !== "/" && !sectors.some(item => url.pathname === destination(item))) ||
-      (url.hash && !readRoute(url).body)) return;
+  if (url.origin !== location.origin || !link.dataset.destination) return;
   event.preventDefault();
   move(readRoute(url));
 }
@@ -314,44 +396,42 @@ function onKeydown(event) {
   }
 }
 
-const sampleOf = event => ({ x: event.clientX, y: event.clientY, time: event.timeStamp, angle: 0 });
+const sampleOf = event => ({ x: event.clientX, y: event.clientY, time: event.timeStamp });
 
 function addControls() {
-  document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeydown);
-  addEventListener("popstate", () => { if (renderer) activate(readRoute(), true); });
   document.fonts.ready.then(() => renderer?.relayout());
   motion.addEventListener("click", () => { if (renderer) { paused = !paused; syncMotion(); } });
   introSkip.addEventListener("click", () => renderer?.skipIntro());
   mapToggle.addEventListener("click", () => showMap(!map.classList.contains("is-open")));
-  smallMap.addEventListener("change", () => { if (renderer) reflectMap(); });
+  smallMap.addEventListener("change", () => { if (renderer) { reflectMap(); reflectCopy(); } });
   reduce.addEventListener("change", () => { if (renderer) syncMotion(); });
 
   canvas.addEventListener("pointerdown", event => {
     if (!renderer || pointer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
     const start = sampleOf(event);
     const target = renderer.pick(start.x, start.y);
-    pointer = { id: event.pointerId, type: event.pointerType, start, samples: [start], target, dragging: false };
-    if (target) renderer.hold(target);
+    const draggable = target && target.kind !== "galaxy";
+    pointer = { id: event.pointerId, type: event.pointerType, start, samples: [start], target, draggable, dragging: false };
+    if (draggable) renderer.hold(target);
     canvas.setPointerCapture(event.pointerId);
   });
   function record(sample) {
-    const { start, target, samples } = pointer;
+    const { start, target, draggable, samples } = pointer;
     const previous = samples.at(-1);
     if (sample.time < previous.time) return;
-    sample.angle = previous.angle;
     if (!pointer.dragging && Math.hypot(sample.x - start.x, sample.y - start.y) >= dragThreshold) {
       pointer.dragging = true;
-      if (target) {
+      if (draggable) {
         canvas.classList.add("is-grabbing");
-        sample.angle += renderer.drag(target, sample.x - start.x, sample.y - start.y, start);
+        renderer.drag(target, sample.x - start.x, sample.y - start.y);
       } else if (pointer.type === "touch" && !route.sector &&
           Math.abs(sample.y - start.y) > Math.abs(sample.x - start.x) * 1.15) {
         pointer.scrolling = true;
         scrollBy(0, start.y - sample.y);
       }
       if (target?.kind === "earth" && !route.sector) homeHint.classList.add("is-dismissed");
-    } else if (pointer.dragging && target) sample.angle += renderer.drag(target, sample.x - previous.x, sample.y - previous.y, previous);
+    } else if (pointer.dragging && draggable) renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
     else if (pointer.scrolling) scrollBy(0, previous.y - sample.y);
     samples.push(sample);
     while (samples.length > 2 && sample.time - samples[1].time >= velocityWindow) samples.shift();
@@ -365,21 +445,20 @@ function addControls() {
     if (pointer?.id !== event.pointerId) return;
     const clicked = event.type === "pointerup";
     if (clicked && renderer) record(sampleOf(event));
-    const { start, samples, target, type, dragging, scrolling } = pointer;
+    const { start, samples, target, draggable, type, dragging, scrolling } = pointer;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     pointer = undefined;
     canvas.classList.remove("is-grabbing");
     if (!renderer) return;
-    if (target) {
+    if (draggable) {
       const latest = samples.at(-1);
       const oldest = samples[0], next = samples[1] ?? oldest;
       const cutoff = latest.time - velocityWindow;
       const blend = cutoff > oldest.time ? (cutoff - oldest.time) / Math.max(1, next.time - oldest.time) : 0;
       const oldestX = oldest.x + (next.x - oldest.x) * blend;
       const oldestY = oldest.y + (next.y - oldest.y) * blend;
-      const oldestAngle = oldest.angle + (next.angle - oldest.angle) * blend;
       renderer.release(target, latest.x - oldestX, latest.y - oldestY,
-        clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0, latest.angle - oldestAngle);
+        clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0);
     }
     if (!clicked || scrolling) return;
     if (!target && type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
@@ -435,7 +514,7 @@ function addCursor() {
 
   function move(event) {
     if (!event.isPrimary) return;
-    if (event.pointerType === "touch" || !finePointer.matches || document.hidden) { hide(); return; }
+    if (event.pointerType === "touch" || !finePointer.matches || document.hidden || !renderer) { hide(); return; }
     target = event.target;
     x = event.clientX;
     y = event.clientY;
@@ -471,8 +550,8 @@ function showFallback(error) {
   for (const section of sectorElements) {
     section.hidden = false;
     for (const item of section.querySelectorAll("[hidden]")) item.hidden = false;
+    for (const item of section.querySelectorAll("[inert]")) item.inert = false;
   }
-  if (route.sector) heading.textContent = route.sector.name;
   if (route.body) {
     const article = document.getElementById(route.body.id);
     article.dataset.selected = "true";
@@ -482,13 +561,23 @@ function showFallback(error) {
 
 async function boot() {
   normalizeLegacy();
+  updateLanguage(languageFromURL());
+  document.addEventListener("click", onClick);
+  addEventListener("popstate", () => {
+    const nextLanguage = languageFromURL();
+    const nextRoute = readRoute();
+    if (renderer) activate(nextRoute, true);
+    else route = nextRoute;
+    if (nextLanguage !== lang) updateLanguage(nextLanguage);
+    else syncLinks();
+  });
   cursor = addCursor();
   const context = canvas.getContext("webgl2", {
     alpha: false, antialias: false, depth: true, stencil: false, powerPreference: "high-performance",
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=6");
+    const { createUniverse } = await import("./atlas-scene.js?v=7");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,

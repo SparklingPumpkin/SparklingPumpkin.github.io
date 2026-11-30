@@ -42,13 +42,12 @@
 .body-detail:target, .body-detail[data-selected] { border-color: var(--sector-color); }
 .body-detail h3 { margin: .48rem 0 .8rem; }
 .body-meta { color: var(--sector-color); font: .68rem/1.55 var(--mono); }
-.body-copy { color: #dce5eb; font-size: .9rem; line-height: 1.6; margin-top: .78rem; }
-.body-extra { color: #a9bac6; font: .67rem/1.6 var(--mono); margin-top: .74rem; }
 .project-link {
   display: inline-flex;
   align-items: center;
   gap: .55rem;
   min-height: 44px;
+  margin-bottom: -.3rem;
   color: #e6fbf7;
   font: .66rem/1.25 var(--mono);
   letter-spacing: .095em;
@@ -56,23 +55,35 @@
 }
 .project-link:is(:hover, :focus-visible), .project-link [aria-hidden] { color: var(--sector-color); }
 
-.trajectory-cards { display: grid; gap: .60rem; margin-top: .9rem; }
-.trajectory-card {
-  padding: .83rem .95rem;
-  background: linear-gradient(150deg, #1d2b45a6, #0b1425d9 82%);
-  border: 1px solid color-mix(in srgb, var(--sector-color) 36%, transparent);
-  border-radius: .38rem;
-  box-shadow: inset 0 1px 14px #b1c9ff18, 0 8px 24px #02071055;
-  backdrop-filter: blur(12px);
+.body-cards { display: grid; gap: .68rem; margin-top: 1.05rem; }
+.body-card {
+  position: relative;
+  padding: .99rem 1.08rem;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--sector-color) 8%, transparent), transparent 68%),
+    linear-gradient(176deg, #d6e5ff0d, #0d14202b 80%),
+    #10172469;
+  border: 1px solid #dfe8ff22;
+  border-radius: 18px;
+  box-shadow: inset 0 1px #eff4ff10, 0 9px 28px #02050b58;
+  backdrop-filter: blur(30px) saturate(170%);
 }
-.trajectory-card h4 {
-  margin: 0 0 .4rem;
-  color: #bed4ff;
-  font: 400 .68rem/1.3 var(--mono);
-  letter-spacing: .13em;
+.body-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px 11% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e1edff55 38%, transparent);
+  pointer-events: none;
+}
+.body-card h4 {
+  margin: 0 0 .35rem;
+  color: color-mix(in srgb, var(--sector-color) 55%, #f5f8ff);
+  font: 600 .68rem/1.35 var(--mono);
+  letter-spacing: .09em;
   text-transform: uppercase;
 }
-.trajectory-card p { margin: 0; color: #e0e8f4; font-size: .79rem; line-height: 1.5; text-wrap: pretty; }
+.body-card p { margin: 0; color: #e2e8f1; font-size: .87rem; line-height: 1.59; text-wrap: pretty; }
 
 html:not(.immersive)[data-entry="research"] #research,
 html:not(.immersive)[data-entry="trajectory"] #trajectory,
@@ -149,67 +160,37 @@ html:not(.immersive) #sector-markers { order: -2; }
 .immersive .body-detail {
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template-columns: 58% minmax(0, 1fr);
+  align-content: center;
   background: none;
   border: 0;
-  width: auto;
   height: auto;
-  padding: 0;
+  padding: calc(var(--header-bottom) + .75rem) max(4.5vw, .65rem) calc(100dvh - var(--footer-top) + .5rem) 0;
 }
-.immersive .body-detail:focus:not(:focus-visible), #view-title:focus:not(:focus-visible) { outline: none; }
-.immersive .body-detail:focus-visible h3 { outline: 1px dashed #e6edf271; outline-offset: 6px; }
-.immersive .body-detail :is(h3, .body-notes) { position: absolute; inset: 0 auto auto 0; margin: 0; text-align: center; }
-.immersive .body-detail .hero-title {
-  width: min(21rem, var(--hero-width));
-  isolation: isolate;
-  color: #f3f5f7;
-  font-size: clamp(.85rem, min(2.2vw, var(--hero-size)), 1.78rem);
-  text-shadow: 0 1px 3px #05070d, 0 0 11px #05070d;
-  translate: -50% -50%;
-}
-.immersive .body-detail .hero-title::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -.95em -1em;
-  background: radial-gradient(closest-side, #05070de0 18%, #05070da8 59%, #05070d00);
-}
-.immersive .body-detail .body-notes {
-  width: min(29rem, calc(100vw - 3rem));
-  translate: -50% 0;
+.immersive .body-panel {
+  grid-column: 2;
+  width: min(100%, 33rem);
+  max-height: calc(var(--footer-top) - var(--header-bottom) - 1.25rem);
   overflow: auto;
-  overscroll-behavior: contain;
+  padding: 1.15rem 1.25rem 1.7rem;
   pointer-events: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding-inline: .5rem;
   touch-action: pan-y;
-  text-shadow: 0 1px 5px #05070d;
 }
-.immersive .body-notes .detail-id { color: #a9bacc; font-size: .58rem; }
-.immersive .body-notes .body-meta { margin-top: .40rem; }
-.immersive .body-notes .body-copy { margin-top: .63rem; text-wrap: pretty; }
-.immersive .trajectory-cards {
-  --stack-offset: calc(var(--orbit-radius) + 4.1rem);
-  position: absolute;
-  inset: 0 auto auto 0;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: 0;
+.immersive .body-detail:focus, #view-title:focus:not(:focus-visible) { outline: none; }
+.immersive .body-panel:focus-visible { outline-offset: -2px; }
+.immersive .body-detail .hero-title {
+  color: #f1f5fa;
+  font-size: clamp(1.05rem, 2.45vw, 2.4rem);
+  letter-spacing: .09em;
+  line-height: 1.18;
+  text-wrap: pretty;
+  text-shadow: 0 3px 20px #05070d;
 }
-.immersive .trajectory-card {
-  position: absolute;
-  inline-size: clamp(11.25rem, 19.5vw, 15.5rem);
-  bottom: calc(var(--orbit-radius) * -.23);
-}
-.immersive .trajectory-card:nth-child(1) { right: calc(var(--orbit-radius) + 1.5rem); }
-.immersive .trajectory-card:nth-child(2) { left: calc(var(--orbit-radius) + 1.5rem); }
-.immersive .trajectory-card:nth-child(3) {
-  bottom: auto;
-  top: var(--stack-offset);
-  inline-size: min(27rem, 42vw);
-  translate: -50% 0;
-}
-.immersive:not([data-flight]) .trajectory-card { pointer-events: auto; }
-.immersive .trajectory-cards:focus-visible .trajectory-card { outline: 1px solid #bed4ff; outline-offset: 2px; }
+.immersive .body-notes .detail-id { color: #b6c4d5; font-size: .61rem; }
+.immersive .body-notes .body-meta { font-size: .71rem; }
 .immersive .earth-control:focus-visible {
   top: 13%;
   right: 6%;
@@ -223,8 +204,10 @@ html:not(.immersive) #sector-markers { order: -2; }
   border: 0;
   font: .72rem/1.2 var(--mono);
 }
-.immersive[data-flight] :is(.body-marker, .landmark, .body-notes, .trajectory-cards) { pointer-events: none; }
-.immersive[data-flight]:not([data-flight-landing]) :is(.body-marker, .landmark, .body-detail) { opacity: 0; transition: none; }
+.immersive[data-flight] :is(.body-marker, .landmark, .body-panel) { pointer-events: none; }
+.immersive[data-flight]:not([data-flight-landing]) :is(.body-marker, .landmark),
+.immersive[data-flight]:not([data-flight-landing], [data-body-switch]) .body-detail,
+.immersive[data-body-switch] .body-marker { opacity: 0; transition: none; }
 
 .compass {
   position: absolute;
@@ -232,12 +215,12 @@ html:not(.immersive) #sector-markers { order: -2; }
   bottom: max(11.8vh, 5rem);
   left: clamp(2.3rem, 5.2vw, 5.5rem);
   width: 10.3rem;
-  height: 6.6rem;
   background: linear-gradient(125deg, #0a1224de, #080f1c47);
   border: 1px solid #8eabc742;
-  padding: .5rem .57rem;
+  border-radius: .6rem;
   color: #c6d5e0;
 }
+.compass-chart { position: relative; height: 6.55rem; padding: .5rem .57rem; }
 .compass-title {
   display: flex;
   align-items: center;
@@ -249,7 +232,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 }
 .compass-title span:first-child { width: .29rem; height: .29rem; background: var(--sector-color); transform: rotate(45deg); }
 #compass-position { color: var(--sector-color); margin-left: auto; }
-.compass > svg { position: absolute; inset: 1.28rem 0 0; width: 100%; height: auto; opacity: .47; pointer-events: none; }
+.compass-chart > svg { position: absolute; inset: 1.28rem 0 0; width: 100%; height: auto; opacity: .47; pointer-events: none; }
 .compass a {
   position: absolute;
   display: grid;
@@ -295,6 +278,16 @@ html:not(.immersive) #sector-markers { order: -2; }
   background: var(--sector-color);
 }
 .compass a[aria-current] span:first-child { box-shadow: 0 0 0 3px #89f0de48, 0 0 14px #7bede89e; }
+.compass-bodies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: .13rem .38rem;
+  border-top: 1px solid #8eabc729;
+}
+.compass-bodies a { position: relative; transform: none; }
+.compass-bodies a span:first-child { border-radius: .22rem; }
 
 #view-instructions {
   position: absolute;
@@ -319,7 +312,7 @@ html:not(.immersive) #sector-markers { order: -2; }
   text-transform: uppercase;
   letter-spacing: .13em;
 }
-.intro-skip span { color: var(--cyan); }
+.intro-skip [aria-hidden] { color: var(--cyan); }
 .intro-skip:is(:hover, :focus-visible) { color: var(--cyan); }
 
 @media (max-width: 719px), (max-aspect-ratio: 94 / 100) {
@@ -328,7 +321,6 @@ html:not(.immersive) #sector-markers { order: -2; }
     inset: auto auto max(4.5rem, env(safe-area-inset-bottom) + 4rem) 50%;
     translate: -50% 0;
     width: 10.3rem;
-    height: 6.6rem;
     background: #0b1425f2;
     visibility: hidden;
   }
@@ -338,38 +330,50 @@ html:not(.immersive) #sector-markers { order: -2; }
   .immersive .body-marker .marker-code { font-size: .55rem; margin-top: .26rem; }
   .immersive .is-neighbor { max-width: 24vw; }
   .immersive .is-neighbor .marker-name { font-size: .53rem; }
-  .immersive .body-detail .hero-title { font-size: clamp(.7rem, min(4.65vw, var(--hero-size)), 1.25rem); }
-  .immersive .body-copy { font-size: .83rem; }
-  #view-instructions { inset: auto 0 max(.1rem, env(safe-area-inset-bottom)); font-size: .52rem; }
-}
-
-@media (max-width: 860px), (max-aspect-ratio: 94 / 100), (max-height: 640px) {
-  .immersive .trajectory-cards {
-    top: var(--stack-offset);
-    inline-size: min(27rem, calc(100vw - 2.5rem));
-    block-size: auto;
-    max-block-size: max(4.5rem, calc(var(--panel-room) - var(--stack-offset)));
-    translate: -50% 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    touch-action: pan-y;
-    padding: .22rem;
+  .immersive .body-detail {
+    display: block;
+    align-content: start;
+    inset: var(--body-stage-bottom) 0 calc(100dvh - var(--footer-top));
+    padding: 0;
   }
-  .immersive:not([data-flight]) .trajectory-cards { pointer-events: auto; }
-  .immersive .trajectory-card:nth-child(n) { position: relative; inset: auto; inline-size: auto; translate: none; }
+  .immersive .body-panel {
+    width: min(100%, 34rem);
+    max-height: 100%;
+    margin-inline: auto;
+    padding: .8rem 1.05rem 1.25rem;
+  }
+  .immersive .body-detail .hero-title { font-size: clamp(1.05rem, 4.8vw, 1.8rem); margin-block: .4rem .55rem; }
+  .body-cards { gap: .55rem; margin-top: .75rem; }
+  .body-card { padding: .75rem .92rem; }
+  .body-card p { font-size: .83rem; }
+  #view-instructions { inset: auto 0 max(.1rem, env(safe-area-inset-bottom)); font-size: .52rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .immersive :is(.body-marker, .landmark, .body-detail) { transition: opacity .14s ease, color .14s ease; }
-  .immersive:is(:not([data-flight]), [data-flight-landing]) .trajectory-card {
-    animation: card-arrival .29s cubic-bezier(.18, .70, .29, 1) both;
+  .immersive:is(:not([data-flight]), [data-flight-landing]) .body-detail:not([data-leaving]) .body-card {
+    animation: card-arrival .26s cubic-bezier(.18, .70, .29, 1) both;
+    animation-delay: calc(var(--card-order, 0) * 55ms);
   }
-  .immersive .trajectory-card:nth-child(2) { animation-delay: .065s; }
-  .immersive .trajectory-card:nth-child(3) { animation-delay: .13s; }
+  .immersive .body-card:nth-child(2) { --card-order: 1; }
+  .immersive .body-card:nth-child(3) { --card-order: 2; }
+  .immersive[data-body-switch] .body-detail:not([data-leaving]) .body-card {
+    animation: card-arrival .33s cubic-bezier(.19, .74, .24, 1) both;
+    animation-delay: calc(164ms + var(--card-order, 0) * 48ms);
+  }
+  .immersive[data-body-switch] .body-detail:not([data-leaving]) .body-notes {
+    animation: card-arrival .31s cubic-bezier(.19, .74, .24, 1) 130ms both;
+  }
+  .immersive[data-body-switch] [data-leaving] .body-panel {
+    animation: card-departure .22s ease-in both;
+  }
   @keyframes card-arrival {
-    from { opacity: 0; transform: translateY(7px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(16px) scale(.99); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes card-departure {
+    70% { opacity: .14; }
+    to { opacity: 0; transform: translateY(-17px) scale(.985); }
   }
   .scene-loading:not([data-renderer]) .loading-dust {
     display: block;
