@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
-import { createGlobePass } from "./globe-gl.js?v=4";
+import { createGlobePass } from "./globe-gl.js?v=5";
 import { sectors } from "./content.mjs?v=2";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=7";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, light, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=8";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
@@ -30,7 +30,7 @@ const atmosphereScale = 1.14;
 const homeFov = 42;
 const introDuration = 1120;
 const decayTime = .245;
-const resetDuration = 1;
+const resetDuration = .20;
 const rest = new T.Quaternion();
 const emptyTitle = [-1e4, -1e4, 1, 1];
 
@@ -153,7 +153,8 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     grab.add(spin);
     const opacity = uniform(1);
     const surfaceUniforms = { uTint: uniform(tint(color)), uLight: uniform(lightVector), uEmphasis: opacity };
-    const cloudUniforms = { ...surfaceUniforms, uViewport: state.viewport, uRadius: uniform(1), uBudget: uniform(1) };
+    const cloudUniforms = { ...surfaceUniforms, uViewport: state.viewport, uIntro: state.intro,
+      uSeed: uniform((index * 3 + i + 1) * .1031), uRadius: uniform(1), uBudget: uniform(1) };
     const count = state.compact ? 3100 : 5100;
     const cloud = pointCloud(723 + index * 3529 + i * 143, count, cloudUniforms);
     cloud.renderOrder = 2;
@@ -189,7 +190,7 @@ const blendOver = (dt, seconds) => 1 - Math.exp(-dt / seconds);
 const angleDelta = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 export function createUniverse(canvas, gl, options) {
-  const { compact, measureHome, onFrame, onFlightStart, onFlightEnd, onIntroEnd } = options;
+  const { compact, measureHome, onFrame, onFlightStart, onFlightEnd, onIntroStart, onIntroEnd } = options;
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false, powerPreference: "high-performance" });
   renderer.autoClear = false;
   const scene = new T.Scene();
@@ -198,7 +199,7 @@ export function createUniverse(canvas, gl, options) {
   const sphere = new T.SphereGeometry(1, 48, 32);
   const corePlane = new T.PlaneGeometry(5.1, 5.1);
   const whorlPlane = new T.PlaneGeometry(galaxyRadius * 3.04, galaxyRadius * 3.04);
-  const state = { dpr: uniform(1), viewport: uniform(new T.Vector2()), texture: uniform(null), compact };
+  const state = { dpr: uniform(1), viewport: uniform(new T.Vector2()), texture: uniform(null), intro: uniform(1), compact };
   const globe = createGlobePass(gl, compact);
   const earth = { kind: "earth", id: "earth", anchor: new T.Group(), size: 1, turn: turnState(), screen: {} };
   scene.add(earth.anchor);
@@ -220,7 +221,7 @@ export function createUniverse(canvas, gl, options) {
   let width, height, portrait, headerBottom, footerTop, bodyStageBottom, bodySplit;
   let route, flight, bodySwitch, frame, lastTime;
   let globeAwake, moving = true, reduced = false, disposed = false, fov = homeFov;
-  let introStart, activeGalaxy, selectedBody, halo = 1, density = 1, pointer, hot, inertia;
+  let introStart, introPrimed, activeGalaxy, selectedBody, halo = 1, density = 1, pointer, hot, inertia;
   let hasFirstFrame = false;
 
   new T.TextureLoader().load(new URL("./celestial/whorl.webp", import.meta.url).href, texture => {
@@ -310,10 +311,14 @@ export function createUniverse(canvas, gl, options) {
     }
     if (turn.resetElapsed !== undefined) {
       turn.resetElapsed += dt;
-      const reset = smoothstep(turn.resetElapsed, 0, resetDuration);
-      turn.rotation.slerpQuaternions(turn.resetFrom, rest, reset);
-      if (reset === 1) turn.resetElapsed = undefined;
-      else inertia = true;
+      const progress = Math.min(1, turn.resetElapsed / resetDuration);
+      if (progress === 1) {
+        turn.rotation.identity();
+        turn.resetElapsed = undefined;
+      } else {
+        turn.rotation.slerpQuaternions(turn.resetFrom, rest, 1 - (1 - progress) ** 3);
+        inertia = true;
+      }
     }
     if (turn.held || coasting) turn.blend = 0;
     else if (moving) {
@@ -389,7 +394,10 @@ export function createUniverse(canvas, gl, options) {
           .multiply(spinRotation.setFromAxisAngle(localY, body.turn.phase * (.30 + body.i * .10)));
         body.opacity.value = visibility * lerp(.98 * reveal, 1, detail);
         body.opacity.value *= lerp(1, .79 + .21 * hero, bodyView);
-        body.anchor.visible = body.opacity.value > .008;
+        const formed = body.opacity.value > .008;
+        body.anchor.visible = formed || state.intro.value < 1;
+        body.surface.visible = body.aura.visible = formed;
+        if (body.ring) body.ring.visible = formed;
       }
     }
     scene.updateMatrixWorld(true);
@@ -496,8 +504,13 @@ export function createUniverse(canvas, gl, options) {
     frame = undefined;
     const dt = lastTime === undefined ? 0 : Math.min(.05, (now - lastTime) * .001);
     lastTime = now;
-    if (introStart === null) introStart = now;
-    const intro = introStart === undefined ? 1 : clamp((now - introStart) / introDuration, 0, 1);
+    if (introStart === null && introPrimed) {
+      introStart = now;
+      onIntroStart();
+    }
+    // Draw the scattered pose once before starting its clock, so first-use GPU work cannot skip its opening frames.
+    const intro = introStart === undefined ? 1 : introStart === null ? 0 : clamp((now - introStart) / introDuration, 0, 1);
+    state.intro.value = intro;
     if (intro === 1 && introStart !== undefined) skipIntro();
     const t = flight ? clamp((now - flight.start) / flight.duration, 0, 1) : 1;
     const p = easing(t);
@@ -542,12 +555,14 @@ export function createUniverse(canvas, gl, options) {
     globeAwake = globe.render({
       dt: dt ? dt * 1000 : 16, ...earth.screen, orientation: earthOrientation,
       fade: earth.screen.visible ? halo : 0, density, intro, playing: moving,
-      reduced, pointer: flight || bodySwitch || pointer?.label ? undefined : pointer,
+      reduced, pointer: intro < 1 || flight || bodySwitch || pointer?.label ? undefined : pointer,
+      trails: earth.turn.resetElapsed === undefined,
       title: (flight || activeGalaxy) ? emptyTitle : homeMeasure.title,
       quality: !flight && !activeGalaxy,
     }) || globeAwake;
     renderer.resetState();
     renderer.render(scene, camera);
+    if (introStart === null) introPrimed = true;
     onFrame(project, width, height, Boolean(flight), t > .72, hot?.id, hasFirstFrame);
     hasFirstFrame = true;
     if (landed || switchLanded) onFlightEnd();
@@ -602,6 +617,7 @@ export function createUniverse(canvas, gl, options) {
 
   function startIntro() {
     if (!reduced) {
+      introPrimed = false;
       introStart = null;
       request();
     }

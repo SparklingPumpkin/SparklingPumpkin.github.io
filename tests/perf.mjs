@@ -37,6 +37,19 @@ try {
         };
         requestAnimationFrame(tick);
       });
+      window.introTiming = new Promise(resolve => {
+        const times = [];
+        const tick = time => {
+          if (document.documentElement?.hasAttribute("data-intro-running")) times.push(time);
+          else if (times.length) {
+            times.push(time);
+            resolve({ elapsedMs: round(time - times[0]), ...measure(times, times[0], time) });
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
       window.flightResults = [];
       addEventListener("atlasflightstart", event => {
         const times = [];
@@ -63,6 +76,7 @@ try {
         gpu: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : "WebGL 2" };
     });
     await page.waitForSelector("html:not([data-intro])", { state: "attached" });
+    const intro = await page.evaluate(() => window.introTiming);
     const idle = await page.evaluate(() => window.measureIdle());
     const plan = [
       ["universe-to-galaxy", '[data-marker="research"]'],
@@ -84,7 +98,7 @@ try {
     }
     const flights = (await page.evaluate(() => flightResults)).map((flight, index) => ({ direction: plan[index][0], ...flight }));
     const cardsIdle = await page.evaluate(() => window.measureIdle());
-    console.log(JSON.stringify({ label, browser: browser.version(), ready, idle, cardsIdle, flights }));
+    console.log(JSON.stringify({ label, browser: browser.version(), ready, intro, idle, cardsIdle, flights }));
     await context.close();
   }
 } finally {

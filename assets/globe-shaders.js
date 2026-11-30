@@ -1,6 +1,7 @@
 // GLSL for the home globe. Light comes from the upper left, matching the
 // original 2D renderer's shading term.
 import { FULLSCREEN_VERTEX, QUAD_VERTEX, NOISE } from "./gl-core.js?v=3";
+import { GATHER } from "./gather-shader.js?v=1";
 
 const COLORS = `
 const vec3 CYAN = vec3(0.435, 0.953, 0.902);
@@ -25,6 +26,7 @@ uniform vec4 uTitle;
 out vec3 vColor;
 out float vFlare;
 ${COLORS}
+${GATHER}
 void main() {
   vec3 p = uRot * aPos;
   float east = p.x, north = p.y, depth = p.z;
@@ -32,13 +34,11 @@ void main() {
   float strength = aInfo.x, seed = aInfo.y, coast = aInfo.z, kind = aInfo.w;
   vec2 screen = uCenter + vec2(east, -north) * uRadius;
 
-  float k = 1.0;
+  float age = 1.0, dust = 0.0;
   if (uIntro < 1.0) {
-    float delay = (0.5 - aPos.y * 0.5) * 0.23 + seed * 0.15;
-    k = clamp((uIntro - delay) / 0.62, 0.0, 1.0);
-    float angle = seed * 43.98 + aPos.x * 3.1;
-    vec2 drift = vec2(cos(angle), sin(angle)) * uRadius * (0.25 + 2.5 * fract(seed * 13.7));
-    screen += drift * pow(1.0 - k, 2.7);
+    vec3 grain = dustSeed(seed);
+    screen = gatherPosition(screen, uViewport, grain, uIntro, age);
+    dust = step(.67, grain.z) * mix(.26, .53, grain.x);
   }
 
   // Pointer brushes the dust aside within ~60 px.
@@ -47,7 +47,8 @@ void main() {
   float push = uPointer.z * pow(max(0.0, 1.0 - distance / 60.0), 2.0);
   screen += away / max(distance, 1.0) * push * 9.0;
 
-  float visible = smoothstep(-0.02, 0.1, depth) * mix(0.23 * step(0.68, seed), 1.0, smoothstep(0.0, 0.55, k));
+  float visible = smoothstep(-0.02, 0.1, depth);
+  float gathered = smoothstep(.22, .78, age);
   float fresnel = 1.0 - depth;
   float dark = 1.0 - smoothstep(0.03, 0.22, light);
   float brightness;
@@ -66,7 +67,7 @@ void main() {
   } else {
     float keep = kind > 1.5 ? 0.72 : 0.36;
     visible *= mix(1.0, step(seed, keep), dark);
-    float shimmer = 0.92 + 0.08 * sin(uTime * (0.6 + seed * 1.3) + seed * 61.0);
+    float shimmer = 1.0 - .08 * smoothstep(.76, 1.0, uIntro) * (1.0 - sin(uTime * (0.6 + seed * 1.3) + seed * 61.0));
     float grain = 0.62 + 0.76 * pow(fract(seed * 17.13), 1.6);
     brightness = strength * (0.5 + 0.9 * light) * grain * shimmer * (0.34 + 0.66 * smoothstep(0.0, 0.6, depth)) + push * 0.9;
     float hot = smoothstep(0.55, 1.0, brightness) * (0.5 + 0.5 * coast);
@@ -80,9 +81,16 @@ void main() {
   // Keep "Distill the World" legible over the brightest land.
   vec2 title = (screen - uTitle.xy) / max(uTitle.zw, vec2(1.0));
   color *= mix(1.0, 0.55, 1.0 - smoothstep(0.55, 1.0, length(title)));
-  vColor = color * visible * uAlpha;
+  vec3 dustColor = mix(ICE, CYAN, fract(seed * 7.3)) * (.36 + .66 * strength);
+  vColor = mix(dustColor * dust, color * visible, gathered) * uAlpha;
+  vFlare *= gathered;
   size *= uScale * (1.0 + vFlare * 2.2);
-  gl_PointSize = visible > 0.001 ? size * uDpr : 0.0;
+  size = max(size, 2.8 * (1.0 - smoothstep(.42,.93,age)));
+  gl_PointSize = size * uDpr;
+  if (max(vColor.r, max(vColor.g, vColor.b)) < .001) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    return;
+  }
   gl_Position = vec4(screen / uViewport * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`, `
 in vec3 vColor;
@@ -94,7 +102,7 @@ void main() {
   float core = exp(-d * mix(2.2, 14.0, vFlare));
   float rays = (max(0.0, 1.0 - abs(c.x) * 14.0) * (1.0 - abs(c.y)) +
                 max(0.0, 1.0 - abs(c.y) * 14.0) * (1.0 - abs(c.x))) * 0.55 * vFlare;
-  float value = (core + rays) * step(d, 1.0);
+  float value = (core + rays) * (1.0 - smoothstep(.72, 1.0, d));
   outColor = vec4(vColor * value, 0.0);
 }`];
 

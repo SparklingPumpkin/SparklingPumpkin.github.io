@@ -75,9 +75,9 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=7">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=6">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=8" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=8">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=7">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=9" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${escape(title)}</title>
 </head>
 <body>
@@ -95,7 +95,6 @@ ${profiles.map(([label, url]) => `        <a class="draw-link" href="${escape(ur
       </nav>
       <nav class="language-switch" ${label("language")}>
         <a href="${staticDestination(sector, null, "en")}" hreflang="en" data-language="en" ${label("toEnglish")}${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
-        <span aria-hidden="true">/</span>
         <a href="${staticDestination(sector, null, "zh")}" hreflang="zh-CN" data-language="zh" ${label("toChinese")}${lang === "zh" ? ' aria-current="true"' : ""}>中</a>
       </nav>
     </div>

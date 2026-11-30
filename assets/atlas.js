@@ -25,6 +25,7 @@ const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
 const heroTitles = new Map([...main.querySelectorAll(".body-detail")].map(article => [article.id, article.querySelector(".planet-title")]));
+const languageControl = document.querySelector(".language-switch");
 const languages = [...document.querySelectorAll("[data-language]")];
 const routeLinks = [...document.querySelectorAll("[data-destination]")];
 
@@ -44,6 +45,8 @@ let lang, copy, languageQuery, leaving;
 let activeMarkers = [];
 let paused = false;
 let previousHot;
+let languageSwap;
+const languageMotion = new Set();
 const dragThreshold = 5;
 const velocityWindow = 80;
 
@@ -152,6 +155,87 @@ function updateLanguage(next) {
   }
 }
 
+function stopLanguageMotion(commit = false) {
+  const pending = languageSwap;
+  languageSwap = undefined;
+  for (const animation of languageMotion) animation.cancel();
+  languageMotion.clear();
+  if (commit) pending?.commit();
+  delete languageControl.dataset.pendingLanguage;
+}
+
+function languageText() {
+  return [...document.querySelectorAll([
+    ".identity :is(.brand, .intro)", "#home-title", ".globe-hint", ".galaxy-label > span",
+    ".body-marker > span", ".landmark", ".planet-title .hero-title", ".body-notes > p",
+    ".body-card > :is(h4, p, a)", ".compass-title", ".site-footer [data-credits] .link-text", "#view-instructions",
+  ].join(","))].filter(element => {
+    const box = element.getBoundingClientRect();
+    const panel = element.closest(".body-panel")?.getBoundingClientRect();
+    return box.width && box.height && box.bottom > (panel?.top ?? 0) && box.top < (panel?.bottom ?? innerHeight) &&
+      getComputedStyle(element).visibility === "visible" && !element.closest(".is-dismissed");
+  });
+}
+
+function animateCopy(element, id, keyframes, timing) {
+  const animation = element.animate(keyframes, timing);
+  animation.id = id;
+  languageMotion.add(animation);
+  if (timing.fill !== "forwards") animation.onfinish = () => languageMotion.delete(animation);
+  return animation.finished;
+}
+
+function chooseLanguage(next) {
+  if (languageSwap?.next === next) return;
+  stopLanguageMotion();
+  const commit = () => {
+    languageQuery = next;
+    storedLanguage(next);
+    const url = new URL(location.href);
+    url.searchParams.set("lang", next);
+    history.replaceState(history.state, "", url);
+    if (lang !== next) updateLanguage(next);
+    else syncLinks();
+  };
+  if (reduce.matches || !renderer || !languageControl.animate || next === lang ||
+      root.hasAttribute("data-flight") || root.hasAttribute("data-intro")) {
+    commit();
+    return;
+  }
+  const pending = languageSwap = { next, commit };
+  languageControl.dataset.pendingLanguage = next;
+  const exits = languageText().map(element => animateCopy(element, "locale-out",
+    [{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(3px)" }],
+    { duration: 86, easing: "ease-in", fill: "forwards" }));
+  Promise.all(exits).then(() => {
+    if (languageSwap !== pending) return;
+    const sizes = route.body ? [...document.getElementById(route.body.id).querySelectorAll(".body-panel, .body-notes, .body-card")]
+      .map(element => [element, element.getBoundingClientRect().height]) : [];
+    stopLanguageMotion(true);
+    const updates = sizes.map(([element, start]) => [element, start, element.getBoundingClientRect().height]);
+    languageText().forEach((element, index) => {
+      const rise = getComputedStyle(element).translate === "none";
+      animateCopy(element, "locale-in", [
+        { opacity: 0, filter: "blur(3px)", ...(rise && { translate: "0 5px" }) },
+        { opacity: 1, filter: "blur(0px)", ...(rise && { translate: "0 0" }) },
+      ], { duration: 181, delay: Math.min(42, index * 6), easing: "cubic-bezier(.19,.73,.23,1)", fill: "backwards" })
+        .catch(ignoreAnimationCancellation);
+    });
+    for (const [element, start, end] of updates) {
+      if (Math.abs(start - end) < .5) continue;
+      animateCopy(element, "locale-size", [{ height: `${start}px` }, { height: `${end}px` }],
+        { duration: 214, easing: "cubic-bezier(.19,.73,.23,1)", fill: "backwards" }).catch(ignoreAnimationCancellation);
+    }
+  }).catch(ignoreAnimationCancellation);
+}
+
+function ignoreAnimationCancellation(error) {
+  if (error.name !== "AbortError") {
+    stopLanguageMotion(true);
+    console.error("Could not animate the language switch.", error);
+  }
+}
+
 function reflectCopy() {
   const { sector, body } = route;
   const metadata = pageMetadata(lang, sector, body);
@@ -212,6 +296,7 @@ function reflectRoute(focusHeading) {
 
 function move(next, { replace = false, focusHeading = true } = {}) {
   if (routeKey(next) === routeKey(route)) return;
+  stopLanguageMotion(true);
   const state = { atlasPrevious: replace ? history.state?.atlasPrevious : routeKey(route) };
   history[replace ? "replaceState" : "pushState"](state, "", urlFor(next));
   activate(next, focusHeading);
@@ -272,6 +357,7 @@ function endFlight() {
 
 function endIntro() {
   delete root.dataset.intro;
+  delete root.dataset.introRunning;
   introSkip.hidden = true;
   sectorMarkers.inert = Boolean(route.sector);
   if (document.activeElement === introSkip) homeTitle.focus({ preventScroll: true });
@@ -365,12 +451,7 @@ function onClick(event) {
   const nextLanguage = link.dataset.language;
   if (nextLanguage) {
     event.preventDefault();
-    languageQuery = nextLanguage;
-    storedLanguage(nextLanguage);
-    const url = new URL(location.href);
-    url.searchParams.set("lang", nextLanguage);
-    history.replaceState(history.state, "", url);
-    updateLanguage(nextLanguage);
+    chooseLanguage(nextLanguage);
     return;
   }
   if (!renderer) return;
@@ -420,7 +501,10 @@ function addControls() {
     if (open && event.detail === 0) map.querySelector(".compass-chart [aria-current]")?.focus();
   });
   smallMap.addEventListener("change", () => { if (renderer) { reflectMap(); reflectCopy(); } });
-  reduce.addEventListener("change", () => { if (renderer) syncMotion(); });
+  reduce.addEventListener("change", () => {
+    if (reduce.matches) stopLanguageMotion(true);
+    if (renderer) syncMotion();
+  });
 
   canvas.addEventListener("pointerdown", event => {
     if (!renderer || pointer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
@@ -579,6 +663,7 @@ async function boot() {
   updateLanguage(languageFromURL());
   document.addEventListener("click", onClick);
   addEventListener("popstate", () => {
+    stopLanguageMotion();
     const nextLanguage = languageFromURL();
     const nextRoute = readRoute();
     if (renderer) activate(nextRoute, true);
@@ -592,10 +677,11 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=8");
+    const { createUniverse } = await import("./atlas-scene.js?v=9");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
-      onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,
+      onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
+      onIntroStart: () => { root.dataset.introRunning = ""; }, onIntroEnd: endIntro,
     });
     canvas.addEventListener("webglcontextlost", () => showFallback(), { once: true });
     route = readRoute();

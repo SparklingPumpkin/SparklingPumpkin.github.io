@@ -1,6 +1,6 @@
 // The original globe and sky shaders, drawn on the shared universe canvas.
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=3";
-import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=6";
+import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=7";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
 import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=3";
 import { Matrix3, Matrix4, Quaternion, Vector3 } from "./vendor/three.module.min.js";
@@ -260,9 +260,9 @@ export function createGlobePass(gl, compact) {
     return Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
   }
 
-  function render({ dt, x: cx, y: cy, r, orientation, fade, density = 1, intro = 1, playing, reduced, pointer, title, quality }) {
+  function render({ dt, x: cx, y: cy, r, orientation, fade, density = 1, intro = 1, playing, reduced, pointer, trails, title, quality }) {
     if (playing) clock += dt / 1000;
-    if (hasOrientation && !reduced) {
+    if (hasOrientation && !reduced && trails) {
       delta.copy(previous).invert().premultiply(orientation);
       trailAxis.set(delta.x, delta.y, delta.z);
       const length = trailAxis.length();

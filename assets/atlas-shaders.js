@@ -1,3 +1,5 @@
+import { GATHER } from "./gather-shader.js?v=1";
+
 export const surfaceVertex = `
   varying vec3 vLocal;
   varying vec3 vNormal;
@@ -30,16 +32,17 @@ export const cloudVertex = `
   attribute vec3 center, grain;
   uniform vec3 uTint, uLight;
   uniform vec2 uViewport;
-  uniform float uEmphasis, uRadius, uBudget;
+  uniform float uEmphasis, uRadius, uBudget, uIntro, uSeed;
   varying vec3 vColor;
   varying float vAlpha;
   varying vec2 vPoint;
+  ${GATHER}
   void main() {
     vec4 world = modelMatrix * vec4(center, 1.);
     vec4 mv = viewMatrix * world;
     vec3 n = normalize(mat3(modelMatrix) * center);
     float facing = dot(n, normalize(cameraPosition - world.xyz));
-    if (facing <= .035 || grain.z >= 1.15 * uBudget) {
+    if ((uIntro >= 1. && facing <= .035) || grain.z >= 1.15 * uBudget) {
       gl_Position = vec4(2.,2.,2.,1.);
       return;
     }
@@ -50,9 +53,19 @@ export const cloudVertex = `
     // Keep the entire footprint above four CSS pixels; fade instead of shrinking below it.
     float size = clamp(projected, 4.6, 6.7);
     float energy = mix(.57, 1., smoothstep(.6, 3., projected));
-    vAlpha = grain.x * (.47 + day * .84) * energy * lod * uEmphasis * smoothstep(.035,.31,facing);
     vPoint = position.xy;
     vec4 clip = projectionMatrix * mv;
+    float gathered = 1.;
+    if (uIntro < 1.) {
+      vec3 seed = dustSeed(fract(grain.z * .6180339 + uSeed));
+      vec2 screen = (clip.xy / clip.w * vec2(.5, -.5) + .5) * uViewport;
+      float age;
+      screen = gatherPosition(screen, uViewport, seed, uIntro, age);
+      clip.xy = (screen / uViewport - .5) * vec2(2., -2.) * clip.w;
+      gathered = smoothstep(.27, .8, age);
+    }
+    float surface = (.47 + day * .84) * energy * uEmphasis * smoothstep(.035,.31,facing);
+    vAlpha = grain.x * lod * mix(.52, surface, gathered);
     // Pad the sprite forward before expanding it so the solid sphere does not clip its soft edges.
     mv.z += clip.w * size / (uViewport.y * projectionMatrix[1][1]);
     vec4 padded = projectionMatrix * mv;

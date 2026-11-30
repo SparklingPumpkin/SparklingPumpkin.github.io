@@ -392,6 +392,51 @@ test("language switches in place, localizes the whole view, and persists with qu
   assert.equal(await second.locator("html").getAttribute("lang"), "en");
 });
 
+test("language changes stagger the copy, glide the indicator and resize the cards without replacing the scene", async t => {
+  const { page } = await open(t, { viewport: { width: 393, height: 852 } });
+  await load(page, "/research/?focus=msr-3d&lang=en", "body", "research", "msr-3d");
+  const { frames, sameCanvas, duration } = await page.evaluate(() => new Promise(resolve => {
+    const control = document.querySelector(".language-switch");
+    const card = document.querySelector("#msr-3d .body-card");
+    const canvas = document.querySelector("canvas");
+    const started = performance.now(), frames = [];
+    const snapshot = () => ({
+      lang: document.documentElement.lang,
+      height: card.getBoundingClientRect().height,
+      stripe: getComputedStyle(control, "::before").translate,
+      motion: document.getAnimations().filter(animation => animation.id.startsWith("locale-"))
+        .map(animation => ({ id: animation.id, delay: animation.effect.getTiming().delay })),
+    });
+    const frame = () => {
+      const sample = snapshot();
+      frames.push(sample);
+      if (sample.lang === "zh-CN" && !sample.motion.length) {
+        resolve({ frames, duration: performance.now() - started, sameCanvas: document.querySelector("canvas") === canvas });
+      } else if (performance.now() - started > 1500) throw new Error("The language transition did not finish");
+      else requestAnimationFrame(frame);
+    };
+    frames.push(snapshot());
+    control.querySelector('[data-language="zh"]').click();
+    requestAnimationFrame(frame);
+  }));
+  assert.ok(sameCanvas && duration > 250 && duration < 440, `Language switch took ${duration.toFixed(1)} ms`);
+  assert.ok(frames.some(frame => frame.lang === "en" && frame.motion.some(animation => animation.id === "locale-out")));
+  assert.ok(frames.some(frame => frame.lang === "zh-CN" && new Set(frame.motion.filter(animation =>
+    animation.id === "locale-in").map(animation => animation.delay)).size > 2));
+  const start = frames[0].height, end = frames.at(-1).height;
+  assert.ok(Math.abs(start - end) > 5 && frames.some(frame => frame.motion.some(animation => animation.id === "locale-size") &&
+    frame.height > Math.min(start, end) + 1 && frame.height < Math.max(start, end) - 1));
+  assert.equal(frames.at(-1).stripe, "100%");
+  assert.ok(frames.some(frame => frame.stripe !== "none" && frame.stripe !== "100%"));
+  await expectRoute(page, "/research/?focus=msr-3d&lang=zh", "body", "research", "msr-3d");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const instantaneous = await page.evaluate(() => {
+    document.querySelector('[data-language="en"]').click();
+    return document.documentElement.lang === "en" && !document.getAnimations().some(animation => animation.id.startsWith("locale-"));
+  });
+  assert.equal(instantaneous, true);
+});
+
 async function exposeScene(page) {
   await page.route("**/assets/atlas-scene.js?*", async request => {
     const response = await request.fetch();
@@ -406,6 +451,7 @@ async function exposeScene(page) {
       return { front: point.toArray(), x: group ? (projected.x / 2 + .5) * width : screen.x + projected.x * screen.r,
         y: group ? (.5 - projected.y / 2) * height : screen.y - projected.y * screen.r,
         phase: turn.phase, velocity, quaternion: turn.rotation.toArray(), at: performance.now(),
+        resetElapsed: turn.resetElapsed, held: turn.held,
         spinAxis: new T.Vector3(0, 1, 0).applyQuaternion(orientation).toArray() };
     },
     testDisc(id) {
@@ -439,6 +485,28 @@ async function exposeScene(page) {
           cloud.visible = true;
           testRead = undefined;
           resolve(light);
+        };
+        request();
+      });
+    },
+    testIntroField(time) {
+      testIntroTime = time;
+      return new Promise(resolve => {
+        testRead = () => {
+          const w = canvas.width, h = canvas.height, pixels = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const corners = [];
+          for (const [left, bottom] of [[0,0], [.82,0], [0,.82], [.82,.82]]) {
+            let bright = 0;
+            for (let y = Math.floor(h * bottom); y < h * (bottom + .18); y++) {
+              for (let x = Math.floor(w * left); x < w * (left + .18); x++) {
+                if (pixels[(y * w + x) * 4 + 1] > 65) bright++;
+              }
+            }
+            corners.push(bright);
+          }
+          testIntroTime = testRead = undefined;
+          resolve(corners);
         };
         request();
       });
@@ -478,7 +546,9 @@ async function exposeScene(page) {
     const source = await response.text();
     assert.ok(source.includes("setRoute, setMotion, startIntro"));
     await request.fulfill({ response, body: source
-      .replace("let hasFirstFrame", "let testRead; let hasFirstFrame")
+      .replace("let hasFirstFrame", "let testRead, testIntroTime; let hasFirstFrame")
+      .replace("const intro = introStart === undefined ? 1 : introStart === null ? 0 : clamp((now - introStart) / introDuration, 0, 1);",
+        "const intro = testIntroTime ?? (introStart === undefined ? 1 : introStart === null ? 0 : clamp((now - introStart) / introDuration, 0, 1));")
       .replace("renderer.render(scene, camera);", "renderer.render(scene, camera); testRead?.();")
       .replace("setRoute, setMotion, startIntro", `${hook} setRoute, setMotion, startIntro`) });
   });
@@ -491,6 +561,7 @@ async function exposeScene(page) {
       disc: (...args) => renderer.testDisc(...args),
       material: id => renderer.testMaterial(id),
       light: (...args) => renderer.testLight(...args),
+      introField: time => renderer.testIntroField(time),
       ring: (...args) => renderer.testRing(...args),
     };`;
     await request.fulfill({ response, body: await response.text() + hook });
@@ -687,6 +758,7 @@ test("the intro can be skipped and is absent with reduced motion", async t => {
   const { page } = await open(t);
   await load(page, "/", "universe");
   const skip = page.getByRole("button", { name: "Skip intro" });
+  assert.equal(await page.locator("#home-title").evaluate(title => getComputedStyle(title).opacity), "0");
   assert.equal(await skip.isVisible(), true);
   await skip.click();
   assert.equal(await page.locator("html").getAttribute("data-intro"), null);
@@ -697,6 +769,25 @@ test("the intro can be skipped and is absent with reduced motion", async t => {
   await load(reduced, "/", "universe");
   assert.equal(await reduced.locator("html").getAttribute("data-intro"), null);
   assert.equal(await reduced.getByRole("button", { name: "Skip intro" }).isVisible(), false);
+});
+
+test("the intro scatters luminous points into all four corners before gathering on wide and portrait screens", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/", "universe");
+  for (const [width, height] of [[1680, 720], [393, 852]]) {
+    await page.setViewportSize({ width, height });
+    await rendered(page);
+    const { initial, early, settled } = await page.evaluate(async () => ({
+      initial: await testAtlas.introField(0),
+      early: await testAtlas.introField(.24),
+      settled: await testAtlas.introField(1),
+    }));
+    for (let i = 0; i < initial.length; i++) {
+      assert.ok(initial[i] > settled[i] + 30 && early[i] - settled[i] < (initial[i] - settled[i]) * .35,
+        `${width}x${height} corner ${i}: ${JSON.stringify({ initial, early, settled })}`);
+    }
+  }
 });
 
 test("narrow phones keep vertical Earth drags separate from empty-sky scrolling", async t => {
@@ -854,12 +945,12 @@ test("grabs respect screen direction and radius without pointerdown jumps; relea
     const state = testAtlas.turn("msr-3d");
     return state.velocity === 0;
   });
-  await page.waitForFunction(phase => testAtlas.turn("msr-3d").phase > phase + .03, coast.phase);
+  await page.waitForFunction(phase => testAtlas.turn("msr-3d").phase > phase + .005, coast.phase);
   const resumed = await turn(page, id);
   assert.ok(axisGap(resumed.spinAxis, initial.spinAxis) > .05, "Spin resumes before the axis finishes settling");
 });
 
-test("Earth and a small body ease back to their original poles when rotation is paused or playing", async t => {
+test("Earth and a small body ease out to their original poles in about 200 ms, without overshoot", async t => {
   const { page } = await open(t);
   await exposeScene(page);
   for (const [path, id, level, sector] of [
@@ -876,23 +967,32 @@ test("Earth and a small body ease back to their original poles when rotation is 
     await rendered(page);
     assert.ok(axisGap((await turn(page, id)).spinAxis, initial.spinAxis) > .2);
     await page.waitForTimeout(115);
+    await page.evaluate(id => {
+      window.poleResetSamples = new Promise(resolve => {
+        const samples = [];
+        const frame = () => {
+          const sample = testAtlas.turn(id);
+          if (sample.held) { requestAnimationFrame(frame); return; }
+          samples.push(sample);
+          if (sample.resetElapsed === undefined) resolve(samples);
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      });
+    }, id);
     await page.mouse.up();
-    const start = await turn(page, id);
+    const samples = await page.evaluate(() => window.poleResetSamples);
+    const start = samples[0], end = samples.at(-1);
+    const gaps = samples.map(sample => axisGap(sample.spinAxis, initial.spinAxis));
     assert.equal(start.velocity, 0, "A stationary release should not coast");
-    assert.ok(axisGap(start.spinAxis, initial.spinAxis) > .2, "The reset must not jump to the original axis");
-    await page.waitForTimeout(420);
-    const midpoint = await turn(page, id);
-    const startGap = axisGap(start.spinAxis, initial.spinAxis);
-    const middleGap = axisGap(midpoint.spinAxis, initial.spinAxis);
-    assert.ok(middleGap > .05 && middleGap < startGap * .92, "The axis is between the grab and original poles");
-    if (id === "earth") assert.equal(midpoint.phase, start.phase);
-    else assert.ok(midpoint.phase > start.phase, "Ambient spin runs while the pole eases back");
-    await page.waitForFunction(({ id, original }) => {
-      const { spinAxis } = testAtlas.turn(id);
-      return Math.hypot(...spinAxis.map((value, i) => value - original[i])) < 1e-6;
-    }, { id, original: initial.spinAxis });
-    const elapsed = (await turn(page, id)).at - start.at;
-    assert.ok(elapsed > 770 && elapsed < 1375, `The ${id} pole took ${elapsed.toFixed(1)} ms to settle`);
+    assert.ok(gaps[0] > .2 && gaps.at(-1) < 1e-6, "The reset must reach the original axis without jumping");
+    assert.ok(gaps.every((gap, i) => !i || gap <= gaps[i - 1] + 1e-6), "The pole must not overshoot");
+    const middle = samples.findIndex(sample => sample.resetElapsed >= .075);
+    assert.ok(middle > 1 && gaps[middle] > 1e-4 && gaps[middle] < gaps[0] * .46, "The return should move fastest at the start");
+    if (id === "earth") assert.equal(end.phase, start.phase);
+    else assert.ok(end.phase > start.phase, "Ambient spin runs while the pole eases back");
+    const elapsed = end.at - start.at;
+    assert.ok(elapsed > 160 && elapsed < 272, `The ${id} pole took ${elapsed.toFixed(1)} ms to settle`);
   }
 });
 

@@ -440,6 +440,6 @@ html:not(.immersive) #sector-markers { order: -2; }
       radial-gradient(ellipse at center, #101a2d, var(--background) 78%);
   }
   .scene-loading:not(.immersive) .atlas-main { opacity: 0; }
-  [data-intro] :is(#home-title, .globe-hint, #sector-markers) { opacity: 0; pointer-events: none; }
   .immersive :is(#home-title, #sector-markers) { transition: opacity .20s ease-out; }
+  [data-intro] :is(#home-title, .globe-hint, #sector-markers) { opacity: 0; pointer-events: none; transition: none; }
 }
