@@ -130,20 +130,14 @@ body::after {
 .motion-toggle {
   display: inline-flex;
   align-items: center;
-  gap: .65rem;
-  max-width: 100%;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding: .35rem .75rem;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, .05);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: rgba(10, 16, 34, .18);
-  color: rgba(230, 237, 242, .56);
-  font: 400 .6875rem/1.2 var(--mono);
-  letter-spacing: .14em;
-  text-align: start;
-  text-transform: uppercase;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  color: rgba(230, 237, 242, .77);
 }
 
 .motion-toggle:hover:not(:disabled) { border-color: rgba(111, 243, 230, .35); color: var(--cyan); }
@@ -151,14 +145,14 @@ body::after {
 
 .motion-icon {
   flex: none;
-  width: .62rem;
-  height: .62rem;
-  border-left: .55rem solid currentColor;
-  border-block: .31rem solid transparent;
+  width: .68rem;
+  height: .78rem;
+  border-left: .66rem solid currentColor;
+  border-block: .39rem solid transparent;
 }
 
 [data-playing="true"] .motion-icon {
-  width: .47rem;
+  width: .58rem;
   border: 0;
   border-inline: 2px solid currentColor;
 }

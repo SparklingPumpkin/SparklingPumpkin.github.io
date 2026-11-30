@@ -1,8 +1,8 @@
 // The original globe and sky shaders, drawn on the shared universe canvas.
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
-import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=4";
+import { PARTICLES, BODY, SPRITES, STARS, NEBULA } from "./globe-shaders.js?v=5";
 import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
-import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=2";
+import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=3";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -257,7 +257,7 @@ export function createGlobePass(gl, compact) {
     return Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
   }
 
-  function render({ dt, x: cx, y: cy, r, yaw, pitch, fade, playing, reduced, pointer, title, quality }) {
+  function render({ dt, x: cx, y: cy, r, yaw, pitch, fade, density = 1, intro = 1, playing, reduced, pointer, title, quality }) {
     if (playing) clock += dt / 1000;
     let turn = yaw - (previousYaw ?? yaw);
     if (turn > Math.PI) turn -= Math.PI * 2;
@@ -283,7 +283,8 @@ export function createGlobePass(gl, compact) {
     gl.bindVertexArray(starVao);
     gl.drawArrays(gl.POINTS, 0, starCount);
 
-    const batch = buildSprites(cx, cy, r, yaw, pitch, fade, playing);
+    const batch = buildSprites(cx, cy, r, yaw, pitch, fade * smooth(.40, .9, intro) * smooth(.18, .75, density),
+      playing && density > .8 && intro === 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprites, 0, batch.total * SPRITE_FLOATS);
     const drawSprites = (first, count) => {
@@ -296,20 +297,22 @@ export function createGlobePass(gl, compact) {
 
     if (fade > 0) {
       gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      use(gl, programs.body, { uCenter: center, uHalf: r * 2.3, uViewport: viewport, uBody: fade, uAtmo: fade });
+      const sphere = fade * smooth(.18, .87, intro);
+      use(gl, programs.body, { uCenter: center, uHalf: r * 2.3, uViewport: viewport, uBody: sphere, uAtmo: sphere });
       gl.bindVertexArray(emptyVao);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.blendFunc(gl.ONE, gl.ONE);
-      const land = Math.round(globe.land * (r >= 80 || quality ? 1 : .55));
+      const land = Math.round(globe.land * density * (r >= 80 || quality ? 1 : .55));
       use(gl, programs.particles, { uTitle: title, uRot: rotationOf(yaw), uCenter: center, uRadius: r, uViewport: viewport, uDpr: dpr,
-        uIntro: 100, uPointer: [push.x, push.y, Math.max(0, push.value)], uAlpha: fade,
+        uIntro: intro, uPointer: [push.x, push.y, Math.max(0, push.value)], uAlpha: fade,
         uScale: clamp(r / 240, .62, 1) * (compact ? 1.12 : 1), uTime: clock });
       gl.bindVertexArray(particleVao);
-      gl.drawArrays(gl.POINTS, 0, globe.ocean + land);
+      gl.drawArrays(gl.POINTS, 0, Math.round(globe.ocean * density));
+      gl.drawArrays(gl.POINTS, globe.ocean, land);
       // Drag trails: ghost copies trail behind in proportion to angular speed.
       const trail = smooth(rotation * 3, rotation * 14, Math.abs(omega));
-      if (trail > .01 && !reduced) {
+      if (trail > .01 && !reduced && quality && intro === 1) {
         for (let ghost = 1; ghost <= 4; ghost++) {
           use(gl, programs.particles, { uRot: rotationOf(yaw - omega * ghost * 15), uAlpha: fade * trail * .34 * (1 - ghost / 5) });
           gl.drawArrays(gl.POINTS, globe.ocean, Math.round(land * .6));

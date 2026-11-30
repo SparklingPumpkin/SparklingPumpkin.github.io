@@ -14,14 +14,16 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css?v=17">
-  <link rel="stylesheet" href="/assets/atlas.css?v=2">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=1">
-  <script type="module" src="/assets/atlas.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/site.css?v=18">
+  <link rel="stylesheet" href="/assets/atlas.css?v=3">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=2">
+  <script>document.documentElement.classList.add("scene-loading");</script>
+  <script type="module" src="/assets/atlas.js?v=3" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>Distill the World — Jianan Fu</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="loading-dust" aria-hidden="true"></div>
   <canvas class="universe-canvas" hidden aria-hidden="true"></canvas>
   <header class="shell site-header">
     <div class="identity">
@@ -69,67 +71,66 @@
       <p class="eyebrow"><span aria-hidden="true"></span><span id="view-kicker">Celestial atlas / Portfolio</span></p>
       <h1 id="view-title" tabindex="-1">Distill the <em>World</em></h1>
       <p class="view-description" id="view-description">A spatial index of work, study &amp; other curiosities.</p>
-      <a id="zoom-out" hidden href="/">← <span>Universe</span></a>
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
-    <svg id="leaders" hidden aria-hidden="true" focusable="false"></svg>
-    <nav id="landmark-markers" hidden aria-label="Distant landmarks">
-      <a class="landmark" data-landmark="earth" href="/"><span>00</span> Earth</a>
-      <a class="landmark" data-landmark="research" href="/research/"><span>01</span> Research</a>
-      <a class="landmark" data-landmark="trajectory" href="/trajectory/"><span>02</span> Trajectory</a>
-      <a class="landmark" data-landmark="beyond-research" href="/beyond-research/"><span>03</span> Beyond Research</a>
-    </nav>
+    <a class="landmark" data-marker="earth" hidden href="/" aria-label="Return to Earth">Earth</a>
     <nav class="compass" id="star-map" hidden aria-label="Star map">
       <p class="compass-title"><span></span> Star map <span id="compass-position">00</span></p>
       <svg viewBox="0 0 164 83" fill="none" aria-hidden="true">
         <path d="M92 39 29 60 128 17 141 61 92 39 128 17M29 60 141 61" stroke="currentColor" stroke-dasharray="2 4"/>
         <circle cx="92" cy="39" r="13" stroke="currentColor" opacity=".47"/>
       </svg>
-      <a href="/" data-compass="home" aria-label="Universe"><span>00</span></a>
-      <a href="/research/" data-compass="research" aria-label="Research"><span>01</span></a>
-      <a href="/trajectory/" data-compass="trajectory" aria-label="Trajectory"><span>02</span></a>
-      <a href="/beyond-research/" data-compass="beyond-research" aria-label="Beyond Research"><span>03</span></a>
+      <a href="/" data-compass="home" aria-label="Universe"><span>00</span><span class="compass-name">Earth</span></a>
+      <a href="/research/" data-compass="research" aria-label="Research"><span>01</span><span class="compass-name">Research</span></a>
+      <a href="/trajectory/" data-compass="trajectory" aria-label="Trajectory"><span>02</span><span class="compass-name">Trajectory</span></a>
+      <a href="/beyond-research/" data-compass="beyond-research" aria-label="Beyond Research"><span>03</span><span class="compass-name">Beyond Research</span></a>
     </nav>
       <section class="atlas-sector" id="research" aria-labelledby="heading-research">
         <h2 class="fallback-heading" id="heading-research">Research</h2>
         <ol class="body-list" aria-label="Research bodies">
           <li data-object="msr-3d">
-            <a class="marker body-marker" data-marker="msr-3d" href="/research/?focus=msr-3d">
-              <span class="marker-code">01.01 / Primary</span>
+            <a class="marker body-marker" data-marker="msr-3d" href="/research/?focus=msr-3d" aria-label="MSR-3D">
               <span class="marker-name">MSR-3D</span>
+              <span class="marker-code" aria-hidden="true">01.01 / Primary</span>
             </a>
             <article class="body-detail" id="msr-3d" tabindex="-1" aria-labelledby="title-msr-3d">
-              <p class="detail-id">01.01 / Primary</p>
-              <h3 id="title-msr-3d">MSR-3D</h3>
-              <p class="body-meta">First author · NeurIPS 2026</p>
-              <p class="body-copy">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
-              <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
+              <h3 id="title-msr-3d">MSR-<em>3D</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">01.01 / Primary</p>
+                <p class="body-meta">First author · NeurIPS 2026</p>
+                <p class="body-copy">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+                <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/">Project page <span aria-hidden="true">↗</span></a>
+              </div>
             </article>
           </li>
           <li data-object="surface">
-            <a class="marker body-marker" data-marker="surface" href="/research/?focus=surface">
-              <span class="marker-code">01.02 / Surface</span>
-              <span class="marker-name">Surface Detail in 3D Graphics</span>
+            <a class="marker body-marker" data-marker="surface" href="/research/?focus=surface" aria-label="Surface Detail in 3D Graphics">
+              <span class="marker-name">Surface Detail</span>
+              <span class="marker-code" aria-hidden="true">01.02 / Surface</span>
             </a>
             <article class="body-detail" id="surface" tabindex="-1" aria-labelledby="title-surface">
-              <p class="detail-id">01.02 / Surface</p>
-              <h3 id="title-surface">Surface Detail in 3D Graphics</h3>
-              <p class="body-meta">Submitted to AAAI</p>
-              <p class="body-copy">How can a 3D surface retain fine visual details when viewed from a new angle? This work explores that question for mesh-based scenes.</p>
-              <p class="body-extra">Study focus: visual detail across viewpoints in mesh-based scenes.</p>
+              <h3 id="title-surface">Surface Detail in <em>3D Graphics</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">01.02 / Surface</p>
+                <p class="body-meta">Submitted to AAAI</p>
+                <p class="body-copy">How can a 3D surface retain fine visual details when viewed from a new angle? This work explores that question for mesh-based scenes.</p>
+                <p class="body-extra">Study focus: visual detail across viewpoints in mesh-based scenes.</p>
+              </div>
             </article>
           </li>
           <li data-object="simulation">
-            <a class="marker body-marker" data-marker="simulation" href="/research/?focus=simulation">
-              <span class="marker-code">01.03 / Simulation</span>
-              <span class="marker-name">Reconstructing Scenes for Driving Simulation</span>
+            <a class="marker body-marker" data-marker="simulation" href="/research/?focus=simulation" aria-label="Reconstructing Scenes for Driving Simulation">
+              <span class="marker-name">Driving Simulation</span>
+              <span class="marker-code" aria-hidden="true">01.03 / Simulation</span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">
-              <p class="detail-id">01.03 / Simulation</p>
-              <h3 id="title-simulation">Reconstructing Scenes for Driving Simulation</h3>
-              <p class="body-meta">Submitted to CVPR 2027</p>
-              <p class="body-copy">This work explores how to reconstruct changing road scenes for use in driving simulators.</p>
-              <p class="body-extra">Study focus: dynamic road-scene reconstruction for simulation.</p>
+              <h3 id="title-simulation">Reconstructing Scenes for <em>Driving Simulation</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">01.03 / Simulation</p>
+                <p class="body-meta">Submitted to CVPR 2027</p>
+                <p class="body-copy">This work explores how to reconstruct changing road scenes for use in driving simulators.</p>
+                <p class="body-extra">Study focus: dynamic road-scene reconstruction for simulation.</p>
+              </div>
             </article>
           </li>
         </ol>
@@ -138,40 +139,46 @@
         <h2 class="fallback-heading" id="heading-trajectory">Trajectory</h2>
         <ol class="body-list" aria-label="Trajectory bodies">
           <li data-object="zjut">
-            <a class="marker body-marker" data-marker="zjut" href="/trajectory/?focus=zjut">
-              <span class="marker-code">02.01 / Education</span>
-              <span class="marker-name">Zhejiang University of Technology</span>
+            <a class="marker body-marker" data-marker="zjut" href="/trajectory/?focus=zjut" aria-label="Zhejiang University of Technology">
+              <span class="marker-name">Zhejiang Tech</span>
+              <span class="marker-code" aria-hidden="true">02.01 / Education</span>
             </a>
             <article class="body-detail" id="zjut" tabindex="-1" aria-labelledby="title-zjut">
-              <p class="detail-id">02.01 / Education</p>
-              <h3 id="title-zjut">Zhejiang University of Technology</h3>
-              <p class="body-meta"><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time> · Completed</p>
-              <p class="body-copy">Bachelor’s in Mathematics and Applied Mathematics</p>
+              <h3 id="title-zjut">Zhejiang University of <em>Technology</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">02.01 / Education</p>
+                <p class="body-meta"><time datetime="2020-09">September 2020</time> – <time datetime="2024-06">June 2024</time> · Completed</p>
+                <p class="body-copy">Bachelor’s in Mathematics and Applied Mathematics</p>
+              </div>
             </article>
           </li>
           <li data-object="shu">
-            <a class="marker body-marker" data-marker="shu" href="/trajectory/?focus=shu">
-              <span class="marker-code">02.02 / Education</span>
+            <a class="marker body-marker" data-marker="shu" href="/trajectory/?focus=shu" aria-label="Shanghai University">
               <span class="marker-name">Shanghai University</span>
+              <span class="marker-code" aria-hidden="true">02.02 / Education</span>
             </a>
             <article class="body-detail" id="shu" tabindex="-1" aria-labelledby="title-shu">
-              <p class="detail-id">02.02 / Education</p>
-              <h3 id="title-shu">Shanghai University</h3>
-              <p class="body-meta"><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
-              <p class="body-copy">Master’s in Artificial Intelligence<br>Currently enrolled.</p>
+              <h3 id="title-shu">Shanghai <em>University</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">02.02 / Education</p>
+                <p class="body-meta"><time datetime="2024-09">September 2024</time> – <time datetime="2027-06">June 2027</time> (expected)</p>
+                <p class="body-copy">Master’s in Artificial Intelligence<br>Currently enrolled.</p>
+              </div>
             </article>
           </li>
           <li data-object="51world">
-            <a class="marker body-marker" data-marker="51world" href="/trajectory/?focus=51world">
-              <span class="marker-code">02.03 / Internship</span>
+            <a class="marker body-marker" data-marker="51world" href="/trajectory/?focus=51world" aria-label="51WORLD">
               <span class="marker-name">51WORLD</span>
+              <span class="marker-code" aria-hidden="true">02.03 / Internship</span>
             </a>
             <article class="body-detail" id="51world" tabindex="-1" aria-labelledby="title-51world">
-              <p class="detail-id">02.03 / Internship</p>
-              <h3 id="title-51world">51WORLD</h3>
-              <p class="body-meta"><time datetime="2026-06">June</time>–<time datetime="2026-09">September 2026</time></p>
-              <p class="body-copy">Algorithm intern · Simulation team</p>
-              <p class="body-copy">I worked on dynamic scene reconstruction and vehicle relighting for SimOne, 51WORLD’s driving simulation platform.</p>
+              <h3 id="title-51world">51<em>WORLD</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">02.03 / Internship</p>
+                <p class="body-meta"><time datetime="2026-06">June</time>–<time datetime="2026-09">September 2026</time></p>
+                <p class="body-copy">Algorithm intern · Simulation team</p>
+                <p class="body-copy">I worked on dynamic scene reconstruction and vehicle relighting for SimOne, 51WORLD’s driving simulation platform.</p>
+              </div>
             </article>
           </li>
         </ol>
@@ -180,39 +187,45 @@
         <h2 class="fallback-heading" id="heading-beyond-research">Beyond Research</h2>
         <ol class="body-list" aria-label="Beyond Research bodies">
           <li data-object="music">
-            <a class="marker body-marker" data-marker="music" href="/beyond-research/?focus=music">
-              <span class="marker-code">03.01 / Sound</span>
+            <a class="marker body-marker" data-marker="music" href="/beyond-research/?focus=music" aria-label="Music">
               <span class="marker-name">Music</span>
+              <span class="marker-code" aria-hidden="true">03.01 / Sound</span>
             </a>
             <article class="body-detail" id="music" tabindex="-1" aria-labelledby="title-music">
-              <p class="detail-id">03.01 / Sound</p>
-              <h3 id="title-music">Music</h3>
-              <p class="body-meta" lang="zh">音乐</p>
-              <p class="body-copy">Coming soon.</p>
+              <h3 id="title-music"><em>Music</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">03.01 / Sound</p>
+                <p class="body-meta" lang="zh">音乐</p>
+                <p class="body-copy">Coming soon.</p>
+              </div>
             </article>
           </li>
           <li data-object="painting">
-            <a class="marker body-marker" data-marker="painting" href="/beyond-research/?focus=painting">
-              <span class="marker-code">03.02 / Color</span>
+            <a class="marker body-marker" data-marker="painting" href="/beyond-research/?focus=painting" aria-label="Painting">
               <span class="marker-name">Painting</span>
+              <span class="marker-code" aria-hidden="true">03.02 / Color</span>
             </a>
             <article class="body-detail" id="painting" tabindex="-1" aria-labelledby="title-painting">
-              <p class="detail-id">03.02 / Color</p>
-              <h3 id="title-painting">Painting</h3>
-              <p class="body-meta" lang="zh">绘画</p>
-              <p class="body-copy">Coming soon.</p>
+              <h3 id="title-painting"><em>Painting</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">03.02 / Color</p>
+                <p class="body-meta" lang="zh">绘画</p>
+                <p class="body-copy">Coming soon.</p>
+              </div>
             </article>
           </li>
           <li data-object="photography">
-            <a class="marker body-marker" data-marker="photography" href="/beyond-research/?focus=photography">
-              <span class="marker-code">03.03 / Light</span>
+            <a class="marker body-marker" data-marker="photography" href="/beyond-research/?focus=photography" aria-label="Photography">
               <span class="marker-name">Photography</span>
+              <span class="marker-code" aria-hidden="true">03.03 / Light</span>
             </a>
             <article class="body-detail" id="photography" tabindex="-1" aria-labelledby="title-photography">
-              <p class="detail-id">03.03 / Light</p>
-              <h3 id="title-photography">Photography</h3>
-              <p class="body-meta" lang="zh">摄影</p>
-              <p class="body-copy">Coming soon.</p>
+              <h3 id="title-photography"><em>Photography</em></h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">03.03 / Light</p>
+                <p class="body-meta" lang="zh">摄影</p>
+                <p class="body-copy">Coming soon.</p>
+              </div>
             </article>
           </li>
         </ol>
@@ -224,8 +237,9 @@
       <span class="map-icon" aria-hidden="true">✦</span><span class="map-label">Star map</span>
     </button>
     <p id="view-instructions" hidden aria-hidden="true"></p>
-    <button type="button" class="motion-toggle" hidden>
-      <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
+    <button type="button" class="intro-skip" hidden>Skip intro <span aria-hidden="true">↗</span></button>
+    <button type="button" class="motion-toggle" aria-label="Pause rotation" title="Pause rotation" hidden>
+      <span class="motion-icon" aria-hidden="true"></span>
     </button>
   </footer>
 </body>

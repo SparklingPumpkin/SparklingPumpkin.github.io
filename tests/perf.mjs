@@ -62,6 +62,7 @@ try {
       return { elapsedMs: Math.round(performance.now()), effectiveDpr: +(canvas.width / canvas.clientWidth).toFixed(2),
         gpu: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : "WebGL 2" };
     });
+    await page.waitForSelector("html:not([data-intro])", { state: "attached" });
     const idle = await page.evaluate(() => window.measureIdle());
     const plan = [
       ["universe-to-galaxy", '[data-marker="research"]'],

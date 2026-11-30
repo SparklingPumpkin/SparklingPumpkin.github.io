@@ -156,17 +156,19 @@ export function createGlobeData({ land: targetLand, coastSpacing, gridStep }) {
     }
   }
 
-  // Shuffle so any prefix is an even subset; lower tiers draw fewer points.
-  const count = land.length / FLOATS_PER_POINT;
-  for (let index = count - 1; index > 0; index--) {
-    const other = Math.floor(random() * (index + 1));
-    for (let field = 0; field < FLOATS_PER_POINT; field++) {
-      const a = index * FLOATS_PER_POINT + field;
-      const b = other * FLOATS_PER_POINT + field;
-      [land[a], land[b]] = [land[b], land[a]];
+  function shuffle(points) {
+    for (let index = points.length / FLOATS_PER_POINT - 1; index > 0; index--) {
+      const other = Math.floor(random() * (index + 1));
+      for (let field = 0; field < FLOATS_PER_POINT; field++) {
+        const a = index * FLOATS_PER_POINT + field;
+        const b = other * FLOATS_PER_POINT + field;
+        [points[a], points[b]] = [points[b], points[a]];
+      }
     }
   }
 
+  // Shuffle so any prefix is an even subset; lower tiers draw fewer points.
+  shuffle(land);
   // A very sparse latitude/longitude lattice for the oceans.
   const ocean = [];
   for (let lat = -84 + gridStep / 2; lat < 84; lat += gridStep) {
@@ -188,10 +190,11 @@ export function createGlobeData({ land: targetLand, coastSpacing, gridStep }) {
     for (let lat = -84; lat <= 84; lat += dot) if (Math.abs(lat % 15) > dot * .6) push(ocean, lon, lat, 1, 0, 3);
   }
 
+  shuffle(ocean);
   const data = new Float32Array(ocean.length + land.length);
   data.set(ocean);
   data.set(land, ocean.length);
-  return { data, ocean: ocean.length / FLOATS_PER_POINT, land: count };
+  return { data, ocean: ocean.length / FLOATS_PER_POINT, land: land.length / FLOATS_PER_POINT };
 }
 
 export { TAU };

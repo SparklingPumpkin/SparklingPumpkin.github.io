@@ -4,6 +4,7 @@ import { name, tagline, profiles, sectors, destination } from "../assets/atlas-c
 const escape = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const bodyNumber = (sector, index) => `${sector.number}.0${index + 1}`;
 const letters = text => [...text].map(letter => `<span class="title-letter">${letter}</span>`).join("");
+const bodyTitle = body => escape(body.name).replace(escape(body.emphasis), `<em>${escape(body.emphasis)}</em>`);
 const sectorLinks = sectors.map(sector => `        <div class="galaxy-slot" data-system="${sector.id}">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="${sector.id}" href="${destination(sector)}">
@@ -15,16 +16,18 @@ const sections = sectors.map(sector => `      <section class="atlas-sector" id="
         <h2 class="fallback-heading" id="heading-${sector.id}">${sector.name}</h2>
         <ol class="body-list" aria-label="${sector.name} bodies">
 ${sector.bodies.map((body, index) => `          <li data-object="${body.id}">
-            <a class="marker body-marker" data-marker="${body.id}" href="${destination(sector, body)}">
-              <span class="marker-code">${bodyNumber(sector, index)} / ${body.type}</span>
-              <span class="marker-name">${body.name}</span>
+            <a class="marker body-marker" data-marker="${body.id}" href="${destination(sector, body)}" aria-label="${escape(body.name)}">
+              <span class="marker-name">${escape(body.short ?? body.name)}</span>
+              <span class="marker-code" aria-hidden="true">${bodyNumber(sector, index)} / ${body.type}</span>
             </a>
             <article class="body-detail" id="${body.id}" tabindex="-1" aria-labelledby="title-${body.id}">
-              <p class="detail-id">${bodyNumber(sector, index)} / ${body.type}</p>
-              <h3 id="title-${body.id}">${body.name}</h3>
-              <p class="body-meta"${body.language ? ` lang="${body.language}"` : ""}>${body.meta}</p>
-${body.paragraphs.map(paragraph => `              <p class="body-copy">${paragraph}</p>`).join("\n")}
-${body.extra ? `              <p class="body-extra">${body.extra}</p>\n` : ""}${body.link ? `              <a class="project-link" href="${body.link}">Project page <span aria-hidden="true">↗</span></a>\n` : ""}            </article>
+              <h3 id="title-${body.id}">${bodyTitle(body)}</h3>
+              <div class="body-notes" tabindex="0">
+                <p class="detail-id">${bodyNumber(sector, index)} / ${body.type}</p>
+                <p class="body-meta"${body.language ? ` lang="${body.language}"` : ""}>${body.meta}</p>
+${body.paragraphs.map(paragraph => `                <p class="body-copy">${paragraph}</p>`).join("\n")}
+${body.extra ? `                <p class="body-extra">${body.extra}</p>\n` : ""}${body.link ? `                <a class="project-link" href="${body.link}">Project page <span aria-hidden="true">↗</span></a>\n` : ""}              </div>
+            </article>
           </li>`).join("\n")}
         </ol>
       </section>`).join("\n");
@@ -48,14 +51,15 @@ function documentFor(sector) {
   <link rel="icon" href="data:,">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css?v=17">
-  <link rel="stylesheet" href="/assets/atlas.css?v=2">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=1">
-  <script type="module" src="/assets/atlas.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/site.css?v=18">
+  <link rel="stylesheet" href="/assets/atlas.css?v=3">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=2">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=3" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${title}</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="loading-dust" aria-hidden="true"></div>
   <canvas class="universe-canvas" hidden aria-hidden="true"></canvas>
   <header class="shell site-header">
     <div class="identity">
@@ -82,22 +86,17 @@ ${sectorLinks}
       <p class="eyebrow"><span aria-hidden="true"></span><span id="view-kicker">Celestial atlas / Portfolio</span></p>
       <h1 id="view-title" tabindex="-1">${sector?.name ?? "Distill the <em>World</em>"}</h1>
       <p class="view-description" id="view-description">${sector ? `3 bodies · ${escape(sector.summary)}` : "A spatial index of work, study &amp; other curiosities."}</p>
-      <a id="zoom-out" hidden href="/">← <span>Universe</span></a>
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
-    <svg id="leaders" hidden aria-hidden="true" focusable="false"></svg>
-    <nav id="landmark-markers" hidden aria-label="Distant landmarks">
-      <a class="landmark" data-landmark="earth" href="/"><span>00</span> Earth</a>
-${sectors.map(item => `      <a class="landmark" data-landmark="${item.id}" href="${destination(item)}"><span>${item.number}</span> ${item.name}</a>`).join("\n")}
-    </nav>
+    <a class="landmark" data-marker="earth" hidden href="/" aria-label="Return to Earth">Earth</a>
     <nav class="compass" id="star-map" hidden aria-label="Star map">
       <p class="compass-title"><span></span> Star map <span id="compass-position">00</span></p>
       <svg viewBox="0 0 164 83" fill="none" aria-hidden="true">
         <path d="M92 39 29 60 128 17 141 61 92 39 128 17M29 60 141 61" stroke="currentColor" stroke-dasharray="2 4"/>
         <circle cx="92" cy="39" r="13" stroke="currentColor" opacity=".47"/>
       </svg>
-      <a href="/" data-compass="home" aria-label="Universe"><span>00</span></a>
-${sectors.map(item => `      <a href="${destination(item)}" data-compass="${item.id}" aria-label="${item.name}"><span>${item.number}</span></a>`).join("\n")}
+      <a href="/" data-compass="home" aria-label="Universe"><span>00</span><span class="compass-name">Earth</span></a>
+${sectors.map(item => `      <a href="${destination(item)}" data-compass="${item.id}" aria-label="${item.name}"><span>${item.number}</span><span class="compass-name">${item.name}</span></a>`).join("\n")}
     </nav>
 ${sections}
   </main>
@@ -107,8 +106,9 @@ ${sections}
       <span class="map-icon" aria-hidden="true">✦</span><span class="map-label">Star map</span>
     </button>
     <p id="view-instructions" hidden aria-hidden="true"></p>
-    <button type="button" class="motion-toggle" hidden>
-      <span class="motion-icon" aria-hidden="true"></span><span class="motion-label">Pause rotation</span>
+    <button type="button" class="intro-skip" hidden>Skip intro <span aria-hidden="true">↗</span></button>
+    <button type="button" class="motion-toggle" aria-label="Pause rotation" title="Pause rotation" hidden>
+      <span class="motion-icon" aria-hidden="true"></span>
     </button>
   </footer>
 </body>

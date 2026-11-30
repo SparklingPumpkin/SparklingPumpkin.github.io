@@ -1,55 +1,50 @@
-import { name, sectors, destination } from "./atlas-content.mjs";
+import { name, sectors, destination } from "./atlas-content.mjs?v=3";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
 const main = document.querySelector("#main");
 const heading = document.querySelector("#view-title");
-const kicker = document.querySelector("#view-kicker");
-const description = document.querySelector("#view-description");
 const instructions = document.querySelector("#view-instructions");
 const map = document.querySelector(".compass");
 const mapToggle = document.querySelector(".star-map-toggle");
 const mapPosition = document.querySelector("#compass-position");
 const earthControl = document.querySelector(".earth-control");
-const zoomOut = document.querySelector("#zoom-out");
+const earthLink = document.querySelector('[data-marker="earth"]');
 const status = document.querySelector("#navigation-status");
 const motion = document.querySelector(".motion-toggle");
-const leaders = document.querySelector("#leaders");
+const introSkip = document.querySelector(".intro-skip");
 const sectorMarkers = document.querySelector("#sector-markers");
-const landmarkMarkers = document.querySelector("#landmark-markers");
 const header = document.querySelector(".site-header");
+const footer = document.querySelector(".site-footer");
 const homeTitle = document.querySelector("#home-title");
 const homeGlobe = document.querySelector(".home-globe");
 const homeHint = document.querySelector(".globe-hint");
 const galaxySlots = [...sectorMarkers.querySelectorAll(".galaxy-slot")];
 const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
-const markers = new Map([...main.querySelectorAll(".body-marker, [data-landmark]")].map(link => {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  const landmark = !!link.dataset.landmark;
-  path.setAttribute("class", landmark ? "landmark-line" : "marker-line");
-  leaders.append(path);
-  return [landmark ? `landmark:${link.dataset.landmark}` : link.dataset.marker,
-    { link, path, position: {}, x: 0, y: 0, width: 0, height: 0 }];
-}));
+const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
+const notes = new Map([...main.querySelectorAll(".body-detail")].map(article => [
+  article.id, { title: article.querySelector("h3"), copy: article.querySelector(".body-notes") },
+]));
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
 const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
 const compactLayout = matchMedia("(max-width: 700px)");
+const smallMap = matchMedia("(max-width: 719px), (max-aspect-ratio: 94 / 100)");
 const oldHashes = {
   research: "/research/", work: "/research/", experience: "/trajectory/#51world",
   education: "/trajectory/#zjut", background: "/trajectory/#zjut", "beyond-research": "/beyond-research/",
 };
-const clamp = (x, min, max) => Math.min(Math.max(x, min), Math.max(min, max));
 const current = (link, active) => active ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
-let renderer;
+let renderer, pointer, cursor;
 let route = readRoute();
 let activeMarkers = [];
-let measureMarkers = true;
 let paused = false;
-let pointer;
-const dragThreshold = 7;
+let previousHot;
+let stageBottom = 0;
+const dragThreshold = 5;
+const velocityWindow = 80;
 
 function box(element) {
   const { x, y, width, height } = element.getBoundingClientRect();
@@ -57,10 +52,12 @@ function box(element) {
 }
 
 function measureHome() {
-  if (route.sector) main.style.setProperty("--home-top", `calc(${header.getBoundingClientRect().height}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
+  const headerBottom = header.getBoundingClientRect().bottom;
+  stageBottom = Math.min(innerHeight - 40, footer.getBoundingClientRect().top);
+  if (route.sector) main.style.setProperty("--home-top", `calc(${headerBottom}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
   const title = box(homeTitle);
   return {
-    earth: box(homeGlobe), galaxies: galaxySizes.map(box),
+    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop: stageBottom,
     title: [title.x, title.y, title.r * 1.4, Math.max(title.height * 1.5, 26)],
   };
 }
@@ -92,6 +89,11 @@ function normalizeLegacy() {
 const urlFor = next => destination(next.sector, next.body);
 const parentOf = next => next.body ? { sector: next.sector } : {};
 
+function reflectMap() {
+  mapToggle.hidden = Boolean(route.sector) && !smallMap.matches;
+  showMap(false);
+}
+
 function reflectRoute(focusHeading) {
   const { sector, body } = route;
   const page = sector?.id ?? "home";
@@ -101,43 +103,28 @@ function reflectRoute(focusHeading) {
   main.style.setProperty("--sector-color", { research: "#79f6dc", trajectory: "#a9b9ff", "beyond-research": "#f1b6df" }[page] ?? "var(--cyan)");
   document.title = `${body?.name ?? sector?.name ?? "Distill the World"} — ${name}`;
   if (sector) heading.textContent = sector.name;
-  kicker.textContent = sector ? `Sector ${sector.number} / ${sector.field}` : "Celestial atlas / Portfolio";
-  description.textContent = sector ? `3 bodies · ${sector.summary}` : "A spatial index of work, study & other curiosities.";
-  zoomOut.hidden = !sector;
-  zoomOut.href = urlFor(parentOf(route));
-  zoomOut.querySelector("span").textContent = body ? "Back to sector" : "Universe";
   earthControl.hidden = Boolean(sector);
+  earthLink.hidden = !sector;
   sectorMarkers.inert = Boolean(sector);
-  mapToggle.hidden = Boolean(sector);
-  showMap(false);
-  landmarkMarkers.hidden = !sector || Boolean(body);
-  mapPosition.textContent = sector ? sector.number : "00";
+  reflectMap();
+  mapPosition.textContent = body ? `${sector.number}.0${sector.bodies.indexOf(body) + 1}` : sector?.number ?? "00";
 
-  const mobile = touch.matches || innerWidth < 680;
-  instructions.textContent = body ? (mobile ? "Drag body · Swipe empty sky" : "Drag body · Esc to return") :
-    sector ? (mobile ? "Swipe empty sky" : `${sector.coordinates} · Esc to return`) : "";
+  const mobile = touch.matches || smallMap.matches;
+  instructions.textContent = body ? (mobile ? "Swipe sky to change body" : "← / → Change body   ·   Esc to return") :
+    sector ? (mobile ? "Swipe sky to change galaxy" : `${sector.coordinates} · Esc to return`) : "";
   for (const link of map.querySelectorAll("[data-compass]")) current(link, link.dataset.compass === page);
 
   for (const section of sectorElements) {
     section.hidden = section.id !== sector?.id;
     for (const row of section.querySelectorAll("[data-object]")) {
       const active = row.dataset.object === body?.id;
-      row.hidden = Boolean(body) && !active;
-      row.querySelector(".body-marker").hidden = Boolean(body);
+      const marker = row.querySelector(".body-marker");
+      marker.hidden = active;
+      marker.classList.toggle("is-neighbor", Boolean(body));
       row.querySelector(".body-detail").hidden = !active;
     }
   }
-  activeMarkers = body ? [] : sector ? [
-    ...sector.bodies.map(item => item.id), "landmark:earth",
-    ...sectors.filter(item => item !== sector).map(item => `landmark:${item.id}`),
-  ] : [];
-  const active = new Set(activeMarkers);
-  for (const [id, marker] of markers) {
-    marker.path.toggleAttribute("hidden", !active.has(id));
-    if (id.startsWith("landmark:")) marker.link.hidden = !active.has(id);
-  }
-  measureMarkers = true;
-
+  activeMarkers = sector ? ["earth", ...sector.bodies.filter(item => item !== body).map(item => item.id)] : [];
   status.textContent = body ? `${body.name}, body in ${sector.name}` : sector ? `${sector.name}, galaxy` : "Universe overview";
   if (focusHeading) (body ? document.getElementById(body.id) : sector ? heading : homeTitle).focus({ preventScroll: true });
 }
@@ -158,8 +145,10 @@ function activate(next, focusHeading) {
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     canvas.classList.remove("is-grabbing");
   }
+  renderer.skipIntro();
   route = next;
   reflectRoute(focusHeading);
+  renderer.relayout();
   renderer.setRoute(next);
 }
 
@@ -183,114 +172,85 @@ function endFlight() {
   dispatchEvent(new CustomEvent("atlasflightend", { detail: { level: root.dataset.level } }));
 }
 
+function endIntro() {
+  delete root.dataset.intro;
+  introSkip.hidden = true;
+  sectorMarkers.inert = Boolean(route.sector);
+  if (document.activeElement === introSkip) homeTitle.focus({ preventScroll: true });
+}
+
 function syncMotion() {
+  const label = reduce.matches ? "Rotation disabled by reduced motion" : paused ? "Resume rotation" : "Pause rotation";
   motion.dataset.playing = String(!paused && !reduce.matches);
   motion.setAttribute("aria-pressed", String(paused || reduce.matches));
-  motion.querySelector(".motion-label").textContent = reduce.matches ? "Rotation off" : paused ? "Resume rotation" : "Pause rotation";
+  motion.setAttribute("aria-label", label);
+  motion.title = label;
   motion.disabled = reduce.matches;
   root.toggleAttribute("data-motion-paused", paused || reduce.matches);
   renderer.setMotion(paused, reduce.matches);
 }
 
-function place(marker, x, y, width, height, point, margin, radiusFactor, fromAbove) {
-  marker.x = Math.round(clamp(x, margin, width - marker.width - margin));
-  marker.y = Math.round(clamp(y, margin, height - marker.height - margin));
-  marker.link.style.transform = `translate3d(${marker.x}px,${marker.y}px,0)`;
-  const left = point.x < marker.x + marker.width / 2;
-  const targetX = fromAbove ? Math.round(clamp(point.x, marker.x + 14, marker.x + marker.width - 14)) :
-    marker.x + (left ? 0 : marker.width);
-  const targetY = fromAbove ? marker.y : marker.y + marker.height * .45;
-  const px = clamp(point.x, 6, width - 6), py = clamp(point.y, 6, height - 6);
-  const dx = targetX - px, dy = targetY - py;
-  const r = Math.min(point.r * radiusFactor, Math.hypot(dx, dy) * .68);
-  const length = Math.max(1, Math.hypot(dx, dy));
-  const fromX = px + dx / length * r, fromY = py + dy / length * r;
-  const start = `M${fromX.toFixed(1)} ${fromY.toFixed(1)}`;
-  if (fromAbove) {
-    const elbow = targetY - Math.min(19, Math.abs(dy) * .42);
-    marker.path.setAttribute("d", `${start}L${targetX} ${elbow.toFixed(1)}V${targetY}`);
-  } else {
-    const elbow = targetX + (left ? -1 : 1) * Math.min(20, Math.abs(dx) * .44);
-    marker.path.setAttribute("d", `${start}L${elbow.toFixed(1)} ${targetY.toFixed(1)}H${targetX}`);
-  }
-}
+const hudPoint = {}, ringPoint = {};
+const transformAt = (element, x, y) => {
+  const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+  if (element.style.transform !== transform) element.style.transform = transform;
+};
 
-function drawHUD(project, width, height, flying, landing) {
+function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
+  if (!hasFirstFrame) {
+    root.dataset.renderer = "webgl2";
+    root.classList.remove("scene-loading");
+  }
   root.toggleAttribute("data-flight-landing", flying && landing);
-  if ((flying && !landing) || !activeMarkers.length) return;
-  const mobile = width < 720 || width / height < .94;
-  const margin = mobile ? 20 : 54;
-  if (measureMarkers) {
+  if (!flying || landing) {
     for (const id of activeMarkers) {
-      const marker = markers.get(id);
-      marker.width = marker.link.offsetWidth;
-      marker.height = marker.link.offsetHeight;
+      const element = markers.get(id);
+      const point = project(id, hudPoint);
+      element.classList.toggle("offscreen", !point.visible);
+      if (point.visible) transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
     }
-    measureMarkers = false;
-  }
-
-  const sector = route.sector;
-  const center = sector ? project(sector.id, centerPoint) : null;
-  if (sector) {
-    for (const body of sector.bodies) project(body.id, markers.get(body.id).position);
-  }
-  for (const [i, id] of activeMarkers.entries()) {
-    const marker = markers.get(id);
-    const landmark = id.startsWith("landmark:");
-    const point = project(landmark ? id.slice(9) : id, marker.position);
-    let x, y;
-    if (landmark) {
-      if (mobile) continue;
-      const slot = i - 3;
-      const inset = width > 1100 ? 77 : 54;
-      const left = point.x < width * .53;
-      x = left ? inset : width - inset - marker.width;
-      y = slot === 0 ? clamp(point.y - marker.height * .5, height * .20, height * .63) :
-        clamp(point.y - marker.height * .5, height * .31, height * (.66 + slot * .055));
-      if (left && y < height * .48) y = height * .48;
-    } else if (mobile) {
-      x = i === 1 ? width - margin - marker.width : margin;
-      y = Math.min(height * [.655, .73, .81][i], height - marker.height - 84);
-    } else {
-      const gap = 28;
-      const left = point.x - point.r - gap - marker.width;
-      const right = point.x + point.r + gap;
-      const sideY = point.y - marker.height * .45;
-      const mid = point.x - marker.width * .5;
-      const slots = [[left, sideY], [right, sideY], [mid, point.y + point.r + 24], [mid, point.y - point.r - marker.height - 18]];
-      let best = Infinity;
-      for (const [j, [slotX, slotY]] of slots.entries()) {
-        const px = clamp(slotX, margin, width - marker.width - margin);
-        const py = clamp(slotY, height * .15, height * .79 - marker.height);
-        const prefersRight = point.x > center.x;
-        let score = (j === Number(prefersRight) ? 0 : j < 2 ? 19 : 27) + .75 * (Math.abs(slotX - px) + Math.abs(slotY - py));
-        if (px < width * .27 && py < height * .40) score += 290;
-        if (px < width * .20 && py > height * .72) score += 90;
-        for (const [k, item] of sector.bodies.entries()) {
-          const other = markers.get(item.id);
-          const nearX = clamp(other.position.x, px, px + marker.width);
-          const nearY = clamp(other.position.y, py, py + marker.height);
-          score += Math.max(0, other.position.r + 10 - Math.hypot(nearX - other.position.x, nearY - other.position.y)) * 7;
-          if (k < i && px < other.x + other.width + 12 && px + marker.width + 12 > other.x &&
-              py < other.y + other.height + 8 && py + marker.height + 8 > other.y) score += 180;
-        }
-        if (score < best) { best = score; x = px; y = py; }
-      }
+    if (route.body) {
+      const { title, copy } = notes.get(route.body.id);
+      const point = project(route.body.id, hudPoint);
+      const below = point.y + point.r + (width < 720 ? 19 : 25);
+      transformAt(title, point.x, point.y);
+      transformAt(copy, point.x, below);
+      const space = `${Math.max(58, stageBottom - below - 7).toFixed(2)}px`;
+      if (copy.style.maxHeight !== space) copy.style.maxHeight = space;
     }
-    place(marker, x, y, width, height, point, margin, landmark ? (id.endsWith("earth") ? .89 : .38) : .93, mobile);
   }
+  if (hot !== previousHot) {
+    markers.get(previousHot)?.classList.remove("is-hovered");
+    markers.get(hot)?.classList.add("is-hovered");
+    const sector = !route.sector && sectors.find(item => item.id === hot || item.bodies.some(body => body.id === hot));
+    for (const slot of galaxySlots) slot.classList.toggle("is-hovered", slot.dataset.system === sector?.id);
+    previousHot = hot;
+  }
+  canvas.classList.toggle("is-over-object", Boolean(hot));
+  const id = !route.sector && hot !== "earth" ? sectors.find(item => item.id === hot || item.bodies.some(body => body.id === hot))?.id : hot;
+  const clickable = id && id !== route.body?.id && id !== route.sector?.id && (id !== "earth" || route.sector);
+  cursor?.setObject(clickable ? project(id, ringPoint) : undefined, Boolean(hot && hot !== "earth" && hot !== route.sector?.id));
 }
-
-const centerPoint = {};
 
 function selectTarget(target) {
-  if (!target || target.kind === "earth" || root.hasAttribute("data-flight")) return;
+  if (!target || root.hasAttribute("data-flight")) return;
+  if (target.kind === "earth") {
+    if (route.sector) move({});
+    return;
+  }
   const { sector } = target;
   const body = target.kind === "body" && route.sector === sector ? sector.bodies.find(item => item.id === target.id) : undefined;
-  move({ sector, body });
+  if (target.kind !== "galaxy" || route.sector !== sector) move({ sector, body });
+}
+
+function stepBody(direction) {
+  const { sector, body } = route;
+  const index = (sector.bodies.indexOf(body) + direction + sector.bodies.length) % sector.bodies.length;
+  move({ sector, body: sector.bodies[index] });
 }
 
 function swipe(delta) {
+  if (route.body) { stepBody(delta < 0 ? 1 : -1); return; }
   const index = sectors.indexOf(route.sector);
   const next = index < 0 ? (delta < 0 ? 0 : sectors.length - 1) :
     (index + (delta < 0 ? 1 : -1) + sectors.length) % sectors.length;
@@ -312,75 +272,90 @@ function onClick(event) {
       (url.pathname !== "/" && !sectors.some(item => url.pathname === destination(item))) ||
       (url.hash && !readRoute(url).body)) return;
   event.preventDefault();
-  if (link === zoomOut) stepOut();
-  else move(readRoute(url));
+  move(readRoute(url));
 }
 
 function onKeydown(event) {
-  if (!renderer) return;
-  if (event.key === "Escape" && !route.sector && map.classList.contains("is-open")) {
+  if (!renderer || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === "Escape") {
+    if (root.hasAttribute("data-intro")) renderer.skipIntro();
+    else if (map.classList.contains("is-open")) {
+      showMap(false);
+      mapToggle.focus();
+    } else if (route.sector) stepOut();
+    else return;
     event.preventDefault();
-    showMap(false);
-    mapToggle.focus();
-  } else if (event.key === "Escape" && route.sector) {
+  } else if (route.body && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
-    stepOut();
+    stepBody(event.key === "ArrowRight" ? 1 : -1);
   } else if (event.target === earthControl || (route.body && event.target === document.getElementById(route.body.id))) {
     const delta = { ArrowLeft: [-17, 0], ArrowRight: [17, 0], ArrowUp: [0, -17], ArrowDown: [0, 17] }[event.key];
-    if (delta) {
-      event.preventDefault();
-      renderer.drag({ id: route.body?.id ?? "earth" }, ...delta);
-      if (!route.body) homeHint.classList.add("is-dismissed");
-    }
+    if (!delta) return;
+    event.preventDefault();
+    renderer.drag({ id: route.body?.id ?? "earth" }, ...delta);
+    if (!route.body) homeHint.classList.add("is-dismissed");
   }
 }
+
+const sampleOf = event => ({ x: event.clientX, y: event.clientY, time: event.timeStamp });
 
 function addControls() {
   document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeydown);
   addEventListener("popstate", () => { if (renderer) activate(readRoute(), true); });
-  addEventListener("resize", () => { measureMarkers = true; });
-  document.fonts.ready.then(() => { measureMarkers = true; renderer?.relayout(); });
+  document.fonts.ready.then(() => renderer?.relayout());
   motion.addEventListener("click", () => { if (renderer) { paused = !paused; syncMotion(); } });
+  introSkip.addEventListener("click", () => renderer?.skipIntro());
   mapToggle.addEventListener("click", () => showMap(!map.classList.contains("is-open")));
+  smallMap.addEventListener("change", () => { if (renderer) reflectMap(); });
   reduce.addEventListener("change", () => { if (renderer) syncMotion(); });
 
   canvas.addEventListener("pointerdown", event => {
-    if (!renderer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
-    const sample = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-    const target = renderer.pick(sample.x, sample.y);
-    pointer = { id: event.pointerId, type: event.pointerType, start: sample, samples: [sample], target, dragging: false };
+    if (!renderer || pointer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
+    const start = sampleOf(event);
+    const target = renderer.pick(start.x, start.y);
+    pointer = { id: event.pointerId, type: event.pointerType, start, samples: [start], target, dragging: false };
     if (target) renderer.hold(target);
     canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener("pointermove", event => {
-    if (pointer?.id !== event.pointerId || !renderer) return;
+  function record(sample) {
     const { start, target, samples } = pointer;
-    const sample = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    const previous = samples.at(-1);
+    if (sample.time < previous.time) return;
     if (!pointer.dragging && Math.hypot(sample.x - start.x, sample.y - start.y) >= dragThreshold) {
       pointer.dragging = true;
-      if (target) canvas.classList.add("is-grabbing");
+      if (target) {
+        canvas.classList.add("is-grabbing");
+        renderer.drag(target, sample.x - start.x, sample.y - start.y);
+      }
       if (target?.kind === "earth" && !route.sector) homeHint.classList.add("is-dismissed");
-    }
-    if (pointer.dragging && target) {
-      const previous = samples.at(-1);
-      renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
-      samples.push(sample);
-      while (samples.length > 1 && sample.time - samples[0].time > 100) samples.shift();
-    }
+    } else if (pointer.dragging && target) renderer.drag(target, sample.x - previous.x, sample.y - previous.y);
+    samples.push(sample);
+    while (samples.length > 2 && sample.time - samples[1].time >= velocityWindow) samples.shift();
+  }
+  canvas.addEventListener("pointermove", event => {
+    if (pointer?.id !== event.pointerId || !renderer) return;
+    for (const coalesced of event.getCoalescedEvents?.() ?? []) record(sampleOf(coalesced));
+    record(sampleOf(event));
   });
   function finishPointer(event) {
     if (pointer?.id !== event.pointerId) return;
+    const clicked = event.type === "pointerup";
+    if (clicked && renderer) record(sampleOf(event));
     const { start, samples, target, type, dragging } = pointer;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     pointer = undefined;
     canvas.classList.remove("is-grabbing");
     if (!renderer) return;
-    const clicked = event.type === "pointerup";
     if (target) {
       const latest = samples.at(-1);
-      const first = samples.find(sample => event.timeStamp - sample.time <= 100) ?? latest;
-      renderer.release(target, latest.x - first.x, latest.y - first.y, clicked && dragging ? (event.timeStamp - first.time) / 1000 : 0);
+      const oldest = samples[0], next = samples[1] ?? oldest;
+      const cutoff = latest.time - velocityWindow;
+      const blend = cutoff > oldest.time ? (cutoff - oldest.time) / Math.max(1, next.time - oldest.time) : 0;
+      const oldestX = oldest.x + (next.x - oldest.x) * blend;
+      const oldestY = oldest.y + (next.y - oldest.y) * blend;
+      renderer.release(target, latest.x - oldestX, latest.y - oldestY,
+        clicked && dragging ? (latest.time - Math.max(cutoff, oldest.time)) / 1000 : 0);
     }
     if (!clicked) return;
     if (!target && type === "touch" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) swipe(dx);
@@ -390,34 +365,35 @@ function addControls() {
 }
 
 function addCursor() {
-  const cursor = document.createElement("div");
-  cursor.className = "cursor";
-  cursor.setAttribute("aria-hidden", "true");
-  cursor.innerHTML = '<span class="cursor-ring"></span><span class="cursor-dot"></span>';
-  document.body.append(cursor);
-  const [ring, dot] = cursor.children;
+  const element = document.createElement("div");
+  element.className = "cursor";
+  element.setAttribute("aria-hidden", "true");
+  element.innerHTML = '<span class="cursor-ring"></span><span class="cursor-dot"></span>';
+  document.body.append(element);
+  const [ring, dot] = element.children;
   let x = 0, y = 0, ringX = 0, ringY = 0, size = 34, last = 0, frame = 0, target, visible = false;
-  let galaxyPoint;
+  let object, interactive;
 
   function draw(now) {
     frame = 0;
     const grabbing = canvas.classList.contains("is-grabbing");
-    const galaxy = !grabbing && galaxyPoint;
-    const gx = galaxy ? galaxy.x : x, gy = galaxy ? galaxy.y : y;
-    const desiredSize = grabbing ? 16 : galaxy ? galaxy.r * 2.16 + 18 : target?.closest?.("a, button") ? 46 : 34;
+    const selected = !grabbing && object;
+    const gx = selected ? selected.x : x, gy = selected ? selected.y : y;
+    const desiredSize = grabbing ? 18 : selected ? selected.r * 2.12 + 15 :
+      interactive || target?.closest?.("a, button") ? 50 : 34;
     const dt = last ? Math.min(50, now - last) : 16;
     const snap = !visible || reduce.matches;
-    const follow = snap ? 1 : 1 - Math.exp(-dt / (galaxy ? 32 : 20));
+    const follow = snap ? 1 : 1 - Math.exp(-dt / (selected ? 29 : 19));
     ringX += (gx - ringX) * follow;
     ringY += (gy - ringY) * follow;
-    size += (desiredSize - size) * (snap ? 1 : 1 - Math.exp(-dt / 30));
+    size += (desiredSize - size) * (snap ? 1 : 1 - Math.exp(-dt / 28));
     const settling = Math.hypot(gx - ringX, gy - ringY, desiredSize - size) > .25;
     if (!settling) { ringX = gx; ringY = gy; size = desiredSize; }
     ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${size / 34})`;
-    cursor.classList.toggle("is-galaxy", Boolean(galaxy));
-    cursor.classList.toggle("is-grabbing", grabbing);
+    element.classList.toggle("is-galaxy", Boolean(selected || interactive));
+    element.classList.toggle("is-grabbing", grabbing);
     root.classList.add("has-cursor");
-    cursor.classList.add("is-visible");
+    element.classList.add("is-visible");
     visible = true;
     last = settling ? now : 0;
     if (settling) frame = requestAnimationFrame(draw);
@@ -427,10 +403,10 @@ function addCursor() {
     cancelAnimationFrame(frame);
     frame = last = 0;
     visible = false;
+    target = undefined;
     root.classList.remove("has-cursor");
-    cursor.classList.remove("is-visible");
+    element.classList.remove("is-visible");
     renderer?.hover();
-    for (const slot of galaxySlots) slot.classList.remove("is-hovered");
   }
 
   function move(event) {
@@ -440,14 +416,8 @@ function addCursor() {
     x = event.clientX;
     y = event.clientY;
     dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    const picking = renderer && target === canvas && !root.hasAttribute("data-flight");
-    const object = picking ? pointer?.target ?? renderer.pick(x, y) : undefined;
-    const slot = target.closest?.(".galaxy-slot")?.dataset.system;
-    const id = !route.sector ? slot ?? object?.sector?.id : undefined;
-    for (const item of galaxySlots) item.classList.toggle("is-hovered", item.dataset.system === id);
-    canvas.classList.toggle("is-over-object", Boolean(object));
-    galaxyPoint = id && renderer?.project(id, {});
-    renderer?.hover({ x, y, dragging: Boolean(pointer?.dragging) });
+    const label = target.closest?.("[data-marker]")?.dataset.marker;
+    renderer?.hover(target === canvas || label ? { x, y, label, dragging: Boolean(pointer?.dragging) } : undefined);
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
@@ -456,20 +426,23 @@ function addCursor() {
   document.documentElement.addEventListener("pointerleave", hide);
   finePointer.addEventListener("change", () => { if (!finePointer.matches) hide(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) hide(); });
+  return { setObject(next, clickable) {
+    object = next;
+    interactive = clickable;
+    if (target && visible && !frame) frame = requestAnimationFrame(draw);
+  } };
 }
 
 function showFallback(error) {
   if (error) console.warn("The 3D atlas is unavailable; showing the portfolio as text.", error);
   renderer?.dispose();
   renderer = undefined;
-  delete root.dataset.flight;
-  delete root.dataset.flightLanding;
+  endIntro();
+  endFlight();
   root.dataset.renderer = "static";
-  root.classList.remove("immersive");
+  root.classList.remove("immersive", "scene-loading");
   root.dataset.entry = route.sector?.id ?? "home";
-  for (const { link } of markers.values()) link.style.removeProperty("transform");
-  for (const item of [canvas, leaders, map, mapToggle, landmarkMarkers, motion, zoomOut, instructions, earthControl]) item.setAttribute("hidden", "");
-  sectorMarkers.hidden = false;
+  for (const item of [canvas, map, mapToggle, earthLink, motion, instructions, earthControl]) item.hidden = true;
   sectorMarkers.inert = false;
   for (const section of sectorElements) {
     section.hidden = false;
@@ -485,26 +458,31 @@ function showFallback(error) {
 
 async function boot() {
   normalizeLegacy();
-  addCursor();
+  cursor = addCursor();
   const context = canvas.getContext("webgl2", {
     alpha: false, antialias: false, depth: true, stencil: false, powerPreference: "high-performance",
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=2");
-    renderer = await createUniverse(canvas, context, {
+    const { createUniverse } = await import("./atlas-scene.js?v=3");
+    renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
-      onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
+      onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight, onIntroEnd: endIntro,
     });
     canvas.addEventListener("webglcontextlost", () => showFallback(), { once: true });
     route = readRoute();
-    for (const item of [canvas, leaders, map, motion, instructions]) item.removeAttribute("hidden");
+    for (const item of [canvas, map, motion, instructions]) item.hidden = false;
     root.classList.add("immersive");
     reflectRoute(false);
     renderer.relayout();
     syncMotion();
     renderer.setRoute(route, false);
-    root.dataset.renderer = "webgl2";
+    if (!route.sector && !reduce.matches) {
+      root.dataset.intro = "true";
+      introSkip.hidden = false;
+      sectorMarkers.inert = true;
+      renderer.startIntro();
+    }
     addControls();
   } catch (error) {
     showFallback(error);

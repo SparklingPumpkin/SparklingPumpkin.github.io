@@ -34,13 +34,14 @@ void main() {
   float strength = aInfo.x, seed = aInfo.y, coast = aInfo.z, kind = aInfo.w;
   vec2 screen = uCenter + vec2(east, -north) * uRadius;
 
-  // Entrance: stardust falls into place band by band, north first.
-  float delay = (0.5 - aPos.y * 0.5) * 0.62 + seed * 0.2;
-  float k = clamp((uIntro - delay) / 0.95, 0.0, 1.0);
-  float ease = k >= 1.0 ? 1.0 : 1.0 - pow(2.0, -10.0 * k);
-  float angle = seed * 43.98 + aPos.x * 3.1;
-  vec2 scatter = screen + vec2(cos(angle), sin(angle)) * uRadius * (0.7 + 1.9 * fract(seed * 13.7));
-  screen = mix(scatter, screen, ease);
+  float k = 1.0;
+  if (uIntro < 1.0) {
+    float delay = (0.5 - aPos.y * 0.5) * 0.23 + seed * 0.15;
+    k = clamp((uIntro - delay) / 0.62, 0.0, 1.0);
+    float angle = seed * 43.98 + aPos.x * 3.1;
+    vec2 drift = vec2(cos(angle), sin(angle)) * uRadius * (0.25 + 2.5 * fract(seed * 13.7));
+    screen += drift * pow(1.0 - k, 2.7);
+  }
 
   // Pointer brushes the dust aside within ~60 px.
   vec2 away = screen - uPointer.xy;
@@ -48,7 +49,7 @@ void main() {
   float push = uPointer.z * pow(max(0.0, 1.0 - distance / 60.0), 2.0);
   screen += away / max(distance, 1.0) * push * 9.0;
 
-  float visible = smoothstep(-0.02, 0.1, depth) * smoothstep(0.0, 0.3, k);
+  float visible = smoothstep(-0.02, 0.1, depth) * mix(0.23 * step(0.68, seed), 1.0, smoothstep(0.0, 0.55, k));
   float fresnel = 1.0 - depth;
   float dark = 1.0 - smoothstep(0.03, 0.22, light);
   float brightness;
