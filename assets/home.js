@@ -2,6 +2,7 @@
 // transition into a section page.
 const root = document.documentElement;
 const composition = document.querySelector(".composition");
+const sections = composition.querySelector(".sections");
 const surface = document.querySelector(".field");
 const sky = document.querySelector(".sky");
 const motionButton = document.querySelector(".motion-toggle");
@@ -9,6 +10,7 @@ const motionLabel = motionButton.querySelector(".motion-label");
 const hint = document.querySelector(".globe-hint");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
+const orbitGrid = matchMedia("(max-width: 24em)");
 const STATE_KEY = "distill:globe";
 const DIVE_KEY = "distill:dive";
 
@@ -89,7 +91,7 @@ if (entry === "intro") {
 // Renderer -----------------------------------------------------------------
 async function useCanvas2d(state) {
   sky.hidden = true;
-  const { createRenderer } = await import("./globe-renderer.js?v=4");
+  const { createRenderer } = await import("./globe-renderer.js?v=5");
   renderer = createRenderer(surface, { ambient: playing, onGesture: dismissHint });
   if (renderer && state) renderer.motion.restore(state.yaw, state.pitch);
   return renderer;
@@ -99,7 +101,7 @@ async function loadGlobe() {
   const requested = new URLSearchParams(location.search).get("renderer");
   try {
     if (requested !== "2d") {
-      const { createGlRenderer } = await import("./globe-gl.js?v=4");
+      const { createGlRenderer } = await import("./globe-gl.js?v=5");
       renderer = createGlRenderer(sky, surface, {
         ambient: playing, onGesture: dismissHint, intro: entry, title,
         planets: planets.map(({ star }) => ({ star })),
@@ -174,30 +176,32 @@ for (const planet of planets) {
   link.addEventListener("click", event => onPlanetClick(event, planet));
 }
 
-// Magnetic pull of up to 6 px towards a nearby pointer.
-function magnet(x, y) {
-  for (const planet of planets) {
-    const { link, star } = planet;
-    if (getComputedStyle(link).position !== "absolute" || reduced.matches) {
-      link.style.removeProperty("--mx");
-      link.style.removeProperty("--my");
-      continue;
-    }
-    const rect = star.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2 - (planet.mx || 0);
-    const cy = rect.top + rect.height / 2 - (planet.my || 0);
-    const dx = x - cx;
-    const dy = y - cy;
-    const distance = Math.hypot(dx, dy);
-    const pull = distance < 96 ? Math.min(6, distance * .16) * (1 - distance / 96) * 2.2 : 0;
-    planet.mx = distance ? Math.max(-6, Math.min(6, dx / distance * pull)) : 0;
-    planet.my = distance ? Math.max(-6, Math.min(6, dy / distance * pull)) : 0;
-    link.style.setProperty("--mx", `${planet.mx.toFixed(2)}px`);
-    link.style.setProperty("--my", `${planet.my.toFixed(2)}px`);
-  }
+function setMagnet(planet, x, y) {
+  if ((planet.mx || 0) === x && (planet.my || 0) === y) return;
+  planet.mx = x;
+  planet.my = y;
+  planet.link.style.setProperty("--mx", `${x}px`);
+  planet.link.style.setProperty("--my", `${y}px`);
 }
-// Custom cursor for precise pointers: a dot and a lagging ring that wraps
-// a hovered planet and tightens while the globe is grabbed.
+
+function magnet(x, y) {
+  if (reduced.matches || orbitGrid.matches) {
+    planets.forEach(planet => setMagnet(planet, 0, 0));
+    return;
+  }
+  const { left, top } = sections.getBoundingClientRect();
+  // Layout offsets are the untransformed orbit centres. Read them all before
+  // writing any of the magnetic transforms.
+  const pulls = planets.map(({ link }) => {
+    const dx = x - left - link.offsetLeft;
+    const dy = y - top - link.offsetTop;
+    const distance = Math.hypot(dx, dy);
+    const pull = distance > 0 && distance < 96 ? Math.min(6, Math.min(6, distance * .16) * (1 - distance / 96) * 2.2) / distance : 0;
+    return [dx * pull, dy * pull];
+  });
+  pulls.forEach(([mx, my], index) => setMagnet(planets[index], Math.round(mx * 100) / 100, Math.round(my * 100) / 100));
+}
+
 function createCursor() {
   const cursor = document.createElement("div");
   cursor.className = "cursor";
@@ -206,50 +210,84 @@ function createCursor() {
   document.body.append(cursor);
   const ring = cursor.firstElementChild;
   const dot = cursor.lastElementChild;
-  const at = { x: -100, y: -100 };
-  const ringAt = { x: -100, y: -100, size: 34 };
+  const ringAt = { x: 0, y: 0, size: 34 };
+  let x = 0, y = 0;
+  let target;
+  let active = false;
+  let moved = false;
+  let visible = false;
   let frame = 0;
   let last = 0;
   const draw = now => {
     frame = 0;
-    const dt = last ? Math.min(50, now - last) : 16;
-    last = now;
-    const planet = planets.find(item => item.hovered && item.link.matches(":hover"));
-    let goal = { x: at.x, y: at.y, size: 34 };
+    if (!active || document.hidden) return;
+    const grabbing = surface.classList.contains("is-grabbing");
+    const link = target.closest?.("a, button");
+    const planet = !grabbing && planets.find(item => item.link === link);
+    let gx = x, gy = y, size = grabbing ? 16 : link ? 46 : 34;
     if (planet) {
       const rect = planet.star.getBoundingClientRect();
-      goal = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width * 1.08 + 18 };
-    } else if (surface.classList.contains("is-grabbing")) goal.size = 16;
-    else if (document.querySelector("a:hover, button:hover")) goal.size = 46;
-    const ease = reduced.matches ? 1 : 1 - Math.exp(-dt / (planet ? 55 : 85));
-    ringAt.x += (goal.x - ringAt.x) * ease;
-    ringAt.y += (goal.y - ringAt.y) * ease;
-    ringAt.size += (goal.size - ringAt.size) * (reduced.matches ? 1 : 1 - Math.exp(-dt / 70));
-    dot.style.transform = `translate(${at.x}px, ${at.y}px)`;
-    ring.style.transform = `translate(${ringAt.x}px, ${ringAt.y}px)`;
-    ring.style.setProperty("--size", `${ringAt.size.toFixed(1)}px`);
+      gx = rect.left + rect.width / 2;
+      gy = rect.top + rect.height / 2;
+      size = rect.width * 1.08 + 18;
+    }
+    const dt = last ? Math.min(50, now - last) : 16;
+    const snap = !visible || reduced.matches;
+    const follow = snap ? 1 : 1 - Math.exp(-dt / (planet ? 32 : 20));
+    ringAt.x += (gx - ringAt.x) * follow;
+    ringAt.y += (gy - ringAt.y) * follow;
+    ringAt.size += (size - ringAt.size) * (snap ? 1 : 1 - Math.exp(-dt / 30));
+    const settling = Math.hypot(gx - ringAt.x, gy - ringAt.y, size - ringAt.size) > .25;
+    if (!settling) { ringAt.x = gx; ringAt.y = gy; ringAt.size = size; }
+
+    if (moved) {
+      moved = false;
+      magnet(x, y);
+      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+    ring.style.transform = `translate3d(${ringAt.x}px, ${ringAt.y}px, 0) scale(${ringAt.size / 34})`;
     cursor.classList.toggle("is-planet", !!planet);
-    cursor.classList.toggle("is-grabbing", surface.classList.contains("is-grabbing"));
-    const moving = Math.abs(goal.x - ringAt.x) + Math.abs(goal.y - ringAt.y) + Math.abs(goal.size - ringAt.size) > .3;
-    if (moving) frame = requestAnimationFrame(draw);
-    else last = 0;
+    cursor.classList.toggle("is-grabbing", grabbing);
+    if (!visible) {
+      visible = true;
+      root.classList.add("has-cursor");
+      cursor.classList.add("is-visible");
+    }
+    last = settling ? now : 0;
+    if (settling) frame = requestAnimationFrame(draw);
   };
-  const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  addEventListener("pointermove", event => {
-    if (event.pointerType === "touch") return cursor.classList.remove("is-visible");
-    at.x = event.clientX;
-    at.y = event.clientY;
-    if (!cursor.classList.contains("is-visible")) { ringAt.x = at.x; ringAt.y = at.y; }
-    cursor.classList.add("is-visible");
-    magnet(at.x, at.y);
+  const wake = () => { if (active && !frame) frame = requestAnimationFrame(draw); };
+  const hide = () => {
+    active = visible = false;
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    root.classList.remove("has-cursor");
+    cursor.classList.remove("is-visible");
+    planets.forEach(planet => setMagnet(planet, 0, 0));
+  };
+  const move = event => {
+    if (!event.isPrimary) return;
+    if (event.pointerType === "touch" || !finePointer.matches || document.hidden) return hide();
+    target = event.target;
+    x = event.clientX;
+    y = event.clientY;
+    active = moved = true;
     wake();
-  }, { passive: true });
-  addEventListener("pointerdown", wake, { passive: true });
-  addEventListener("pointerup", wake, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
-  root.classList.add("has-cursor");
+  };
+  const reposition = () => { moved = true; wake(); };
+  for (const type of ["pointermove", "pointerover", "pointerdown", "pointerup"]) {
+    addEventListener(type, move, { passive: true });
+  }
+  document.documentElement.addEventListener("pointerleave", hide);
+  addEventListener("pointercancel", hide);
+  addEventListener("blur", hide);
+  addEventListener("scroll", reposition, { passive: true });
+  addEventListener("resize", reposition);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hide(); });
+  finePointer.addEventListener("change", () => { if (!finePointer.matches) hide(); });
+  reduced.addEventListener("change", reposition);
 }
-if (finePointer.matches) createCursor();
+createCursor();
 // Dive transition ------------------------------------------------------------
 function saveState(extra = {}) {
   const state = renderer?.motion.state;

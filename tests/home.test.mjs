@@ -89,6 +89,61 @@ test("arrow keys rotate the focused globe and the pause button stops rotation", 
   await context.close();
 });
 
+test("the cursor paints the newest pointer position on the next frame and snaps with reduced motion", async () => {
+  const { page, context } = await openPage(env.browser, `${env.base}?renderer=2d`, {
+    init: () => sessionStorage.setItem("distill:intro", "1"),
+  });
+  await waitForRenderer(page);
+  const pointCursor = (...points) => page.evaluate(async samples => {
+    for (const [clientX, clientY] of samples) {
+      document.body.dispatchEvent(new PointerEvent("pointermove", {
+        bubbles: true, isPrimary: true, pointerType: "mouse", clientX, clientY,
+      }));
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const center = selector => {
+      const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+      return [x + width / 2, y + height / 2];
+    };
+    return {
+      opacity: getComputedStyle(document.querySelector(".cursor")).opacity,
+      dot: center(".cursor-dot"),
+      ring: center(".cursor-ring"),
+    };
+  }, points);
+
+  assert.deepEqual(await pointCursor([100, 110]), { opacity: "1", dot: [100, 110], ring: [100, 110] });
+  const frame = await pointCursor([130, 120], [370, 160], [500, 220]);
+  assert.deepEqual(frame.dot, [500, 220]);
+  assert.ok(Math.hypot(frame.ring[0] - 500, frame.ring[1] - 220) < Math.hypot(400, 110) * .6,
+    "the decorative ring closes most of the gap in the first frame");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await pointCursor([770, 250]), { opacity: "1", dot: [770, 250], ring: [770, 250] });
+  await page.locator("body").dispatchEvent("pointermove", { pointerType: "touch", isPrimary: true });
+  assert.equal(await page.locator(".cursor").evaluate(cursor => getComputedStyle(cursor).opacity), "0");
+  await context.close();
+});
+
+test("the WebGL sky cancels pending frames while hidden and wakes when visible", async () => {
+  const { page, context } = await openPage(env.browser, env.base);
+  assert.equal(await waitForRenderer(page), "webgl");
+  await page.waitForFunction(() => window.__globeStats.samples > 1);
+  const { before, hidden } = await page.evaluate(async () => {
+    const before = window.__globeStats.samples;
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const hidden = window.__globeStats.samples;
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+    return { before, hidden };
+  });
+  assert.equal(hidden, before);
+  await page.waitForFunction(samples => window.__globeStats.samples > samples, before);
+  await context.close();
+});
+
 test("old hashes and aliases still redirect to the section pages", async () => {
   const { page, context } = await openPage(env.browser);
   for (const [hash, path] of [["#research", "research/"], ["#experience", "experience/"], ["#education", "education/"],

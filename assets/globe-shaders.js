@@ -171,12 +171,17 @@ ${COLORS}
 void main() {
   float layer = aStar.z, seed = aStar.w;
   vec2 pixel = aStar.xy * (uViewport + 40.0) - 20.0 + uParallax * (layer + 1.0) / 3.0;
-  vFlare = step(0.982, fract(seed * 11.0)) * step(0.5, layer);
-  float twinkle = 0.62 + 0.38 * sin(uTime * (0.5 + seed * 1.8) + seed * 40.0);
-  twinkle = mix(twinkle, 0.55 + 0.45 * sin(uTime * 0.7 + seed * 9.0), vFlare);
-  float brightness = (0.22 + layer * 0.2) * (0.45 + 0.55 * fract(seed * 7.7)) * twinkle * uFade * (1.0 + vFlare * 1.6);
-  vColor = mix(ICE, vec3(0.9, 0.96, 1.0), fract(seed * 3.3)) * brightness;
-  gl_PointSize = (0.9 + layer * 0.55) * uDpr * 1.6 * (1.0 + vFlare * 3.2);
+  float near = layer * 0.5;
+  float grain = pow(fract(seed * 13.7), 2.0);
+  vFlare = step(0.974, fract(seed * 11.0)) * step(1.5, layer);
+  float pulse = sin(uTime * (0.45 + seed * 1.4) + seed * 49.0);
+  float twinkle = 1.0 + (0.05 + near * 0.21) * pulse;
+  float edge = smoothstep(0.30, 0.72, length(aStar.xy - 0.5));
+  float brightness = mix(0.13, 0.58, near) * (0.38 + 0.62 * grain) * twinkle * uFade;
+  brightness *= (1.0 - edge * mix(0.66, 0.24, near)) * (1.0 + vFlare * 1.7);
+  vec3 tint = mix(ICE, VIOLET, fract(seed * 3.3) * 0.55);
+  vColor = mix(tint, vec3(1.0, 0.96, 0.89), near * fract(seed * 9.3)) * brightness;
+  gl_PointSize = (0.95 + near * 2.0 + grain * 0.7) * uDpr * (1.0 + vFlare * 2.0);
   gl_Position = vec4(pixel / uViewport * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`, `
 in vec3 vColor;
@@ -215,26 +220,29 @@ in vec3 vColor;
 out vec4 outColor;
 void main() { outColor = vec4(vColor, 0.0); }`];
 
-// Two faint, directional clouds: cyan behind the globe's lit upper left,
-// violet to the lower right, deep space between them.
+// Bake the dusty galactic plane and its dark rift into a low-resolution texture.
 export const NEBULA = [FULLSCREEN_VERTEX, `
 in vec2 vUv;
 uniform vec2 uViewport;
-uniform vec2 uFocus;
-uniform float uTime;
 out vec4 outColor;
 ${NOISE}
-${COLORS}
 void main() {
-  vec2 aspect = vec2(uViewport.x / uViewport.y, 1.0);
-  vec2 p = vUv * aspect * 1.5;
-  float t = uTime * 0.012;
-  float a = fbm(p + vec2(t, -t * 0.6));
-  float b = fbm(p * 2.1 - a * 1.3 + vec2(-t * 0.8, t));
-  float density = smoothstep(0.3, 0.95, a * 0.55 + b * 0.6);
-  vec2 q = (vUv - uFocus) * aspect;
-  float cyan = exp(-dot(q - vec2(-0.34, 0.22), q - vec2(-0.34, 0.22)) * 3.2);
-  float violet = exp(-dot(q - vec2(0.42, -0.3), q - vec2(0.42, -0.3)) * 3.0);
-  vec3 color = CYAN * cyan * 0.85 + VIOLET * violet;
-  outColor = vec4(color * density * 0.16, 1.0);
+  vec2 p = (vUv - 0.5) * vec2(uViewport.x / uViewport.y, 1.0);
+  float warp = fbm(p * 3.4 + vec2(2.4, 8.2));
+  float turbulence = fbm(p * 8.1 + warp * 1.9);
+  float filament = fbm(p * vec2(9.0, 24.0) - turbulence * 2.7 + 4.0);
+  float plane = p.y + p.x * 0.47 - 0.03 + (warp - 0.45) * 0.28;
+  float halo = exp(-abs(plane) * 4.1);
+  float band = exp(-abs(plane) * 10.5);
+  float rift = exp(-abs(plane + (filament - 0.44) * 0.15) * 31.0);
+  float gas = smoothstep(0.26, 0.68, turbulence * 0.64 + filament * 0.36);
+  float clumps = smoothstep(0.34, 0.77, filament + (warp - 0.45) * 0.6);
+  float fade = 1.0 - smoothstep(0.02, 0.92, length(p * vec2(0.73, 1.0)));
+  vec3 indigo = vec3(0.059, 0.092, 0.192);
+  vec3 blue = vec3(0.074, 0.219, 0.306);
+  vec3 violet = vec3(0.208, 0.117, 0.282);
+  vec3 cloud = mix(blue, violet, smoothstep(-0.45, 0.47, p.x + (warp - 0.45) * 0.8));
+  vec3 haze = indigo * halo * (0.21 + gas * 0.32);
+  vec3 dust = cloud * band * (gas * 0.64 + clumps * 0.23) * (1.0 - rift * 0.72);
+  outColor = vec4((haze + dust) * fade, 1.0);
 }`];

@@ -52,7 +52,7 @@ export function createRenderer(surfaceElement, { ambient, onGesture }) {
 
   function render(time) {
     frame = 0;
-    if (!visible || !radius) {
+    if (!visible || document.hidden || !radius) {
       motion.pause();
       return;
     }
@@ -62,7 +62,7 @@ export function createRenderer(surfaceElement, { ambient, onGesture }) {
   }
 
   function requestFrame() {
-    if (!frame && visible) frame = requestAnimationFrame(render);
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
 
   function resize() {
@@ -87,6 +87,12 @@ export function createRenderer(surfaceElement, { ambient, onGesture }) {
     motion.pause();
     if (visible) requestFrame();
   }).observe(surfaceElement);
-  document.addEventListener("visibilitychange", () => motion.pause());
+  document.addEventListener("visibilitychange", () => {
+    motion.pause();
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else requestFrame();
+  });
   return { kind: "2d", resize, syncMotion: motion.sync, motion };
 }

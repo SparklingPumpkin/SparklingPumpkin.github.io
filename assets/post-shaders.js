@@ -41,6 +41,7 @@ uniform sampler2D uBloom;
 uniform sampler2D uNebula;
 uniform vec2 uViewport;
 uniform vec2 uFocus;
+uniform vec2 uParallax;
 uniform float uBloomStrength;
 uniform float uNebulaStrength;
 uniform float uBlur;
@@ -50,7 +51,7 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void main() {
   vec2 aspect = vec2(uViewport.x / uViewport.y, 1.0);
   float r = length((vUv - uFocus) * aspect);
-  vec3 bg = mix(vec3(0.039, 0.063, 0.133), vec3(0.020, 0.027, 0.051), smoothstep(0.05, 0.95, r));
+  vec3 bg = mix(vec3(0.026, 0.041, 0.087), vec3(0.009, 0.013, 0.030), smoothstep(0.03, 0.96, r));
   vec4 scene = texture(uScene, vUv);
   if (uBlur > 0.0) {
     vec2 px = uBlur / uViewport;
@@ -62,7 +63,8 @@ void main() {
     }
     scene = sum / 13.0;
   }
-  vec3 nebula = texture(uNebula, vUv).rgb * uNebulaStrength;
+  vec2 drift = uParallax * vec2(0.21, -0.21) / uViewport;
+  vec3 nebula = texture(uNebula, vUv - drift).rgb * uNebulaStrength;
   vec3 color = (bg + nebula) * (1.0 - scene.a) + scene.rgb;
   color += texture(uBloom, vUv).rgb * uBloomStrength;
   color *= uFade;

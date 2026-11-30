@@ -2,8 +2,8 @@
 // star field, nebula, city lights, arcs and the four planets. Interaction
 // physics live in globe-motion.js and are shared with the 2D fallback.
 import { createProgram, use, createTarget, dropTarget, bindTarget } from "./gl-core.js?v=2";
-import { PARTICLES, BODY, SPRITES, STARS, STREAKS, NEBULA } from "./globe-shaders.js?v=2";
-import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=2";
+import { PARTICLES, BODY, SPRITES, STARS, STREAKS, NEBULA } from "./globe-shaders.js?v=3";
+import { BRIGHT, BLUR, COMPOSITE } from "./post-shaders.js?v=3";
 import { PLANETS, SPAN } from "./planet-shaders.js?v=3";
 import { createGlobeData, FLOATS_PER_POINT, CITIES, ARC_TARGETS, SHANGHAI, toVector } from "./globe-data.js?v=2";
 import { createGlobeMotion, rotation } from "./globe-motion.js?v=1";
@@ -124,7 +124,7 @@ export function createGlRenderer(canvas, surface, options) {
       scene: createTarget(gl, width, height, floatTargets) || createTarget(gl, width, height, false),
       bloomA: createTarget(gl, ...half, floatTargets) || createTarget(gl, ...half, false),
       bloomB: createTarget(gl, ...half, floatTargets) || createTarget(gl, ...half, false),
-      nebula: createTarget(gl, Math.max(1, width >> 2), Math.max(1, height >> 2), false),
+      nebula: createTarget(gl, Math.max(1, Math.min(384, width >> 3)), Math.max(1, Math.min(256, height >> 3)), false),
     };
     nebulaFresh = false;
     request();
@@ -163,16 +163,24 @@ export function createGlRenderer(canvas, surface, options) {
     pointer.y = event.clientY;
     pointer.fine = event.pointerType === "mouse" || event.pointerType === "pen";
     pointer.inside = true;
-    request();
+    if (!reduced.matches) request();
   }, { signal, passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { pointer.inside = false; request(); }, { signal });
-  addEventListener("scroll", () => { nebulaFresh = false; request(); }, { signal, passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    pointer.inside = false;
+    if (!reduced.matches) request();
+  }, { signal });
+  addEventListener("scroll", request, { signal, passive: true });
   addEventListener("resize", resize, { signal });
-  new ResizeObserver(resize).observe(canvas);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
   document.addEventListener("visibilitychange", () => {
     motion.pause();
     lastFrame = 0;
-    if (!document.hidden) request();
+    if (document.hidden) {
+      pointer.inside = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else request();
   }, { signal });
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
@@ -301,12 +309,12 @@ export function createGlRenderer(canvas, surface, options) {
     return { back, total: n };
   }
   function springs(dt, cx, cy, r, playing) {
-    const near = pointer.fine && pointer.inside && !motion.active && Math.hypot(pointer.x - cx, pointer.y - cy) < r * 1.12;
+    const near = !reduced.matches && pointer.fine && pointer.inside && !motion.active &&
+      Math.hypot(pointer.x - cx, pointer.y - cy) < r * 1.12;
     const target = near ? 1 : 0;
     if (near) {
-      const follow = 1 - Math.exp(-dt / 40);
-      push.x = push.value < .05 ? pointer.x : push.x + (pointer.x - push.x) * follow;
-      push.y = push.value < .05 ? pointer.y : push.y + (pointer.y - push.y) * follow;
+      push.x = pointer.x;
+      push.y = pointer.y;
     }
     if (reduced.matches) {
       push.value = target;
@@ -319,12 +327,16 @@ export function createGlRenderer(canvas, surface, options) {
         push.value += push.velocity * h;
       }
     }
-    const goal = playing && pointer.fine && pointer.inside
-      ? [clamp((cssWidth / 2 - pointer.x) / (cssWidth / 2), -1, 1) * 12, clamp((cssHeight / 2 - pointer.y) / (cssHeight / 2), -1, 1) * 12]
-      : [parallax.x, parallax.y];
-    const ease = 1 - Math.exp(-dt / 260);
-    parallax.x += (goal[0] - parallax.x) * ease;
-    parallax.y += (goal[1] - parallax.y) * ease;
+    if (playing) {
+      const active = pointer.fine && pointer.inside;
+      const x = active ? clamp(1 - 2 * pointer.x / cssWidth, -1, 1) * 19 : 0;
+      const y = active ? clamp(1 - 2 * pointer.y / cssHeight, -1, 1) * 19 : 0;
+      const ease = 1 - Math.exp(-dt / 145);
+      parallax.x += (x - parallax.x) * ease;
+      parallax.y += (y - parallax.y) * ease;
+    } else if (reduced.matches) {
+      parallax.x = parallax.y = 0;
+    }
     let settling = Math.abs(push.value - target) > .003 || Math.abs(push.velocity) > .003;
     for (const state of hover) {
       state.value += (state.target - state.value) * (reduced.matches ? 1 : 1 - Math.exp(-dt / 70));
@@ -352,7 +364,7 @@ export function createGlRenderer(canvas, surface, options) {
   }
   function render(now) {
     frame = 0;
-    if (!running || !targets.scene || !cssWidth) return;
+    if (!running || document.hidden || !targets.scene || !cssWidth) return;
     const dt = lastFrame ? clamp(now - lastFrame, 0, 50) : 16;
     lastFrame = now;
     const playing = ambient();
@@ -457,9 +469,9 @@ export function createGlRenderer(canvas, surface, options) {
     drawSprites(batch.back, batch.total - batch.back);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(emptyVao);
-    if (tier < 2 && targets.nebula && (playing || !nebulaFresh)) {
+    if (targets.nebula && !nebulaFresh) {
       bindTarget(gl, targets.nebula);
-      use(gl, programs.nebula, { uViewport: viewport, uFocus: [cx / cssWidth, 1 - cy / cssHeight], uTime: clock + 40 });
+      use(gl, programs.nebula, { uViewport: viewport });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       nebulaFresh = true;
     }
@@ -484,8 +496,8 @@ export function createGlRenderer(canvas, surface, options) {
       uScene: { texture: targets.scene.texture, unit: 0 },
       uBloom: { texture: (targets.bloomA || targets.scene).texture, unit: 1 },
       uNebula: { texture: (targets.nebula || targets.scene).texture, unit: 2 },
-      uViewport: viewport, uFocus: [cx / cssWidth, 1 - cy / cssHeight],
-      uBloomStrength: bloom ? .52 : 0, uNebulaStrength: tier < 2 ? 1 : 0, uBlur: blur * dpr, uFade: 1,
+      uViewport: viewport, uFocus: [cx / cssWidth, 1 - cy / cssHeight], uParallax: [parallax.x, parallax.y],
+      uBloomStrength: bloom ? .52 : 0, uNebulaStrength: nebulaFresh ? 1 : 0, uBlur: blur * dpr, uFade: 1,
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -532,6 +544,7 @@ export function createGlRenderer(canvas, surface, options) {
   function destroy() {
     running = false;
     cancelAnimationFrame(frame);
+    observer.disconnect();
     controller.abort();
   }
 
