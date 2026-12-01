@@ -59,6 +59,16 @@ const compass = (page, name) => page.getByRole("navigation", { name: "Star map" 
 const inFlight = page => page.locator("html").getAttribute("data-flight");
 const settled = page => page.waitForSelector("html:not([data-flight])", { state: "attached" });
 const axisGap = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
+const hasOutline = locator => locator.evaluate(element => {
+  const { outlineStyle, outlineWidth } = getComputedStyle(element);
+  return outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
+});
+
+async function checkFocus(page, selector, visible = false) {
+  const target = page.locator(selector);
+  assert.equal(await target.evaluate(element => element === document.activeElement), true, `Expected focus on ${selector}`);
+  assert.equal(await hasOutline(target), visible, `Unexpected outline on ${selector}`);
+}
 
 async function checkCards(page, body, lang = "en") {
   const { id, cards, period } = body;
@@ -325,15 +335,18 @@ test("keyboard and Earth landmark step out; links remain native", async t => {
   await load(page, "/", "universe");
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
+  await checkFocus(page, ".skip", true);
   await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => document.activeElement.id), "main");
+  await checkFocus(page, "#main");
   const research = page.getByRole("link", { name: /Research 01 \/ Publications/i });
   const mapToggle = page.getByRole("button", { name: "Star map" });
   await mapToggle.focus();
   await page.keyboard.press("Enter");
   assert.equal(await compass(page, "Universe").isVisible(), true);
+  await checkFocus(page, '[data-compass="home"]', true);
   await page.keyboard.press("Escape");
   assert.equal(await mapToggle.getAttribute("aria-expanded"), "false");
+  await checkFocus(page, ".star-map-toggle", true);
   await research.focus();
   await page.keyboard.press("Enter");
   await expectRoute(page, "/research/", "galaxy", "research");
@@ -342,7 +355,9 @@ test("keyboard and Earth landmark step out; links remain native", async t => {
   await msr.focus();
   await page.keyboard.press("Enter");
   await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
-  assert.equal(await page.evaluate(() => document.activeElement.id), "msr-3d");
+  await checkFocus(page, "#msr-3d");
+  await page.keyboard.press("Tab");
+  await checkFocus(page, "#msr-3d .body-panel", true);
   assert.equal(await page.getByRole("link", { name: "Project page" }).getAttribute("href"), "https://sparklingpumpkin.github.io/MSR-3D/");
   assert.equal(await page.getByRole("link", { name: "GitHub" }).getAttribute("href"), "https://github.com/SparklingPumpkin");
   assert.match(await page.getByRole("link", { name: "LinkedIn" }).getAttribute("href"), /^https:\/\/www.linkedin.com\/in\//);
@@ -352,6 +367,86 @@ test("keyboard and Earth landmark step out; links remain native", async t => {
   await expectRoute(page, "/", "universe");
   await page.getByRole("link", { name: "Globe credits" }).click();
   assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), "Globe credits");
+});
+
+for (const pointer of ["mouse", "touch"]) {
+  test(`${pointer} navigation keeps focus on scene destinations without drawing outlines`, async t => {
+    const { page } = await open(t, {
+      ...(pointer === "touch" ? devices["iPhone 13"] : {}),
+      reducedMotion: "reduce",
+    });
+    const activate = selector => page.locator(selector)[pointer === "touch" ? "tap" : "click"]();
+    const pick = async id => {
+      await rendered(page);
+      const { x, y } = await projected(page, id);
+      if (pointer === "touch") await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+    };
+    await exposeScene(page);
+    await load(page, "/", "universe");
+    await activate(".star-map-toggle");
+    assert.equal(await hasOutline(page.locator(".star-map-toggle")), false);
+    await activate('[data-compass="research"]');
+    await expectRoute(page, "/research/", "galaxy", "research");
+    await checkFocus(page, "#view-title");
+
+    await pick("msr-3d");
+    await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+    await checkFocus(page, "#msr-3d");
+    assert.equal(await hasOutline(page.locator("#title-msr-3d")), false);
+    await activate('[data-language="zh"]');
+    await expectRoute(page, "/research/?focus=msr-3d&lang=zh", "body", "research", "msr-3d");
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
+    assert.equal(await hasOutline(page.locator('[data-language="zh"]')), false);
+
+    await activate('.body-marker[data-marker="surface"]');
+    const nextBody = "/research/?focus=surface&lang=zh";
+    await expectRoute(page, nextBody, "body", "research", "surface");
+    await checkFocus(page, "#surface");
+    await pick("earth");
+    await expectRoute(page, "/?lang=zh", "universe");
+    await checkFocus(page, "#home-title");
+    await page.goBack();
+    await expectRoute(page, nextBody, "body", "research", "surface");
+    await checkFocus(page, "#surface");
+    await page.goForward();
+    await expectRoute(page, "/?lang=zh", "universe");
+    await checkFocus(page, "#home-title");
+
+    await activate('.galaxy-label[data-marker="research"]');
+    await expectRoute(page, "/research/?lang=zh", "galaxy", "research");
+    await page.keyboard.press("Escape");
+    await expectRoute(page, "/?lang=zh", "universe");
+    await checkFocus(page, "#home-title");
+  });
+}
+
+test("scene drags do not select titles or drag labels, but card copy stays selectable", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  const userSelect = selector => page.locator(selector).evaluate(element => getComputedStyle(element).userSelect);
+  const drag = async (x, y, endX) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(endX, y, { steps: 6 });
+    await page.mouse.up();
+  };
+  await load(page, "/", "universe");
+  for (const selector of [".universe-canvas", "#home-title", ".globe-hint", '.galaxy-label[data-marker="research"]']) {
+    assert.equal(await userSelect(selector), "none");
+  }
+  const title = await page.locator("#home-title").boundingBox();
+  await drag(title.x, title.y + title.height / 2, title.x + title.width);
+  assert.equal(await page.evaluate(() => getSelection().toString()), "");
+  const label = page.locator('.galaxy-label[data-marker="research"] .label-text');
+  assert.equal(await label.evaluate(element => element.dispatchEvent(new DragEvent("dragstart", {
+    bubbles: true, cancelable: true,
+  }))), false);
+
+  await load(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+  assert.equal(await userSelect("#title-msr-3d"), "none");
+  const copy = await page.locator("#msr-3d .body-card p").first().boundingBox();
+  await drag(copy.x + 2, copy.y + 7, copy.x + copy.width / 2);
+  assert.ok((await page.evaluate(() => getSelection().toString())).includes("orange cat"));
 });
 
 test("reduced motion cuts immediately and the pause control stops ambient rendering", async t => {
@@ -861,6 +956,7 @@ test("the intro can be skipped and is absent with reduced motion", async t => {
   assert.equal(await skip.isVisible(), true);
   await skip.click();
   assert.equal(await page.locator("html").getAttribute("data-intro"), null);
+  await checkFocus(page, "#home-title");
   await page.getByRole("link", { name: /Agent Lab 04/ }).click();
   await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
 

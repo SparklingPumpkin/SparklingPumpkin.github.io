@@ -3,6 +3,7 @@
   margin: 3rem auto;
   --sector-color: var(--cyan);
 }
+[tabindex="-1"]:focus { outline: none; }
 .eyebrow, .detail-id {
   color: var(--sector-color);
   font: .65rem/1.35 var(--mono);
@@ -97,6 +98,11 @@ html:not(.immersive) #sector-markers { order: -2; }
 .loading-dust { display: none; }
 .immersive { overflow: hidden; overscroll-behavior: none; }
 .immersive body { min-height: 100dvh; }
+.immersive :is(.universe-canvas, #home-title, #view-title, .planet-title .hero-title, .globe-hint,
+  #view-instructions, .galaxy-label, .body-marker, .landmark, .compass) {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .universe-canvas {
   position: fixed;
   inset: 0;
@@ -181,7 +187,6 @@ html:not(.immersive) #sector-markers { order: -2; }
   scrollbar-width: thin;
   touch-action: pan-y;
 }
-.immersive .body-detail:focus, #view-title:focus:not(:focus-visible) { outline: none; }
 .immersive .body-panel:focus-visible { outline-offset: -2px; }
 .immersive .planet-title {
   position: absolute;

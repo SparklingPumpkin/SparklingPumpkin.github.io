@@ -76,9 +76,9 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=9">
+  <link rel="stylesheet" href="/assets/atlas.css?v=10">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=14" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=15" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${escape(title)}</title>
 </head>
 <body>

@@ -8,6 +8,8 @@ Galaxy discs orbit on their own and don't respond to dragging. Drag Earth or a p
 
 English is the default; the header switch saves the preference and adds `?lang=zh` or `?lang=en` to share a view. Copy fades between languages without reloading the scene; cards ease to their new heights, and reduced motion switches instantly. The Chinese `/zh/` routes and their English counterparts include the complete portfolio even without JavaScript or WebGL. Three.js 0.177.0 is vendored in `assets/vendor` under its MIT license.
 
+Navigation moves focus to the destination for screen readers without drawing an outline around the scene. Tab still shows a focus ring on controls. Scene labels and hints don't start native selections or drags; body card text stays selectable.
+
 ## Editing content
 
 Run `npm run edit` and open **http://127.0.0.1:4321/_editor/**. Edit Chinese and English side by side, add, remove or move cards, and check either language in the preview. Click **Save & regenerate** to write `assets/content.mjs`, rebuild the static pages, and reload the preview. Then tell the bot you finished editing so it can sync the English wording and commit. The editor never commits or pushes and is excluded from GitHub Pages.

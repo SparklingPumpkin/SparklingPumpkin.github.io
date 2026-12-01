@@ -357,11 +357,12 @@ function endFlight() {
 }
 
 function endIntro() {
+  const restoreFocus = document.activeElement === introSkip;
   delete root.dataset.intro;
   delete root.dataset.introRunning;
   introSkip.hidden = true;
   sectorMarkers.inert = Boolean(route.sector);
-  if (document.activeElement === introSkip) homeTitle.focus({ preventScroll: true });
+  if (restoreFocus) homeTitle.focus({ preventScroll: true });
 }
 
 function reflectMotion() {
@@ -463,7 +464,7 @@ function onClick(event) {
   if (!renderer) return;
   if (link.classList.contains("skip")) {
     event.preventDefault();
-    main.focus();
+    main.focus({ preventScroll: true });
     return;
   }
   const url = new URL(link.href);
@@ -478,7 +479,7 @@ function onKeydown(event) {
     if (root.hasAttribute("data-intro")) renderer.skipIntro();
     else if (map.classList.contains("is-open")) {
       showMap(false);
-      mapToggle.focus();
+      mapToggle.focus({ preventScroll: true });
     } else if (route.sector) stepOut();
     else return;
     event.preventDefault();
@@ -506,7 +507,12 @@ function addControls() {
   mapToggle.addEventListener("click", event => {
     const open = !map.classList.contains("is-open");
     showMap(open);
-    if (open && event.detail === 0) map.querySelector(".compass-chart [aria-current]")?.focus();
+    if (open && event.detail === 0) {
+      map.querySelector(".compass-chart [aria-current]")?.focus({ preventScroll: true });
+    }
+  });
+  main.addEventListener("dragstart", event => {
+    if (renderer && event.target.closest?.(".galaxy-label, .body-marker, .landmark, .compass a")) event.preventDefault();
   });
   smallMap.addEventListener("change", () => { if (renderer) { reflectMap(); reflectCopy(); } });
   reduce.addEventListener("change", () => {
@@ -516,6 +522,8 @@ function addControls() {
 
   canvas.addEventListener("pointerdown", event => {
     if (!renderer || pointer || !event.isPrimary || event.button !== 0 || root.hasAttribute("data-flight")) return;
+    // A touch-generated mousedown after pointerup would blur the new route target.
+    if (event.pointerType === "touch") event.preventDefault();
     const start = sampleOf(event);
     const target = renderer.pick(start.x, start.y);
     const draggable = target && target.kind !== "galaxy";
