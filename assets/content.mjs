@@ -80,7 +80,7 @@ export const sectors = [
         name: { en: "Texture Enhancement for 3D Reconstruction", zh: "3D 重建纹理增强" },
         short: { en: "Texture Enhancement", zh: "纹理增强" },
         type: { en: "Surface", zh: "图形学" },
-        meta: { en: "Second author · Submitted to AAAI", zh: "第二作者 · 已投稿 AAAI" },
+        meta: { en: "Second author · AAAI 2027", zh: "第二作者 · AAAI 2027" },
         cards: [
           {
             title: { en: "The rendering problem", zh: "渲染难点" },
@@ -156,7 +156,7 @@ export const sectors = [
           },
           {
             title: { en: "Methods & projects", zh: "方法与项目" },
-            text: { en: "Works with 3D Gaussian splatting and instance segmentation. Co-authored research on preserving fine textures in mesh-based novel-view rendering.", zh: "研究涉及三维高斯泼溅与实例分割，也参与了用网格渲染新视角时保留细纹理的工作。" },
+            text: { en: "Works with 3D Gaussian splatting and instance segmentation. Co-authored research (AAAI 2027) on preserving fine textures in mesh-based novel-view rendering.", zh: "研究涉及三维高斯泼溅与实例分割，也参与了用网格渲染新视角时保留细纹理的工作（AAAI 2027）。" },
           },
         ],
       },
