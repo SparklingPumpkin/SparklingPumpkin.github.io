@@ -106,7 +106,7 @@
       <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="科研星系的天体" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
         <li><a href="/zh/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span></a></li>
         <li><a href="/zh/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="3D 重建纹理增强" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">纹理增强</span></a></li>
-        <li><a href="/zh/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">驾驶仿真</span></a></li>
+        <li><a href="/zh/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">前馈 4DGS 与驾驶仿真</span></a></li>
       </ul>
       <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="成长轨迹星系的天体" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
         <li><a href="/zh/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="浙江工业大学" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">浙江工业大学</span></a></li>
@@ -144,16 +144,16 @@
                 </header>
                 <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">用一句话找到物体</h4>
-                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">输入「橘猫」，MSR-3D 会在三维场景中定位它；换个视角，也能看到它在哪里。</p>
+                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">在数字三维世界中找到任意物体</h4>
+                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">例如，输入「橘猫」，MSR-3D 会在三维场景中定位它；换任意视角，也能看到它在哪里。我们还可以对这个物体执行编辑操作。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">结合二维与三维语义线索</h4>
-                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">方法取二维和三维分割结果之长，按线索的可靠性加以融合，让同一物体在不同视角下更容易被辨认。</p>
+                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">紧凑的实例语义表示</h4>
+                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">使用 2D 图像提取 3D 实例丰富的多视角信息，以聚类方式保留少量有价值的特征，整理成 3D 实例的新语义表征。该表征即 MSR-3D。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">紧凑的场景语义表示</h4>
-                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">用语义原型归纳多视角信息，在压缩表示的同时保留从文字定位物体所需的线索。</p>
+                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">文本与实例的对齐</h4>
+                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">设计小型预训练网络，用于对齐 3D 实例表征与文本特征，可迁移到未见过的数据集和场景。</p>
                     <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="msr-3d.2.linkLabel" data-field="sectors.research.bodies.msr-3d.cards.2.linkLabel">项目主页</span> <span aria-hidden="true">↗</span></a>
                   </section>
                 </div>
@@ -189,7 +189,7 @@
           </li>
           <li data-object="simulation">
             <a class="marker body-marker" data-marker="simulation" href="/zh/research/#simulation" data-destination="research/simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name">
-              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">驾驶仿真</span>
+              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">前馈 4DGS 与驾驶仿真</span>
               <span class="marker-code" aria-hidden="true">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">仿真</span></span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">

@@ -106,7 +106,7 @@
       <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="Research bodies" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
         <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span></a></li>
         <li><a href="/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="Texture Enhancement for 3D Reconstruction" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">Texture Enhancement</span></a></li>
-        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Driving Simulation</span></a></li>
+        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Feed-forward 4DGS &amp; Driving Sim</span></a></li>
       </ul>
       <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="Trajectory bodies" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
         <li><a href="/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">Zhejiang Tech</span></a></li>
@@ -144,16 +144,16 @@
                 </header>
                 <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">Find an object with words</h4>
-                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">Find any object in a digital 3D world</h4>
+                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">Type “the orange cat”, for example, and MSR-3D locates it in the 3D scene, so you can see where it is from any viewpoint. The object can then be edited.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">Combine 2D and 3D evidence</h4>
-                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">The method weighs complementary cues from 2D and 3D segmentation to better distinguish instances across viewpoints.</p>
+                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">Compact instance semantics</h4>
+                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">Rich multi-view information about each 3D instance is extracted from 2D images; clustering keeps a small set of the most informative features, forming a new semantic representation of the instance. This representation is MSR-3D.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">Compact scene semantics</h4>
-                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">Semantic prototypes summarize multiple views while retaining information needed to match a text query to an object.</p>
+                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">Aligning text with instances</h4>
+                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">A small pretrained network aligns 3D instance representations with text features and transfers to unseen datasets and scenes.</p>
                     <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="msr-3d.2.linkLabel" data-field="sectors.research.bodies.msr-3d.cards.2.linkLabel">Project page</span> <span aria-hidden="true">↗</span></a>
                   </section>
                 </div>
@@ -189,7 +189,7 @@
           </li>
           <li data-object="simulation">
             <a class="marker body-marker" data-marker="simulation" href="/research/#simulation" data-destination="research/simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name">
-              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Driving Simulation</span>
+              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Feed-forward 4DGS &amp; Driving Sim</span>
               <span class="marker-code" aria-hidden="true">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">Simulation</span></span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">

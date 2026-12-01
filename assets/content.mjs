@@ -59,16 +59,16 @@ export const sectors = [
         meta: { en: "First author · NeurIPS 2026", zh: "第一作者 · NeurIPS 2026" },
         cards: [
           {
-            title: { en: "Find an object with words", zh: "用一句话找到物体" },
-            text: { en: "Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.", zh: "输入「橘猫」，MSR-3D 会在三维场景中定位它；换个视角，也能看到它在哪里。" },
+            title: { en: "Find any object in a digital 3D world", zh: "在数字三维世界中找到任意物体" },
+            text: { en: "Type “the orange cat”, for example, and MSR-3D locates it in the 3D scene, so you can see where it is from any viewpoint. The object can then be edited.", zh: "例如，输入「橘猫」，MSR-3D 会在三维场景中定位它；换任意视角，也能看到它在哪里。我们还可以对这个物体执行编辑操作。" },
           },
           {
-            title: { en: "Combine 2D and 3D evidence", zh: "结合二维与三维语义线索" },
-            text: { en: "The method weighs complementary cues from 2D and 3D segmentation to better distinguish instances across viewpoints.", zh: "方法取二维和三维分割结果之长，按线索的可靠性加以融合，让同一物体在不同视角下更容易被辨认。" },
+            title: { en: "Compact instance semantics", zh: "紧凑的实例语义表示" },
+            text: { en: "Rich multi-view information about each 3D instance is extracted from 2D images; clustering keeps a small set of the most informative features, forming a new semantic representation of the instance. This representation is MSR-3D.", zh: "使用 2D 图像提取 3D 实例丰富的多视角信息，以聚类方式保留少量有价值的特征，整理成 3D 实例的新语义表征。该表征即 MSR-3D。" },
           },
           {
-            title: { en: "Compact scene semantics", zh: "紧凑的场景语义表示" },
-            text: { en: "Semantic prototypes summarize multiple views while retaining information needed to match a text query to an object.", zh: "用语义原型归纳多视角信息，在压缩表示的同时保留从文字定位物体所需的线索。" },
+            title: { en: "Aligning text with instances", zh: "文本与实例的对齐" },
+            text: { en: "A small pretrained network aligns 3D instance representations with text features and transfers to unseen datasets and scenes.", zh: "设计小型预训练网络，用于对齐 3D 实例表征与文本特征，可迁移到未见过的数据集和场景。" },
             link: "https://sparklingpumpkin.github.io/MSR-3D/",
           },
         ],
@@ -93,7 +93,7 @@ export const sectors = [
       {
         id: "simulation",
         name: { en: "Reconstructing Scenes for Driving Simulation", zh: "面向驾驶仿真的场景重建" },
-        short: { en: "Driving Simulation", zh: "驾驶仿真" },
+        short: { en: "Feed-forward 4DGS & Driving Sim", zh: "前馈 4DGS 与驾驶仿真" },
         type: { en: "Simulation", zh: "仿真" },
         meta: { en: "Submitted to CVPR 2027", zh: "已投稿 CVPR 2027" },
         cards: [
