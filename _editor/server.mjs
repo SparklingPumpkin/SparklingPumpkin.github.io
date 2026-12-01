@@ -11,10 +11,12 @@ import { applyEdits, withCardSources, writeModule } from "./content.mjs";
 const ROOT = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
 const exec = promisify(execFile);
 const files = {
-  "/_editor/": ["index.html", "text/html"],
-  "/_editor/editor.css": ["editor.css", "text/css"],
-  "/_editor/editor.js": ["editor.js", "text/javascript"],
+  "/_editor/inline-edit.css": "text/css",
+  "/_editor/inline-edit.mjs": "text/javascript",
+  "/_editor/content.mjs": "text/javascript",
 };
+const injection = '  <link rel="stylesheet" href="/_editor/inline-edit.css">\n' +
+  '  <script type="module" src="/_editor/inline-edit.mjs"></script>\n';
 
 function revisionOf(source) {
   return createHash("sha256").update(source).digest("hex");
@@ -31,7 +33,7 @@ async function readHistory(file) {
   try { return JSON.parse(await readFile(file, "utf8")); }
   catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return { changes: [], pendingEnglish: [] };
+    return { changes: [], pendingEnglish: [], pendingChinese: [] };
   }
 }
 
@@ -57,7 +59,8 @@ async function readRequest(request) {
 export function startEditor({ port = 4321, root = ROOT } = {}) {
   const contentFile = resolve(root, "assets/content.mjs");
   const editsFile = resolve(root, "content-edits.json");
-  const serveSite = staticHandler(root, "no-store");
+  const serveSite = staticHandler(root, "no-store", (body, url) => url.searchParams.has("edit")
+    ? body.toString("utf8").replace("</head>", `${injection}</head>`) : body);
   const generate = () => exec(process.execPath, ["scripts/generate-atlas.mjs"], { cwd: root });
   let saving = false;
   const server = createServer(async (request, response) => {
@@ -72,8 +75,8 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
       if (pathname === "/_editor/content") {
         if (request.method === "GET") {
           const { source: _, revision, data } = await load(contentFile);
-          const { pendingEnglish } = await readHistory(editsFile);
-          return send(200, { revision, data: withCardSources(data), pendingEnglish });
+          const { pendingEnglish, pendingChinese = [] } = await readHistory(editsFile);
+          return send(200, { revision, data: withCardSources(data), pendingEnglish, pendingChinese });
         }
         if (request.method !== "POST") return send(405, { error: "Use GET or POST." });
         if (request.headers.origin !== `http://${host}` ||
@@ -102,6 +105,7 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
               await generate();
               await replace(editsFile, `${JSON.stringify({
                 changes: [...history.changes, ...edited.changes], pendingEnglish: edited.pendingEnglish,
+                pendingChinese: edited.pendingChinese,
               }, null, 2)}\n`);
             } catch (error) {
               await replace(contentFile, before.source);
@@ -111,16 +115,13 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
             revision = revisionOf(source);
           }
           return send(200, { revision, data: withCardSources(edited.data),
-            pendingEnglish: edited.pendingEnglish, changed: edited.changes.length });
+            pendingEnglish: edited.pendingEnglish, pendingChinese: edited.pendingChinese, changed: edited.changes.length });
         } finally { saving = false; }
       }
       if (request.method !== "GET") return send(405, { error: "Use GET." });
-      if (pathname === "/_editor") return response.writeHead(308, { Location: "/_editor/" }).end();
       if (Object.hasOwn(files, pathname)) {
-        const [file, type] = files[pathname];
-        const body = await readFile(new URL(file, import.meta.url));
-        response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'");
-        return response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` }).end(body);
+        const body = await readFile(new URL(`.${pathname.slice("/_editor".length)}`, import.meta.url));
+        return response.writeHead(200, { "Content-Type": `${files[pathname]}; charset=utf-8` }).end(body);
       }
       return serveSite(request, response);
     } catch (error) {
@@ -133,5 +134,5 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const editor = await startEditor();
-  console.log(`Content editor: http://127.0.0.1:${editor.address().port}/_editor/`);
+  console.log(`Content editor: http://127.0.0.1:${editor.address().port}/?edit`);
 }

@@ -12,8 +12,12 @@ Navigation moves focus to the destination for screen readers without drawing an 
 
 ## Editing content
 
-Run `npm run edit` and open **http://127.0.0.1:4321/_editor/**. Edit Chinese and English side by side, add, remove or move cards, and check either language in the preview. Click **Save & regenerate** to write `assets/content.mjs`, rebuild the static pages, and reload the preview. Then tell the bot you finished editing so it can sync the English wording and commit. The editor never commits or pushes and is excluded from GitHub Pages.
+Run `npm run edit` (or `node _editor/server.mjs` without npm), then open **http://127.0.0.1:4321/?edit**. Click text on the real atlas to edit it in place. Enter or clicking away applies a draft edit; Shift+Enter adds a line break in card text, and Esc cancels the active edit. Use the existing **EN / 中** switch to edit the other language. A pending badge marks fields whose other translation still needs an update.
 
-The local, gitignored `content-edits.json` records each edit's `fieldPath`, `side` (`zh`, `en`, or `shared` for links, dates and card order), `old`/`new` values, `timestamp` and `needsEnglishUpdate` flag. Its `pendingEnglish` list tracks outstanding fields across saves. If you edit source by hand, run `npm run generate` to rebuild both languages and the sitemap before publishing.
+Use the star-map dots, arrow keys, or the 3D objects to navigate. In a body's card stack, drag a card's handle (or focus it and use Up/Down) to reorder, use **×** to delete, **+ Add card** to insert, and **Link** to edit the label and URL. The toolbar's **Open hidden text** panel has the metadata and accessibility copy in both languages.
+
+**Save** writes `assets/content.mjs`, rebuilds the static pages, and reloads the same route, focus and language. **Discard** restores the last saved copy. The editor is loopback-only, is excluded from GitHub Pages, and never commits or pushes.
+
+The local, gitignored `content-edits.json` records each edit's `fieldPath`, `side` (`zh`, `en`, or `shared` for links, dates and card order), `old`/`new` values, `timestamp` and `needsEnglishUpdate` flag. Its `pendingEnglish` and `pendingChinese` lists track outstanding translations across saves. If you edit source by hand, run `npm run generate` to rebuild both languages and the sitemap before publishing.
 
 Run `npm ci`, then `npm run serve` for local preview and `npm test` for browser coverage. `TEST_CHANNEL=msedge node tests/perf.mjs` measures idle frames and flights; add a site URL to measure a deployment.

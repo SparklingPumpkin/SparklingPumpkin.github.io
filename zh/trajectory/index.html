@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070d">
-  <meta name="description" content="傅迦南在浙江工业大学、上海大学的求学经历，以及在 51WORLD 的实习工作。">
+  <meta name="description" content="傅迦南在浙江工业大学、上海大学的求学经历，以及在 51WORLD 的实习工作。" data-field="sectors.trajectory.description">
   <meta property="og:title" content="成长轨迹 — 傅迦南">
   <meta property="og:description" content="傅迦南在浙江工业大学、上海大学的求学经历，以及在 51WORLD 的实习工作。">
   <meta property="og:type" content="website">
@@ -18,28 +18,28 @@
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=10">
+  <link rel="stylesheet" href="/assets/atlas.css?v=11">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
-  <script type="module" src="/assets/atlas.js?v=15" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <title>成长轨迹 — 傅迦南</title>
+  <script type="module" src="/assets/atlas.js?v=16" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <title data-field="sectors.trajectory.pageTitle">成长轨迹 — 傅迦南</title>
 </head>
 <body>
-  <a class="skip" href="#main" data-l10n="skip">跳转到正文</a>
+  <a class="skip" href="#main" data-l10n="skip" data-field="ui.skip">跳转到正文</a>
   <div class="loading-dust" aria-hidden="true"></div>
   <canvas class="universe-canvas" hidden aria-hidden="true"></canvas>
   <header class="shell site-header">
     <div class="identity">
-      <a class="brand" href="/zh/" data-destination="home" data-l10n="name">傅迦南</a>
-      <p class="intro" data-l10n="tagline">三维视觉与世界模型</p>
+      <a class="brand" href="/zh/" data-destination="home" data-l10n="name" data-field="name">傅迦南</a>
+      <p class="intro" data-l10n="tagline" data-field="ui.tagline">三维视觉与世界模型</p>
     </div>
     <div class="header-links">
-      <nav class="profiles" aria-label="个人主页链接" data-l10n-label="profiles">
-        <a class="draw-link" href="https://github.com/SparklingPumpkin"><span class="link-text">GitHub</span> <span aria-hidden="true">↗</span></a>
-        <a class="draw-link" href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/"><span class="link-text">LinkedIn</span> <span aria-hidden="true">↗</span></a>
+      <nav class="profiles" aria-label="个人主页链接" data-l10n-label="profiles" data-field-aria-label="ui.profiles">
+        <a class="draw-link" href="https://github.com/SparklingPumpkin"><span class="link-text" data-field="profiles.0.label">GitHub</span> <span aria-hidden="true">↗</span></a>
+        <a class="draw-link" href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/"><span class="link-text" data-field="profiles.1.label">LinkedIn</span> <span aria-hidden="true">↗</span></a>
       </nav>
-      <nav class="language-switch" aria-label="语言" data-l10n-label="language">
-        <a href="/trajectory/" hreflang="en" data-language="en" aria-label="切换至英文" data-l10n-label="toEnglish">EN</a>
-        <a href="/zh/trajectory/" hreflang="zh-CN" data-language="zh" aria-label="中文" data-l10n-label="toChinese" aria-current="true">中</a>
+      <nav class="language-switch" aria-label="语言" data-l10n-label="language" data-field-aria-label="ui.language">
+        <a href="/trajectory/" hreflang="en" data-language="en" aria-label="切换至英文" data-l10n-label="toEnglish" data-field-aria-label="ui.toEnglish">EN</a>
+        <a href="/zh/trajectory/" hreflang="zh-CN" data-language="zh" aria-label="中文" data-l10n-label="toChinese" data-field-aria-label="ui.toChinese" aria-current="true">中</a>
       </nav>
     </div>
   </header>
@@ -47,49 +47,49 @@
     <div class="home-scene">
       <div class="home-artwork">
         <div class="home-globe" aria-hidden="true"></div>
-        <h1 class="hero-title" id="home-title" tabindex="-1" data-l10n="world">蒸馏 世界</h1>
-        <button class="earth-control visually-hidden" hidden type="button" data-l10n="rotateEarth">用方向键旋转地球</button>
-        <p class="globe-hint" aria-hidden="true"><span class="hint-long" data-l10n="homeHint">拖动地球 · 选择星系展开探索</span><span class="hint-short" data-l10n="shortHint">拖动地球 · 轻触星系</span></p>
+        <h1 class="hero-title" id="home-title" tabindex="-1" data-l10n="world" data-field="ui.world">蒸馏 世界</h1>
+        <button class="earth-control visually-hidden" hidden type="button" data-l10n="rotateEarth" data-field="ui.rotateEarth">用方向键旋转地球</button>
+        <p class="globe-hint" aria-hidden="true"><span class="hint-long" data-l10n="homeHint" data-field="ui.homeHint">拖动地球 · 选择星系展开探索</span><span class="hint-short" data-l10n="shortHint" data-field="ui.shortHint">拖动地球 · 轻触星系</span></p>
       </div>
-      <nav id="sector-markers" aria-label="作品集星系" data-l10n-label="sectors">
+      <nav id="sector-markers" aria-label="作品集星系" data-l10n-label="sectors" data-field-aria-label="ui.sectors">
         <div class="galaxy-slot" data-system="research">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="research" href="/zh/research/" data-destination="research">
-            <span class="label-text" data-l10n="research.name">科研</span>
-            <span class="galaxy-index" data-l10n="research.index">01 / 研究论文</span>
+            <span class="label-text" data-l10n="research.name" data-field="sectors.research.name">科研</span>
+            <span class="galaxy-index">01 / <span data-l10n="research.field" data-field="sectors.research.field">研究论文</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="trajectory">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="trajectory" href="/zh/trajectory/" data-destination="trajectory">
-            <span class="label-text" data-l10n="trajectory.name">成长轨迹</span>
-            <span class="galaxy-index" data-l10n="trajectory.index">02 / 求学与实习</span>
+            <span class="label-text" data-l10n="trajectory.name" data-field="sectors.trajectory.name">成长轨迹</span>
+            <span class="galaxy-index">02 / <span data-l10n="trajectory.field" data-field="sectors.trajectory.field">求学与实习</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="beyond-research">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="beyond-research" href="/zh/beyond-research/" data-destination="beyond-research">
-            <span class="label-text" data-l10n="beyond-research.name">科研之外</span>
-            <span class="galaxy-index" data-l10n="beyond-research.index">03 / 创作爱好</span>
+            <span class="label-text" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">科研之外</span>
+            <span class="galaxy-index">03 / <span data-l10n="beyond-research.field" data-field="sectors.beyond-research.field">创作爱好</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="agent-lab">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="agent-lab" href="/zh/agent-lab/" data-destination="agent-lab">
-            <span class="label-text" data-l10n="agent-lab.name">智能体实验室</span>
-            <span class="galaxy-index" data-l10n="agent-lab.index">04 / 大模型与智能体</span>
+            <span class="label-text" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">智能体实验室</span>
+            <span class="galaxy-index">04 / <span data-l10n="agent-lab.field" data-field="sectors.agent-lab.field">大模型与智能体</span></span>
           </a>
         </div>
       </nav>
     </div>
     <div class="atlas-heading">
-      <p class="eyebrow"><span aria-hidden="true"></span><span data-l10n="portfolio">星图 / 个人作品集</span></p>
-      <h1 id="view-title" tabindex="-1" data-l10n="trajectory.name">成长轨迹</h1>
-      <p class="view-description" id="view-description" data-l10n="trajectory.summary">3 颗天体 · 2020—2027</p>
+      <p class="eyebrow"><span aria-hidden="true"></span><span data-l10n="portfolio" data-field="ui.portfolio">星图 / 个人作品集</span></p>
+      <h1 id="view-title" tabindex="-1" data-l10n="trajectory.name" data-field="sectors.trajectory.name">成长轨迹</h1>
+      <p class="view-description" id="view-description"><span data-l10n="bodies" data-field="ui.bodies">3 颗天体</span> · <span data-l10n="trajectory.summary" data-field="sectors.trajectory.summary">2020—2027</span></p>
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
-    <a class="landmark" data-marker="earth" hidden href="/zh/" data-destination="home" aria-label="返回地球" data-l10n-label="returnEarth" data-l10n="earth">地球</a>
-    <nav class="compass" id="star-map" hidden aria-label="星图" data-l10n-label="starMap">
+    <a class="landmark" data-marker="earth" hidden href="/zh/" data-destination="home" aria-label="返回地球" data-l10n-label="returnEarth" data-field-aria-label="ui.returnEarth" data-l10n="earth" data-field="ui.earth">地球</a>
+    <nav class="compass" id="star-map" hidden aria-label="星图" data-l10n-label="starMap" data-field-aria-label="ui.starMap">
       <div class="compass-chart">
         <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
           <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
@@ -97,118 +97,118 @@
           <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95M25 84Q53 96 80 75"/>
           <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
-        <a href="/zh/" data-destination="home" data-compass="home" aria-label="宇宙" data-l10n-label="universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth">地球</span></a>
-        <a href="/zh/research/" data-destination="research" data-compass="research" aria-label="科研" data-l10n-label="research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name">科研</span></a>
-        <a href="/zh/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="成长轨迹" data-l10n-label="trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name">成长轨迹</span></a>
-        <a href="/zh/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="科研之外" data-l10n-label="beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name">科研之外</span></a>
-        <a href="/zh/agent-lab/" data-destination="agent-lab" data-compass="agent-lab" aria-label="智能体实验室" data-l10n-label="agent-lab.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-lab.name">智能体实验室</span></a>
+        <a href="/zh/" data-destination="home" data-compass="home" aria-label="宇宙" data-l10n-label="universe" data-field-aria-label="ui.universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth" data-field="ui.earth">地球</span></a>
+        <a href="/zh/research/" data-destination="research" data-compass="research" aria-label="科研" data-l10n-label="research.name" data-field-aria-label="sectors.research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name" data-field="sectors.research.name">科研</span></a>
+        <a href="/zh/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="成长轨迹" data-l10n-label="trajectory.name" data-field-aria-label="sectors.trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name" data-field="sectors.trajectory.name">成长轨迹</span></a>
+        <a href="/zh/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="科研之外" data-l10n-label="beyond-research.name" data-field-aria-label="sectors.beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">科研之外</span></a>
+        <a href="/zh/agent-lab/" data-destination="agent-lab" data-compass="agent-lab" aria-label="智能体实验室" data-l10n-label="agent-lab.name" data-field-aria-label="sectors.agent-lab.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">智能体实验室</span></a>
       </div>
-      <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="科研星系的天体" data-l10n-label="research.list">
-        <li><a href="/zh/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short">MSR-3D</span></a></li>
-        <li><a href="/zh/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="3D 重建纹理增强" data-l10n-label="surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short">纹理增强</span></a></li>
-        <li><a href="/zh/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short">驾驶仿真</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="科研星系的天体" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
+        <li><a href="/zh/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span></a></li>
+        <li><a href="/zh/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="3D 重建纹理增强" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">纹理增强</span></a></li>
+        <li><a href="/zh/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">驾驶仿真</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="成长轨迹星系的天体" data-l10n-label="trajectory.list">
-        <li><a href="/zh/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="浙江工业大学" data-l10n-label="zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short">浙江工业大学</span></a></li>
-        <li><a href="/zh/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="上海大学" data-l10n-label="shu.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="shu.short">上海大学</span></a></li>
-        <li><a href="/zh/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="51world.short">51WORLD</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="成长轨迹星系的天体" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
+        <li><a href="/zh/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="浙江工业大学" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">浙江工业大学</span></a></li>
+        <li><a href="/zh/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="上海大学" data-l10n-label="shu.name" data-field-aria-label="sectors.trajectory.bodies.shu.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="shu.short" data-field="sectors.trajectory.bodies.shu.name">上海大学</span></a></li>
+        <li><a href="/zh/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name" data-field-aria-label="sectors.trajectory.bodies.51world.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="51world.short" data-field="sectors.trajectory.bodies.51world.name">51WORLD</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="beyond-research" aria-label="科研之外星系的天体" data-l10n-label="beyond-research.list">
-        <li><a href="/zh/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="音乐" data-l10n-label="music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short">音乐</span></a></li>
-        <li><a href="/zh/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="绘画" data-l10n-label="painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short">绘画</span></a></li>
-        <li><a href="/zh/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="摄影" data-l10n-label="photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short">摄影</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="beyond-research" aria-label="科研之外星系的天体" data-l10n-label="beyond-research.list" data-field-aria-label="sectors.beyond-research.listLabel">
+        <li><a href="/zh/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="音乐" data-l10n-label="music.name" data-field-aria-label="sectors.beyond-research.bodies.music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short" data-field="sectors.beyond-research.bodies.music.name">音乐</span></a></li>
+        <li><a href="/zh/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="绘画" data-l10n-label="painting.name" data-field-aria-label="sectors.beyond-research.bodies.painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short" data-field="sectors.beyond-research.bodies.painting.name">绘画</span></a></li>
+        <li><a href="/zh/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="摄影" data-l10n-label="photography.name" data-field-aria-label="sectors.beyond-research.bodies.photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short" data-field="sectors.beyond-research.bodies.photography.name">摄影</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="agent-lab" aria-label="智能体实验室星系的天体" data-l10n-label="agent-lab.list">
-        <li><a href="/zh/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" data-compass-body="skill-hub" aria-label="技能库" data-l10n-label="skill-hub.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="skill-hub.short">技能库</span></a></li>
-        <li><a href="/zh/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" data-compass-body="agent-workflows" aria-label="智能体工作流" data-l10n-label="agent-workflows.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-workflows.short">智能体工作流</span></a></li>
-        <li><a href="/zh/agent-lab/#model-notes" data-destination="agent-lab/model-notes" data-compass-body="model-notes" aria-label="模型笔记" data-l10n-label="model-notes.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="model-notes.short">模型笔记</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="agent-lab" aria-label="智能体实验室星系的天体" data-l10n-label="agent-lab.list" data-field-aria-label="sectors.agent-lab.listLabel">
+        <li><a href="/zh/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" data-compass-body="skill-hub" aria-label="技能库" data-l10n-label="skill-hub.name" data-field-aria-label="sectors.agent-lab.bodies.skill-hub.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="skill-hub.short" data-field="sectors.agent-lab.bodies.skill-hub.name">技能库</span></a></li>
+        <li><a href="/zh/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" data-compass-body="agent-workflows" aria-label="智能体工作流" data-l10n-label="agent-workflows.name" data-field-aria-label="sectors.agent-lab.bodies.agent-workflows.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-workflows.short" data-field="sectors.agent-lab.bodies.agent-workflows.name">智能体工作流</span></a></li>
+        <li><a href="/zh/agent-lab/#model-notes" data-destination="agent-lab/model-notes" data-compass-body="model-notes" aria-label="模型笔记" data-l10n-label="model-notes.name" data-field-aria-label="sectors.agent-lab.bodies.model-notes.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="model-notes.short" data-field="sectors.agent-lab.bodies.model-notes.name">模型笔记</span></a></li>
       </ul>
-      <p class="compass-title" aria-hidden="true"><span data-l10n="starMap">星图</span> <span id="compass-position">00</span></p>
+      <p class="compass-title" aria-hidden="true"><span data-l10n="starMap" data-field="ui.starMap">星图</span> <span id="compass-position">00</span></p>
     </nav>
       <section class="atlas-sector" id="research" aria-labelledby="heading-research">
-        <h2 class="fallback-heading" id="heading-research" data-l10n="research.name">科研</h2>
-        <ol class="body-list" aria-label="科研星系的天体" data-l10n-label="research.list">
+        <h2 class="fallback-heading" id="heading-research" data-l10n="research.name" data-field="sectors.research.name">科研</h2>
+        <ol class="body-list" aria-label="科研星系的天体" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
           <li data-object="msr-3d">
-            <a class="marker body-marker" data-marker="msr-3d" href="/zh/research/#msr-3d" data-destination="research/msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name">
-              <span class="marker-name" data-l10n="msr-3d.short">MSR-3D</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="msr-3d.index">01.01 / 代表论文</span>
+            <a class="marker body-marker" data-marker="msr-3d" href="/zh/research/#msr-3d" data-destination="research/msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name">
+              <span class="marker-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span>
+              <span class="marker-code" aria-hidden="true">01.01 / <span data-l10n="msr-3d.type" data-field="sectors.research.bodies.msr-3d.type">代表论文</span></span>
             </a>
             <article class="body-detail" id="msr-3d" tabindex="-1" aria-labelledby="title-msr-3d">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name">MSR-3D</h3>
+                <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="msr-3d.index">01.01 / 代表论文</p>
-                  <p class="body-meta"><span data-l10n="msr-3d.meta">第一作者 · NeurIPS 2026</span></p>
+                  <p class="detail-id">01.01 / <span data-l10n="msr-3d.type" data-field="sectors.research.bodies.msr-3d.type">代表论文</span></p>
+                  <p class="body-meta"><span data-l10n="msr-3d.meta" data-field="sectors.research.bodies.msr-3d.meta">第一作者 · NeurIPS 2026</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.0.title">用一句话找到物体</h4>
-                    <p data-l10n="msr-3d.0.text">输入「橘猫」，MSR-3D 会在三维场景中定位它；换个视角，也能看到它在哪里。</p>
+                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">用一句话找到物体</h4>
+                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">输入「橘猫」，MSR-3D 会在三维场景中定位它；换个视角，也能看到它在哪里。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.1.title">结合二维与三维语义线索</h4>
-                    <p data-l10n="msr-3d.1.text">方法取二维和三维分割结果之长，按线索的可靠性加以融合，让同一物体在不同视角下更容易被辨认。</p>
+                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">结合二维与三维语义线索</h4>
+                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">方法取二维和三维分割结果之长，按线索的可靠性加以融合，让同一物体在不同视角下更容易被辨认。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.2.title">紧凑的场景语义表示</h4>
-                    <p data-l10n="msr-3d.2.text">用语义原型归纳多视角信息，在压缩表示的同时保留从文字定位物体所需的线索。</p>
-                    <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="project">项目主页</span> <span aria-hidden="true">↗</span></a>
+                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">紧凑的场景语义表示</h4>
+                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">用语义原型归纳多视角信息，在压缩表示的同时保留从文字定位物体所需的线索。</p>
+                    <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="msr-3d.2.linkLabel" data-field="sectors.research.bodies.msr-3d.cards.2.linkLabel">项目主页</span> <span aria-hidden="true">↗</span></a>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="surface">
-            <a class="marker body-marker" data-marker="surface" href="/zh/research/#surface" data-destination="research/surface" aria-label="3D 重建纹理增强" data-l10n-label="surface.name">
-              <span class="marker-name" data-l10n="surface.short">纹理增强</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="surface.index">01.02 / 图形学</span>
+            <a class="marker body-marker" data-marker="surface" href="/zh/research/#surface" data-destination="research/surface" aria-label="3D 重建纹理增强" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name">
+              <span class="marker-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">纹理增强</span>
+              <span class="marker-code" aria-hidden="true">01.02 / <span data-l10n="surface.type" data-field="sectors.research.bodies.surface.type">图形学</span></span>
             </a>
             <article class="body-detail" id="surface" tabindex="-1" aria-labelledby="title-surface">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-surface" data-l10n="surface.name">3D 重建纹理增强</h3>
+                <h3 class="hero-title" id="title-surface" data-l10n="surface.name" data-field="sectors.research.bodies.surface.name">3D 重建纹理增强</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="surface.index">01.02 / 图形学</p>
-                  <p class="body-meta"><span data-l10n="surface.meta">第二作者 · 已投稿 AAAI</span></p>
+                  <p class="detail-id">01.02 / <span data-l10n="surface.type" data-field="sectors.research.bodies.surface.type">图形学</span></p>
+                  <p class="body-meta"><span data-l10n="surface.meta" data-field="sectors.research.bodies.surface.meta">第二作者 · 已投稿 AAAI</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="surface.0.title">渲染难点</h4>
-                    <p data-l10n="surface.0.text">换个角度观察时，三维表面如何保留细节？仅在顶点间插值，常常难以呈现三角面内部的细纹理。</p>
+                    <h4 data-l10n="surface.0.title" data-field="sectors.research.bodies.surface.cards.0.title">渲染难点</h4>
+                    <p data-l10n="surface.0.text" data-field="sectors.research.bodies.surface.cards.0.text">换个角度观察时，三维表面如何保留细节？仅在顶点间插值，常常难以呈现三角面内部的细纹理。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="surface.1.title">保留网格拓扑</h4>
-                    <p data-l10n="surface.1.text">研究保留连通网格的拓扑结构，在网格泼溅渲染中引入隐式表示，补偿高频外观细节。</p>
+                    <h4 data-l10n="surface.1.title" data-field="sectors.research.bodies.surface.cards.1.title">保留网格拓扑</h4>
+                    <p data-l10n="surface.1.text" data-field="sectors.research.bodies.surface.cards.1.text">研究保留连通网格的拓扑结构，在网格泼溅渲染中引入隐式表示，补偿高频外观细节。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="simulation">
-            <a class="marker body-marker" data-marker="simulation" href="/zh/research/#simulation" data-destination="research/simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name">
-              <span class="marker-name" data-l10n="simulation.short">驾驶仿真</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="simulation.index">01.03 / 仿真</span>
+            <a class="marker body-marker" data-marker="simulation" href="/zh/research/#simulation" data-destination="research/simulation" aria-label="面向驾驶仿真的场景重建" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name">
+              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">驾驶仿真</span>
+              <span class="marker-code" aria-hidden="true">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">仿真</span></span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name">面向驾驶仿真的场景重建</h3>
+                <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name" data-field="sectors.research.bodies.simulation.name">面向驾驶仿真的场景重建</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="simulation.index">01.03 / 仿真</p>
-                  <p class="body-meta"><span data-l10n="simulation.meta">已投稿 CVPR 2027</span></p>
+                  <p class="detail-id">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">仿真</span></p>
+                  <p class="body-meta"><span data-l10n="simulation.meta" data-field="sectors.research.bodies.simulation.meta">已投稿 CVPR 2027</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="simulation.0.title">4DGS 前馈重建</h4>
-                    <p data-l10n="simulation.0.text">驾驶仿真需要重建不断变化的道路场景。这项工作探索用前馈推理替代逐场景的迭代优化。</p>
+                    <h4 data-l10n="simulation.0.title" data-field="sectors.research.bodies.simulation.cards.0.title">4DGS 前馈重建</h4>
+                    <p data-l10n="simulation.0.text" data-field="sectors.research.bodies.simulation.cards.0.text">驾驶仿真需要重建不断变化的道路场景。这项工作探索用前馈推理替代逐场景的迭代优化。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="simulation.1.title">融合多视角的四维重建</h4>
-                    <p data-l10n="simulation.1.text">流程以 LiDAR 深度为锚点，融合多路相机的观测，再用高斯泼溅表示随时间变化的场景。</p>
+                    <h4 data-l10n="simulation.1.title" data-field="sectors.research.bodies.simulation.cards.1.title">融合多视角的四维重建</h4>
+                    <p data-l10n="simulation.1.text" data-field="sectors.research.bodies.simulation.cards.1.text">流程以 LiDAR 深度为锚点，融合多路相机的观测，再用高斯泼溅表示随时间变化的场景。</p>
                   </section>
                 </div>
               </div>
@@ -217,96 +217,96 @@
         </ol>
       </section>
       <section class="atlas-sector" id="trajectory" aria-labelledby="heading-trajectory">
-        <h2 class="fallback-heading" id="heading-trajectory" data-l10n="trajectory.name">成长轨迹</h2>
-        <ol class="body-list" aria-label="成长轨迹星系的天体" data-l10n-label="trajectory.list">
+        <h2 class="fallback-heading" id="heading-trajectory" data-l10n="trajectory.name" data-field="sectors.trajectory.name">成长轨迹</h2>
+        <ol class="body-list" aria-label="成长轨迹星系的天体" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
           <li data-object="zjut">
-            <a class="marker body-marker" data-marker="zjut" href="/zh/trajectory/#zjut" data-destination="trajectory/zjut" aria-label="浙江工业大学" data-l10n-label="zjut.name">
-              <span class="marker-name" data-l10n="zjut.short">浙江工业大学</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="zjut.index">02.01 / 本科</span>
+            <a class="marker body-marker" data-marker="zjut" href="/zh/trajectory/#zjut" data-destination="trajectory/zjut" aria-label="浙江工业大学" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name">
+              <span class="marker-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">浙江工业大学</span>
+              <span class="marker-code" aria-hidden="true">02.01 / <span data-l10n="zjut.type" data-field="sectors.trajectory.bodies.zjut.type">本科</span></span>
             </a>
             <article class="body-detail" id="zjut" tabindex="-1" aria-labelledby="title-zjut">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name">浙江工业大学</h3>
+                <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name" data-field="sectors.trajectory.bodies.zjut.name">浙江工业大学</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="zjut.index">02.01 / 本科</p>
-                  <p class="body-meta"><time datetime="2020-09" data-l10n="zjut.start">2020年9月</time> – <time datetime="2024-06" data-l10n="zjut.end">2024年6月</time> · <span data-l10n="zjut.status">已毕业</span></p>
+                  <p class="detail-id">02.01 / <span data-l10n="zjut.type" data-field="sectors.trajectory.bodies.zjut.type">本科</span></p>
+                  <p class="body-meta"><time datetime="2020-09" data-l10n="zjut.start" data-field="sectors.trajectory.bodies.zjut.period.start">2020年9月</time> – <time datetime="2024-06" data-l10n="zjut.end" data-field="sectors.trajectory.bodies.zjut.period.end">2024年6月</time> · <span data-l10n="zjut.status" data-field="sectors.trajectory.bodies.zjut.period.status">已毕业</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="zjut.0.title">专业与团队</h4>
-                    <p data-l10n="zjut.0.text">本科就读于数学与应用数学专业，曾担任美国大学生交叉学科建模竞赛队长。</p>
+                    <h4 data-l10n="zjut.0.title" data-field="sectors.trajectory.bodies.zjut.cards.0.title">专业与团队</h4>
+                    <p data-l10n="zjut.0.text" data-field="sectors.trajectory.bodies.zjut.cards.0.text">本科就读于数学与应用数学专业，曾担任美国大学生交叉学科建模竞赛队长。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="zjut.1.title">奥运举办地建模</h4>
-                    <p data-l10n="zjut.1.text">用合成控制法和熵权法分析举办奥运会的影响，并提出可减轻举办地负担的模型。</p>
+                    <h4 data-l10n="zjut.1.title" data-field="sectors.trajectory.bodies.zjut.cards.1.title">奥运举办地建模</h4>
+                    <p data-l10n="zjut.1.text" data-field="sectors.trajectory.bodies.zjut.cards.1.text">用合成控制法和熵权法分析举办奥运会的影响，并提出可减轻举办地负担的模型。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="zjut.2.title">竞赛与校园经历</h4>
-                    <p data-l10n="zjut.2.text">获得建模竞赛一等奖，也曾带领校内学生社团参与招生宣传。</p>
+                    <h4 data-l10n="zjut.2.title" data-field="sectors.trajectory.bodies.zjut.cards.2.title">竞赛与校园经历</h4>
+                    <p data-l10n="zjut.2.text" data-field="sectors.trajectory.bodies.zjut.cards.2.text">获得建模竞赛一等奖，也曾带领校内学生社团参与招生宣传。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="shu">
-            <a class="marker body-marker" data-marker="shu" href="/zh/trajectory/#shu" data-destination="trajectory/shu" aria-label="上海大学" data-l10n-label="shu.name">
-              <span class="marker-name" data-l10n="shu.short">上海大学</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="shu.index">02.02 / 硕士</span>
+            <a class="marker body-marker" data-marker="shu" href="/zh/trajectory/#shu" data-destination="trajectory/shu" aria-label="上海大学" data-l10n-label="shu.name" data-field-aria-label="sectors.trajectory.bodies.shu.name">
+              <span class="marker-name" data-l10n="shu.short" data-field="sectors.trajectory.bodies.shu.name">上海大学</span>
+              <span class="marker-code" aria-hidden="true">02.02 / <span data-l10n="shu.type" data-field="sectors.trajectory.bodies.shu.type">硕士</span></span>
             </a>
             <article class="body-detail" id="shu" tabindex="-1" aria-labelledby="title-shu">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-shu" data-l10n="shu.name">上海大学</h3>
+                <h3 class="hero-title" id="title-shu" data-l10n="shu.name" data-field="sectors.trajectory.bodies.shu.name">上海大学</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="shu.index">02.02 / 硕士</p>
-                  <p class="body-meta"><time datetime="2024-09" data-l10n="shu.start">2024年9月</time> – <time datetime="2027-06" data-l10n="shu.end">2027年6月</time> · <span data-l10n="shu.status">预计毕业</span></p>
+                  <p class="detail-id">02.02 / <span data-l10n="shu.type" data-field="sectors.trajectory.bodies.shu.type">硕士</span></p>
+                  <p class="body-meta"><time datetime="2024-09" data-l10n="shu.start" data-field="sectors.trajectory.bodies.shu.period.start">2024年9月</time> – <time datetime="2027-06" data-l10n="shu.end" data-field="sectors.trajectory.bodies.shu.period.end">2027年6月</time> · <span data-l10n="shu.status" data-field="sectors.trajectory.bodies.shu.period.status">预计毕业</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="shu.0.title">专业与实验室</h4>
-                    <p data-l10n="shu.0.text">在上海大学攻读人工智能硕士，在重点实验室研究三维场景理解。</p>
+                    <h4 data-l10n="shu.0.title" data-field="sectors.trajectory.bodies.shu.cards.0.title">专业与实验室</h4>
+                    <p data-l10n="shu.0.text" data-field="sectors.trajectory.bodies.shu.cards.0.text">在上海大学攻读人工智能硕士，在重点实验室研究三维场景理解。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="shu.1.title">MSR-3D</h4>
-                    <p data-l10n="shu.1.text">MSR-3D（NeurIPS 2026）第一作者。融合二维与三维语义线索，让文字查询能在三维场景中定位物体。</p>
+                    <h4 data-l10n="shu.1.title" data-field="sectors.trajectory.bodies.shu.cards.1.title">MSR-3D</h4>
+                    <p data-l10n="shu.1.text" data-field="sectors.trajectory.bodies.shu.cards.1.text">MSR-3D（NeurIPS 2026）第一作者。融合二维与三维语义线索，让文字查询能在三维场景中定位物体。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="shu.2.title">方法与项目</h4>
-                    <p data-l10n="shu.2.text">研究涉及三维高斯泼溅与实例分割，也参与了用网格渲染新视角时保留细纹理的工作。</p>
+                    <h4 data-l10n="shu.2.title" data-field="sectors.trajectory.bodies.shu.cards.2.title">方法与项目</h4>
+                    <p data-l10n="shu.2.text" data-field="sectors.trajectory.bodies.shu.cards.2.text">研究涉及三维高斯泼溅与实例分割，也参与了用网格渲染新视角时保留细纹理的工作。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="51world">
-            <a class="marker body-marker" data-marker="51world" href="/zh/trajectory/#51world" data-destination="trajectory/51world" aria-label="51WORLD" data-l10n-label="51world.name">
-              <span class="marker-name" data-l10n="51world.short">51WORLD</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="51world.index">02.03 / 实习</span>
+            <a class="marker body-marker" data-marker="51world" href="/zh/trajectory/#51world" data-destination="trajectory/51world" aria-label="51WORLD" data-l10n-label="51world.name" data-field-aria-label="sectors.trajectory.bodies.51world.name">
+              <span class="marker-name" data-l10n="51world.short" data-field="sectors.trajectory.bodies.51world.name">51WORLD</span>
+              <span class="marker-code" aria-hidden="true">02.03 / <span data-l10n="51world.type" data-field="sectors.trajectory.bodies.51world.type">实习</span></span>
             </a>
             <article class="body-detail" id="51world" tabindex="-1" aria-labelledby="title-51world">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-51world" data-l10n="51world.name">51WORLD</h3>
+                <h3 class="hero-title" id="title-51world" data-l10n="51world.name" data-field="sectors.trajectory.bodies.51world.name">51WORLD</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="51world.index">02.03 / 实习</p>
-                  <p class="body-meta"><time datetime="2026-06" data-l10n="51world.start">2026年6月</time> – <time datetime="2026-09" data-l10n="51world.end">2026年9月</time></p>
+                  <p class="detail-id">02.03 / <span data-l10n="51world.type" data-field="sectors.trajectory.bodies.51world.type">实习</span></p>
+                  <p class="body-meta"><time datetime="2026-06" data-l10n="51world.start" data-field="sectors.trajectory.bodies.51world.period.start">2026年6月</time> – <time datetime="2026-09" data-l10n="51world.end" data-field="sectors.trajectory.bodies.51world.period.end">2026年9月</time></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="51world.0.title">岗位与团队</h4>
-                    <p data-l10n="51world.0.text">在 51WORLD 仿真团队担任算法实习生，为驾驶仿真平台 SimOne 开发动态场景重建与车辆重光照功能。</p>
+                    <h4 data-l10n="51world.0.title" data-field="sectors.trajectory.bodies.51world.cards.0.title">岗位与团队</h4>
+                    <p data-l10n="51world.0.text" data-field="sectors.trajectory.bodies.51world.cards.0.text">在 51WORLD 仿真团队担任算法实习生，为驾驶仿真平台 SimOne 开发动态场景重建与车辆重光照功能。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="51world.1.title">四维重建</h4>
-                    <p data-l10n="51world.1.text">在前馈式四维高斯泼溅流程中引入 LiDAR 深度锚点与多视角信息融合，把场景重建耗时从小时级缩短到分钟级。</p>
+                    <h4 data-l10n="51world.1.title" data-field="sectors.trajectory.bodies.51world.cards.1.title">四维重建</h4>
+                    <p data-l10n="51world.1.text" data-field="sectors.trajectory.bodies.51world.cards.1.text">在前馈式四维高斯泼溅流程中引入 LiDAR 深度锚点与多视角信息融合，把场景重建耗时从小时级缩短到分钟级。</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="51world.2.title">自适应重光照</h4>
-                    <p data-l10n="51world.2.text">结合基于物理的渲染与二维高斯泼溅，让车辆资产适应不同光照与天气条件。</p>
+                    <h4 data-l10n="51world.2.title" data-field="sectors.trajectory.bodies.51world.cards.2.title">自适应重光照</h4>
+                    <p data-l10n="51world.2.text" data-field="sectors.trajectory.bodies.51world.cards.2.text">结合基于物理的渲染与二维高斯泼溅，让车辆资产适应不同光照与天气条件。</p>
                   </section>
                 </div>
               </div>
@@ -315,69 +315,69 @@
         </ol>
       </section>
       <section class="atlas-sector" id="beyond-research" aria-labelledby="heading-beyond-research">
-        <h2 class="fallback-heading" id="heading-beyond-research" data-l10n="beyond-research.name">科研之外</h2>
-        <ol class="body-list" aria-label="科研之外星系的天体" data-l10n-label="beyond-research.list">
+        <h2 class="fallback-heading" id="heading-beyond-research" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">科研之外</h2>
+        <ol class="body-list" aria-label="科研之外星系的天体" data-l10n-label="beyond-research.list" data-field-aria-label="sectors.beyond-research.listLabel">
           <li data-object="music">
-            <a class="marker body-marker" data-marker="music" href="/zh/beyond-research/#music" data-destination="beyond-research/music" aria-label="音乐" data-l10n-label="music.name">
-              <span class="marker-name" data-l10n="music.short">音乐</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="music.index">03.01 / 声音</span>
+            <a class="marker body-marker" data-marker="music" href="/zh/beyond-research/#music" data-destination="beyond-research/music" aria-label="音乐" data-l10n-label="music.name" data-field-aria-label="sectors.beyond-research.bodies.music.name">
+              <span class="marker-name" data-l10n="music.short" data-field="sectors.beyond-research.bodies.music.name">音乐</span>
+              <span class="marker-code" aria-hidden="true">03.01 / <span data-l10n="music.type" data-field="sectors.beyond-research.bodies.music.type">声音</span></span>
             </a>
             <article class="body-detail" id="music" tabindex="-1" aria-labelledby="title-music">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-music" data-l10n="music.name">音乐</h3>
+                <h3 class="hero-title" id="title-music" data-l10n="music.name" data-field="sectors.beyond-research.bodies.music.name">音乐</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="music.index">03.01 / 声音</p>
+                  <p class="detail-id">03.01 / <span data-l10n="music.type" data-field="sectors.beyond-research.bodies.music.type">声音</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="music.0.title">敬请期待</h4>
-                    <p data-l10n="music.0.text">这里留给音乐，暂未发布内容。</p>
+                    <h4 data-l10n="music.0.title" data-field="sectors.beyond-research.bodies.music.cards.0.title">敬请期待</h4>
+                    <p data-l10n="music.0.text" data-field="sectors.beyond-research.bodies.music.cards.0.text">这里留给音乐，暂未发布内容。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="painting">
-            <a class="marker body-marker" data-marker="painting" href="/zh/beyond-research/#painting" data-destination="beyond-research/painting" aria-label="绘画" data-l10n-label="painting.name">
-              <span class="marker-name" data-l10n="painting.short">绘画</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="painting.index">03.02 / 色彩</span>
+            <a class="marker body-marker" data-marker="painting" href="/zh/beyond-research/#painting" data-destination="beyond-research/painting" aria-label="绘画" data-l10n-label="painting.name" data-field-aria-label="sectors.beyond-research.bodies.painting.name">
+              <span class="marker-name" data-l10n="painting.short" data-field="sectors.beyond-research.bodies.painting.name">绘画</span>
+              <span class="marker-code" aria-hidden="true">03.02 / <span data-l10n="painting.type" data-field="sectors.beyond-research.bodies.painting.type">色彩</span></span>
             </a>
             <article class="body-detail" id="painting" tabindex="-1" aria-labelledby="title-painting">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-painting" data-l10n="painting.name">绘画</h3>
+                <h3 class="hero-title" id="title-painting" data-l10n="painting.name" data-field="sectors.beyond-research.bodies.painting.name">绘画</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="painting.index">03.02 / 色彩</p>
+                  <p class="detail-id">03.02 / <span data-l10n="painting.type" data-field="sectors.beyond-research.bodies.painting.type">色彩</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="painting.0.title">敬请期待</h4>
-                    <p data-l10n="painting.0.text">这里留给绘画，暂未发布内容。</p>
+                    <h4 data-l10n="painting.0.title" data-field="sectors.beyond-research.bodies.painting.cards.0.title">敬请期待</h4>
+                    <p data-l10n="painting.0.text" data-field="sectors.beyond-research.bodies.painting.cards.0.text">这里留给绘画，暂未发布内容。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="photography">
-            <a class="marker body-marker" data-marker="photography" href="/zh/beyond-research/#photography" data-destination="beyond-research/photography" aria-label="摄影" data-l10n-label="photography.name">
-              <span class="marker-name" data-l10n="photography.short">摄影</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="photography.index">03.03 / 光影</span>
+            <a class="marker body-marker" data-marker="photography" href="/zh/beyond-research/#photography" data-destination="beyond-research/photography" aria-label="摄影" data-l10n-label="photography.name" data-field-aria-label="sectors.beyond-research.bodies.photography.name">
+              <span class="marker-name" data-l10n="photography.short" data-field="sectors.beyond-research.bodies.photography.name">摄影</span>
+              <span class="marker-code" aria-hidden="true">03.03 / <span data-l10n="photography.type" data-field="sectors.beyond-research.bodies.photography.type">光影</span></span>
             </a>
             <article class="body-detail" id="photography" tabindex="-1" aria-labelledby="title-photography">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-photography" data-l10n="photography.name">摄影</h3>
+                <h3 class="hero-title" id="title-photography" data-l10n="photography.name" data-field="sectors.beyond-research.bodies.photography.name">摄影</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="photography.index">03.03 / 光影</p>
+                  <p class="detail-id">03.03 / <span data-l10n="photography.type" data-field="sectors.beyond-research.bodies.photography.type">光影</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="photography.0.title">敬请期待</h4>
-                    <p data-l10n="photography.0.text">这里留给摄影，暂未发布内容。</p>
+                    <h4 data-l10n="photography.0.title" data-field="sectors.beyond-research.bodies.photography.cards.0.title">敬请期待</h4>
+                    <p data-l10n="photography.0.text" data-field="sectors.beyond-research.bodies.photography.cards.0.text">这里留给摄影，暂未发布内容。</p>
                   </section>
                 </div>
               </div>
@@ -386,69 +386,69 @@
         </ol>
       </section>
       <section class="atlas-sector" id="agent-lab" aria-labelledby="heading-agent-lab">
-        <h2 class="fallback-heading" id="heading-agent-lab" data-l10n="agent-lab.name">智能体实验室</h2>
-        <ol class="body-list" aria-label="智能体实验室星系的天体" data-l10n-label="agent-lab.list">
+        <h2 class="fallback-heading" id="heading-agent-lab" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">智能体实验室</h2>
+        <ol class="body-list" aria-label="智能体实验室星系的天体" data-l10n-label="agent-lab.list" data-field-aria-label="sectors.agent-lab.listLabel">
           <li data-object="skill-hub">
-            <a class="marker body-marker" data-marker="skill-hub" href="/zh/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" aria-label="技能库" data-l10n-label="skill-hub.name">
-              <span class="marker-name" data-l10n="skill-hub.short">技能库</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="skill-hub.index">04.01 / 技能</span>
+            <a class="marker body-marker" data-marker="skill-hub" href="/zh/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" aria-label="技能库" data-l10n-label="skill-hub.name" data-field-aria-label="sectors.agent-lab.bodies.skill-hub.name">
+              <span class="marker-name" data-l10n="skill-hub.short" data-field="sectors.agent-lab.bodies.skill-hub.name">技能库</span>
+              <span class="marker-code" aria-hidden="true">04.01 / <span data-l10n="skill-hub.type" data-field="sectors.agent-lab.bodies.skill-hub.type">技能</span></span>
             </a>
             <article class="body-detail" id="skill-hub" tabindex="-1" aria-labelledby="title-skill-hub">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-skill-hub" data-l10n="skill-hub.name">技能库</h3>
+                <h3 class="hero-title" id="title-skill-hub" data-l10n="skill-hub.name" data-field="sectors.agent-lab.bodies.skill-hub.name">技能库</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="skill-hub.index">04.01 / 技能</p>
+                  <p class="detail-id">04.01 / <span data-l10n="skill-hub.type" data-field="sectors.agent-lab.bodies.skill-hub.type">技能</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="skill-hub.0.title">敬请期待</h4>
-                    <p data-l10n="skill-hub.0.text">这里将收录适用于大语言模型智能体的可复用技能、工具和提示词，暂未发布内容。</p>
+                    <h4 data-l10n="skill-hub.0.title" data-field="sectors.agent-lab.bodies.skill-hub.cards.0.title">敬请期待</h4>
+                    <p data-l10n="skill-hub.0.text" data-field="sectors.agent-lab.bodies.skill-hub.cards.0.text">这里将收录适用于大语言模型智能体的可复用技能、工具和提示词，暂未发布内容。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="agent-workflows">
-            <a class="marker body-marker" data-marker="agent-workflows" href="/zh/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" aria-label="智能体工作流" data-l10n-label="agent-workflows.name">
-              <span class="marker-name" data-l10n="agent-workflows.short">智能体工作流</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="agent-workflows.index">04.02 / 编排</span>
+            <a class="marker body-marker" data-marker="agent-workflows" href="/zh/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" aria-label="智能体工作流" data-l10n-label="agent-workflows.name" data-field-aria-label="sectors.agent-lab.bodies.agent-workflows.name">
+              <span class="marker-name" data-l10n="agent-workflows.short" data-field="sectors.agent-lab.bodies.agent-workflows.name">智能体工作流</span>
+              <span class="marker-code" aria-hidden="true">04.02 / <span data-l10n="agent-workflows.type" data-field="sectors.agent-lab.bodies.agent-workflows.type">编排</span></span>
             </a>
             <article class="body-detail" id="agent-workflows" tabindex="-1" aria-labelledby="title-agent-workflows">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-agent-workflows" data-l10n="agent-workflows.name">智能体工作流</h3>
+                <h3 class="hero-title" id="title-agent-workflows" data-l10n="agent-workflows.name" data-field="sectors.agent-lab.bodies.agent-workflows.name">智能体工作流</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="agent-workflows.index">04.02 / 编排</p>
+                  <p class="detail-id">04.02 / <span data-l10n="agent-workflows.type" data-field="sectors.agent-lab.bodies.agent-workflows.type">编排</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="agent-workflows.0.title">敬请期待</h4>
-                    <p data-l10n="agent-workflows.0.text">这里将记录多智能体编排与自动化实验，探索智能体如何分工、交接任务并汇总结果。</p>
+                    <h4 data-l10n="agent-workflows.0.title" data-field="sectors.agent-lab.bodies.agent-workflows.cards.0.title">敬请期待</h4>
+                    <p data-l10n="agent-workflows.0.text" data-field="sectors.agent-lab.bodies.agent-workflows.cards.0.text">这里将记录多智能体编排与自动化实验，探索智能体如何分工、交接任务并汇总结果。</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="model-notes">
-            <a class="marker body-marker" data-marker="model-notes" href="/zh/agent-lab/#model-notes" data-destination="agent-lab/model-notes" aria-label="模型笔记" data-l10n-label="model-notes.name">
-              <span class="marker-name" data-l10n="model-notes.short">模型笔记</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="model-notes.index">04.03 / 阅读</span>
+            <a class="marker body-marker" data-marker="model-notes" href="/zh/agent-lab/#model-notes" data-destination="agent-lab/model-notes" aria-label="模型笔记" data-l10n-label="model-notes.name" data-field-aria-label="sectors.agent-lab.bodies.model-notes.name">
+              <span class="marker-name" data-l10n="model-notes.short" data-field="sectors.agent-lab.bodies.model-notes.name">模型笔记</span>
+              <span class="marker-code" aria-hidden="true">04.03 / <span data-l10n="model-notes.type" data-field="sectors.agent-lab.bodies.model-notes.type">阅读</span></span>
             </a>
             <article class="body-detail" id="model-notes" tabindex="-1" aria-labelledby="title-model-notes">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-model-notes" data-l10n="model-notes.name">模型笔记</h3>
+                <h3 class="hero-title" id="title-model-notes" data-l10n="model-notes.name" data-field="sectors.agent-lab.bodies.model-notes.name">模型笔记</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="model-notes.index">04.03 / 阅读</p>
+                  <p class="detail-id">04.03 / <span data-l10n="model-notes.type" data-field="sectors.agent-lab.bodies.model-notes.type">阅读</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="详情" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="model-notes.0.title">敬请期待</h4>
-                    <p data-l10n="model-notes.0.text">这里将整理关于大语言模型和世界模型的阅读笔记，以及值得继续追问的问题。</p>
+                    <h4 data-l10n="model-notes.0.title" data-field="sectors.agent-lab.bodies.model-notes.cards.0.title">敬请期待</h4>
+                    <p data-l10n="model-notes.0.text" data-field="sectors.agent-lab.bodies.model-notes.cards.0.text">这里将整理关于大语言模型和世界模型的阅读笔记，以及值得继续追问的问题。</p>
                   </section>
                 </div>
               </div>
@@ -458,13 +458,13 @@
       </section>
   </main>
   <footer class="shell site-footer">
-    <a class="draw-link" href="/zh/credits/" data-credits><span class="link-text" data-l10n="credits">地球数据来源</span></a>
+    <a class="draw-link" href="/zh/credits/" data-credits><span class="link-text" data-l10n="credits" data-field="ui.credits">地球数据来源</span></a>
     <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
-      <span class="map-icon" aria-hidden="true"></span><span class="map-label" data-l10n="starMap">星图</span>
+      <span class="map-icon" aria-hidden="true"></span><span class="map-label" data-l10n="starMap" data-field="ui.starMap">星图</span>
     </button>
-    <p id="view-instructions" hidden aria-hidden="true"></p>
-    <button type="button" class="intro-skip" hidden><span data-l10n="introSkip">跳过开场</span> <span aria-hidden="true">↗</span></button>
-    <button type="button" class="motion-toggle" aria-label="暂停自转" data-l10n-label="pause" title="暂停自转" hidden>
+    <p id="view-instructions" hidden aria-hidden="true"><span></span><span hidden> · </span><span hidden></span></p>
+    <button type="button" class="intro-skip" hidden><span data-l10n="introSkip" data-field="ui.introSkip">跳过开场</span> <span aria-hidden="true">↗</span></button>
+    <button type="button" class="motion-toggle" aria-label="暂停自转" data-l10n-label="pause" data-field-aria-label="ui.pause" title="暂停自转" hidden>
       <span class="motion-icon" aria-hidden="true"></span>
     </button>
   </footer>

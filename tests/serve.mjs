@@ -12,7 +12,7 @@ const TYPES = {
   ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 };
 
-export function staticHandler(root = ROOT, cache = "max-age=600") {
+export function staticHandler(root = ROOT, cache = "max-age=600", transformHTML = body => body) {
   return async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
@@ -33,11 +33,12 @@ export function staticHandler(root = ROOT, cache = "max-age=600") {
       }
       const body = await readFile(path);
       const type = TYPES[extname(path)] || "application/octet-stream";
+      const html = type.startsWith("text/html");
       response.writeHead(200, {
         "Content-Type": type,
-        "Cache-Control": type.startsWith("text/html") ? "no-cache" : cache,
+        "Cache-Control": html && cache !== "no-store" ? "no-cache" : cache,
       });
-      response.end(body);
+      response.end(html ? transformHTML(body, url) : body);
     } catch {
       response.writeHead(404).end("Not found");
     }

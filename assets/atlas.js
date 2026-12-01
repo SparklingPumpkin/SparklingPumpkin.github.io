@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=3";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=4";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -6,6 +6,9 @@ const main = document.querySelector("#main");
 const heading = document.querySelector("#view-title");
 const description = document.querySelector("#view-description");
 const instructions = document.querySelector("#view-instructions");
+const [instruction, instructionSeparator, instructionBack] = instructions.children;
+const metaDescription = document.querySelector('meta[name="description"]');
+const pageTitle = document.querySelector("title");
 const map = document.querySelector(".compass");
 const mapToggle = document.querySelector(".star-map-toggle");
 const mapPosition = document.querySelector("#compass-position");
@@ -100,7 +103,14 @@ function normalizeLegacy() {
 }
 
 const routeKey = next => destination(next.sector, next.body);
-const urlFor = next => destination(next.sector, next.body, languageQuery);
+function withCurrentQuery(path) {
+  const url = new URL(path, location.origin);
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (key !== "lang" && key !== "focus") url.searchParams.append(key, value);
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+const urlFor = next => withCurrentQuery(destination(next.sector, next.body, languageQuery));
 const parentOf = next => next.body ? { sector: next.sector } : {};
 
 function storedLanguage(value) {
@@ -129,14 +139,14 @@ function syncLinks() {
     const [sectorId, bodyId] = link.dataset.destination.split("/");
     const sector = sectors.find(item => item.id === sectorId);
     const body = sector?.bodies.find(item => item.id === bodyId);
-    link.href = destination(sector, body, languageQuery);
+    link.href = urlFor({ sector, body });
   }
   for (const link of languages) {
-    link.href = destination(route.sector, route.body, link.dataset.language);
+    link.href = withCurrentQuery(destination(route.sector, route.body, link.dataset.language));
     if (link.dataset.language === lang) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   }
-  document.querySelector("[data-credits]").href = lang === "zh" ? "/zh/credits/" : "/assets/world/credits.html";
+  document.querySelector("[data-credits]").href = withCurrentQuery(lang === "zh" ? "/zh/credits/" : "/assets/world/credits.html");
 }
 
 function updateLanguage(next) {
@@ -238,17 +248,35 @@ function ignoreAnimationCancellation(error) {
 
 function reflectCopy() {
   const { sector, body } = route;
+  const sectorPath = sector ? `sectors.${sector.id}` : "ui";
+  const bodyPath = body ? `${sectorPath}.bodies.${body.id}` : sectorPath;
   const metadata = pageMetadata(lang, sector, body);
-  document.title = metadata.title;
-  document.querySelector('meta[name="description"]').content = metadata.description;
+  const field = (node, path, text) => {
+    node.dataset.field = path;
+    node.textContent = text;
+  };
+  field(pageTitle, `${bodyPath}.pageTitle`, metadata.title);
+  metaDescription.dataset.field = sector ? `${bodyPath}.description` : "ui.homeDescription";
+  metaDescription.content = metadata.description;
   document.querySelector('meta[property="og:title"]').content = metadata.title;
   document.querySelector('meta[property="og:description"]').content = metadata.description;
   document.querySelector('meta[property="og:locale"]').content = lang === "zh" ? "zh_CN" : "en_US";
-  heading.textContent = sector?.name[lang] ?? copy.world;
-  description.textContent = sector ? copy[`${sector.id}.summary`] : copy.homeSummary;
+  field(heading, sector ? `${sectorPath}.name` : "ui.world", sector?.name[lang] ?? copy.world);
+  const summary = document.createElement("span");
+  field(summary, sector ? `${sectorPath}.summary` : "ui.homeSummary",
+    sector ? copy[`${sector.id}.summary`] : copy.homeSummary);
+  if (sector) {
+    const count = document.createElement("span");
+    field(count, "ui.bodies", copy.bodies);
+    description.replaceChildren(count, " · ", summary);
+  } else description.replaceChildren(summary);
   const mobile = touch.matches || smallMap.matches;
-  instructions.textContent = body ? (mobile ? copy.swipeBody : copy.stepBody)
-    : sector ? (mobile ? copy.swipeGalaxy : `${sector.coordinates[lang]} · ${copy.back}`) : "";
+  const instructionKey = body ? (mobile ? "swipeBody" : "stepBody") : mobile ? "swipeGalaxy" : null;
+  const coordinates = sector && !body && !mobile;
+  field(instruction, coordinates ? `${sectorPath}.coordinates` : `ui.${instructionKey ?? "swipeGalaxy"}`,
+    coordinates ? sector.coordinates[lang] : sector ? copy[instructionKey] : "");
+  instructionSeparator.hidden = instructionBack.hidden = !coordinates;
+  field(instructionBack, "ui.back", copy.back);
   status.textContent = body ? `${body.name[lang]} · ${sector.name[lang]}`
     : sector ? `${sector.name[lang]} · ${copy.galaxy}` : copy.overview;
 }
@@ -366,10 +394,12 @@ function endIntro() {
 }
 
 function reflectMotion() {
-  const label = reduce.matches ? copy.motionOff : paused ? copy.resume : copy.pause;
+  const key = reduce.matches ? "motionOff" : paused ? "resume" : "pause";
+  const label = copy[key];
   motion.dataset.playing = String(!paused && !reduce.matches);
   motion.setAttribute("aria-pressed", String(paused || reduce.matches));
   motion.setAttribute("aria-label", label);
+  motion.dataset.fieldAriaLabel = `ui.${key}`;
   motion.title = label;
   motion.disabled = reduce.matches;
   root.toggleAttribute("data-motion-paused", paused || reduce.matches);
@@ -693,7 +723,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=14");
+    const { createUniverse } = await import("./atlas-scene.js?v=15");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,

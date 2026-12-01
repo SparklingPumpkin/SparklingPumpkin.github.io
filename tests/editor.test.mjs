@@ -1,108 +1,183 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { startEditor } from "../_editor/server.mjs";
 import { writeModule } from "../_editor/content.mjs";
 import { startServer } from "./serve.mjs";
 import { name, profiles, ui, sectors } from "../assets/content.mjs";
 
-test("the content editor loads, saves bilingual changes and card operations, and regenerates the preview", async t => {
+const exec = promisify(execFile);
+const cardPath = "sectors.research.bodies.msr-3d.cards";
+const route = "/research/?focus=msr-3d&lang=zh&edit";
+const capture = async (page, name) => {
+  if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: join(process.env.EDITOR_SCREENSHOTS, `${name}.png`) });
+};
+
+test("in-place editing saves both languages, card operations and hidden copy on the same atlas route", async t => {
   const root = await mkdtemp(join(tmpdir(), "atlas-editor-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  await Promise.all([
-    cp("assets", join(root, "assets"), { recursive: true }),
-    cp("scripts", join(root, "scripts"), { recursive: true }),
-  ]);
+  await Promise.all(["assets", "scripts"].map(dir => cp(dir, join(root, dir), { recursive: true })));
   const source = await readFile(join(root, "assets/content.mjs"), "utf8");
-  assert.equal(writeModule(source, { name, profiles, ui, sectors }), source, "Saving preserves the original formatting");
-  await mkdir(join(root, "research"));
-  await cp("research/index.html", join(root, "research/index.html"));
+  assert.equal(writeModule(source, { name, profiles, ui, sectors }), source, "Saving preserves original formatting");
+  await exec(process.execPath, ["scripts/generate-atlas.mjs"], { cwd: root });
   const editor = await startEditor({ root, port: 0 });
   t.after(() => editor.close());
   const base = `http://127.0.0.1:${editor.address().port}`;
+  assert.doesNotMatch(await (await fetch(base)).text(), /\/_editor\//);
+  assert.match(await (await fetch(`${base}/?edit`)).text(), /\/_editor\/inline-edit\.mjs/);
+  assert.equal((await fetch(`${base}/_editor/`)).status, 404);
   assert.equal((await fetch(`${base}/content-edits.json`)).status, 404);
-  const browser = await (process.env.TEST_CHANNEL ? chromium.launch({ channel: process.env.TEST_CHANNEL }) :
-    chromium.launch({ channel: "chrome" }).catch(() => chromium.launch({ channel: "msedge" })).catch(() => chromium.launch()));
-  t.after(() => browser.close());
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.goto(`${base}/_editor/`);
-  const path = "sectors.research.bodies.msr-3d.cards";
-  const getField = key => page.locator(`[data-field="${path}.${key}"]`);
-  const zh = getField("0.text").getByRole("textbox", { name: "text (zh)" });
-  const en = getField("0.text").getByRole("textbox", { name: "text (en)" });
-  const original = sectors[0].bodies[0].cards[0].text;
-  assert.equal(await zh.inputValue(), original.zh);
-  assert.equal(await en.inputValue(), original.en);
-  await zh.fill("编辑测试：中国语句，含有「引号」。");
-  const panel = zh.locator("xpath=ancestor::details[1]");
-  await panel.getByRole("button", { name: "Move card down 1" }).click();
-  await panel.getByRole("button", { name: "Remove card 1" }).click();
-  await panel.getByRole("button", { name: /Add card/ }).click();
-  await getField("2.title").getByRole("textbox", { name: "title (zh)" }).fill("新增卡片");
-  await getField("2.text").getByRole("textbox", { name: "text (en)" }).fill("Added note");
-  await getField("2.link").getByRole("textbox").fill("https://example.com/note");
-  await page.getByRole("button", { name: /Save & regenerate/ }).click();
-  await page.getByRole("status").filter({ hasText: "Saved and regenerated" }).waitFor();
-  const { sectors: saved } = await import(pathToFileURL(join(root, "assets/content.mjs")));
-  const cards = saved[0].bodies[0].cards;
-  assert.equal(cards.length, 3);
-  assert.equal(cards[0].text.en, original.en);
-  assert.equal(cards[0].text.zh, "编辑测试：中国语句，含有「引号」。");
-  assert.equal(cards[1].title.en, sectors[0].bodies[0].cards[2].title.en);
-  assert.equal(cards[2].link, "https://example.com/note");
-  const history = () => readFile(join(root, "content-edits.json"), "utf8").then(JSON.parse);
-  const edits = await history();
-  const log = edits.changes.find(entry => entry.fieldPath === `${path}.0.text` && entry.side === "zh");
-  assert.deepEqual(log, { fieldPath: `${path}.0.text`, side: "zh", old: original.zh, new: cards[0].text.zh,
-    timestamp: new Date(log.timestamp).toISOString(), needsEnglishUpdate: true });
-  assert.deepEqual(edits.pendingEnglish, [`${path}.0.text`, `${path}.2.title`]);
-  assert.ok(edits.changes.some(entry => entry.fieldPath === `${path}.1.position` && entry.old === 2 && entry.new === 1));
-  assert.ok(edits.changes.some(entry => entry.fieldPath === `${path}.1.position` && entry.old === 1 && entry.new === null));
-  assert.ok(await getField("0.text").getAttribute("data-pending") !== null);
-  assert.match(await readFile(join(root, "zh/research/index.html"), "utf8"), /新增卡片/);
-  const preview = page.frameLocator("#preview").locator("#msr-3d .body-card").first();
-  await preview.filter({ hasText: cards[0].text.zh }).waitFor();
-  await page.locator("#lang").selectOption("en");
-  await preview.filter({ hasText: original.en }).waitFor();
-  await getField("0.text").getByRole("textbox", { name: "text (en)" }).fill("Synced English");
-  await page.getByRole("button", { name: /Save & regenerate/ }).click();
-  await preview.filter({ hasText: "Synced English" }).waitFor();
-  assert.deepEqual((await history()).pendingEnglish, [`${path}.2.title`]);
-  const lab = sectors.find(sector => sector.id === "agent-lab");
-  const labPanel = page.locator('[data-group="sectors.agent-lab"]');
-  await labPanel.locator(":scope > summary").click();
-  for (const body of lab.bodies) {
-    const bodyPanel = labPanel.locator(`[data-group="sectors.agent-lab.bodies.${body.id}"]`);
-    await bodyPanel.locator(":scope > summary").click();
-    assert.equal(await bodyPanel.getByRole("textbox", { name: "text (zh)" }).inputValue(), body.cards[0].text.zh);
-    assert.equal(await bodyPanel.getByRole("textbox", { name: "text (en)" }).inputValue(), body.cards[0].text.en);
-  }
-  await page.locator("#page").selectOption("/agent-lab/?focus=skill-hub");
-  const skillPreview = page.frameLocator("#preview").locator("#skill-hub .body-card");
-  await skillPreview.filter({ hasText: lab.bodies[0].cards[0].text.en }).waitFor();
-  await labPanel.locator('[data-field="sectors.agent-lab.bodies.skill-hub.cards.0.text"]')
-    .getByRole("textbox", { name: "text (en)" }).fill("Edited Skill Hub placeholder");
-  await page.getByRole("button", { name: /Save & regenerate/ }).click();
-  await skillPreview.filter({ hasText: "Edited Skill Hub placeholder" }).waitFor();
-  assert.match(await readFile(join(root, "agent-lab/index.html"), "utf8"), /Edited Skill Hub placeholder/);
   const forbidden = await fetch(`${base}/_editor/content`, {
     method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json" }, body: "{}",
   });
   assert.equal(forbidden.status, 403);
+
+  const browser = await (process.env.TEST_CHANNEL ? chromium.launch({ channel: process.env.TEST_CHANNEL }) :
+    chromium.launch({ channel: "chrome" }).catch(() => chromium.launch({ channel: "msedge" })).catch(() => chromium.launch()));
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  await page.goto(`${base}${route}`);
+  await page.locator('html[data-inline-editor][data-renderer="webgl2"][data-focus="msr-3d"]').waitFor({ state: "attached" });
+  const field = key => page.locator(`[data-field="${cardPath}.${key}"]`);
+  const toolbar = page.getByLabel("Edit mode", { exact: true });
+  const before = sectors[0].bodies[0].cards;
+  assert.equal(await field("0.text").textContent(), before[0].text.zh);
+  await field("0.text").hover();
+  await page.locator(".edit-tooltip").filter({ hasText: `${cardPath}.0.text` }).waitFor();
+  assert.equal(await field("0.text").evaluate(element => getComputedStyle(element).outlineStyle), "dashed");
+  await capture(page, "01-hover-outline");
+
+  await page.locator('[data-field="sectors.research.bodies.msr-3d.name"].hero-title').click();
+  await page.keyboard.press("Escape");
+  assert.equal(new URL(page.url()).searchParams.get("focus"), "msr-3d");
+  await field("0.text").click();
+  assert.equal(await field("0.text").getAttribute("contenteditable"), "plaintext-only");
+  await field("0.text").fill("编辑测试：中国语句，含有「引号」。");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.insertText("第二行。");
+  await capture(page, "02-editing-card");
+  await page.keyboard.press("Enter");
+  const changedText = "编辑测试：中国语句，含有「引号」。\n第二行。";
+  assert.equal(await field("0.text").textContent(), changedText);
+  assert.equal(await field("0.text").getAttribute("data-edit-mark"), "EN pending");
+  assert.match(await toolbar.textContent(), /1 unsaved change/);
+  await capture(page, "03-english-pending-and-toolbar");
+
+  const cards = page.locator("#msr-3d .body-cards");
+  await cards.getByRole("button", { name: "Reorder card 1" }).dragTo(field("1.title"));
+  assert.equal(await field("1.text").textContent(), changedText);
+  await cards.getByRole("button", { name: "Delete card 1" }).click();
+  assert.equal(await field("0.text").textContent(), changedText);
+  await cards.getByRole("button", { name: "Add card" }).click();
+  assert.equal(await field("2.title").textContent(), "");
+  assert.equal(await field("2.title").getAttribute("contenteditable"), "plaintext-only");
+  await field("2.title").fill("新增卡片");
+  await page.keyboard.press("Enter");
+  await cards.getByRole("button", { name: "Edit link for card 3" }).click();
+  await page.getByRole("textbox", { name: "Link label (ZH)" }).fill("卡片链接");
+  await page.getByRole("textbox", { name: "Link URL" }).fill("https://example.com/note");
+  await page.getByRole("button", { name: "Apply link" }).click();
+  assert.equal(await field("2.linkLabel").textContent(), "卡片链接");
+  await capture(page, "04-add-reorder-and-link");
+
+  await toolbar.getByRole("button", { name: "Open hidden text" }).click();
+  const hidden = page.getByRole("region", { name: "Hidden text" });
+  await hidden.locator('[data-group="research"] > summary').click();
+  const hiddenPath = "sectors.research.bodies.msr-3d.description";
+  await hidden.locator(`[data-hidden-field="${hiddenPath}.en"]`).fill("A custom search description.");
+  assert.match(await hidden.locator(`[data-edit-badge="${hiddenPath}"]`).textContent(), /pending/);
+  await capture(page, "05-hidden-text-panel");
+
+  await toolbar.getByRole("button", { name: "Save" }).click();
+  await toolbar.getByRole("status").filter({ hasText: "Saved and regenerated" }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("focus"), "msr-3d");
+  assert.equal(new URL(page.url()).searchParams.get("lang"), "zh");
+  assert.ok(new URL(page.url()).searchParams.has("edit"));
+  assert.equal(await field("0.text").getAttribute("data-edit-mark"), "EN pending");
+
+  const modules = pathToFileURL(join(root, "assets/content.mjs")).href;
+  const history = () => readFile(join(root, "content-edits.json"), "utf8").then(JSON.parse);
+  const { sectors: saved } = await import(modules);
+  const body = saved[0].bodies[0];
+  assert.equal(body.cards.length, 3);
+  assert.deepEqual(body.cards[0].text, { en: before[0].text.en, zh: changedText });
+  assert.deepEqual(body.cards[1], before[2]);
+  assert.equal(body.cards[2].link, "https://example.com/note");
+  assert.deepEqual(body.cards[2].linkLabel, { en: "", zh: "卡片链接" });
+  assert.equal(body.description.en, "A custom search description.");
+  const logged = await history();
+  const log = logged.changes.find(entry => entry.fieldPath === `${cardPath}.0.text` && entry.side === "zh");
+  assert.deepEqual(log, { fieldPath: `${cardPath}.0.text`, side: "zh", old: before[0].text.zh, new: changedText,
+    timestamp: new Date(log.timestamp).toISOString(), needsEnglishUpdate: true });
+  assert.deepEqual(logged.pendingEnglish, [`${cardPath}.0.text`, `${cardPath}.2.linkLabel`, `${cardPath}.2.title`]);
+  assert.deepEqual(logged.pendingChinese, [hiddenPath]);
+  assert.ok(logged.changes.some(entry => entry.fieldPath === `${cardPath}.1.position` && entry.old === 2 && entry.new === 1));
+  assert.ok(logged.changes.some(entry => entry.fieldPath === `${cardPath}.1.position` && entry.old === 1 && entry.new === null));
+  assert.match(await readFile(join(root, "zh/research/index.html"), "utf8"), /新增卡片/);
+
+  await toolbar.getByRole("button", { name: "Close hidden text" }).click();
+  await page.locator('[data-language="en"]').click();
+  assert.equal(await field("0.text").textContent(), before[0].text.en);
+  assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), "A custom search description.");
+  await field("0.text").click();
+  await field("0.text").fill("Canceled draft");
+  await page.keyboard.press("Escape");
+  assert.equal(await field("0.text").textContent(), before[0].text.en);
+  await field("0.text").click();
+  await field("0.text").fill("Synced English");
+  await toolbar.locator("strong").click();
+  assert.equal(await field("0.text").getAttribute("data-edit-mark"), "•");
+  await toolbar.getByRole("button", { name: "Save" }).click();
+  await toolbar.getByRole("status").filter({ hasText: "Saved and regenerated" }).waitFor();
+  await field("0.text").filter({ hasText: "Synced English" }).waitFor();
+  assert.deepEqual((await history()).pendingEnglish, [`${cardPath}.2.linkLabel`, `${cardPath}.2.title`]);
+  assert.deepEqual((await history()).pendingChinese, [hiddenPath]);
+
+  await field("0.text").click();
+  await field("0.text").fill("Unsaved draft");
+  await page.keyboard.press("Enter");
+  const wouldLeave = () => page.evaluate(() => dispatchEvent(new Event("beforeunload", { cancelable: true })));
+  assert.equal(await wouldLeave(), false);
+  await toolbar.getByRole("button", { name: "Discard" }).click();
+  assert.equal(await field("0.text").textContent(), "Synced English");
+  assert.equal(await wouldLeave(), true);
+
+  await page.keyboard.press("ArrowRight");
+  await page.locator('html[data-focus="surface"]').waitFor({ state: "attached" });
+  assert.ok(new URL(page.url()).searchParams.has("edit"));
+  await page.keyboard.press("Escape");
+  await page.locator('html[data-level="galaxy"]').waitFor({ state: "attached" });
+  await page.locator('[data-compass="trajectory"] .chart-dot').click();
+  await page.locator('html[data-route="trajectory"]').waitFor({ state: "attached" });
+  await page.locator('[data-compass="home"] .chart-dot').click();
+  await page.locator('html[data-level="universe"]').waitFor({ state: "attached" });
+  const earth = await page.locator(".home-globe").boundingBox();
+  await page.mouse.move(earth.x + earth.width / 2, earth.y + earth.height * 0.62);
+  await page.mouse.down();
+  await page.mouse.move(earth.x + earth.width * 0.72, earth.y + earth.height * 0.62, { steps: 4 });
+  await page.locator("canvas.is-grabbing").waitFor();
+  await page.mouse.up();
+  assert.equal(new URL(page.url()).pathname, "/");
+  assert.ok(new URL(page.url()).searchParams.has("edit"));
 });
 
 test("the public site neither links nor serves editor assets, API, or change history", async t => {
   const server = process.env.TEST_BASE ? null : await startServer();
   t.after(() => server?.close());
   const base = process.env.TEST_BASE ?? `http://127.0.0.1:${server.address().port}`;
-  const home = await fetch(base);
+  const home = await fetch(new URL("/?edit", base));
   assert.equal(home.status, 200);
-  assert.doesNotMatch(await home.text(), /\/_editor\/|content-edits\.json/);
-  for (const path of ["/_editor/", "/_editor/editor.js", "/_editor/server.mjs", "/_editor/content", "/content-edits.json"]) {
+  const html = await home.text();
+  assert.doesNotMatch(html, /\/_editor\/|content-edits\.json/);
+  assert.match(html, /data-field="ui\.world"/);
+  for (const path of ["/_editor/", "/_editor/inline-edit.mjs", "/_editor/inline-edit.css", "/_editor/server.mjs",
+    "/_editor/content.mjs", "/_editor/content", "/content-edits.json"]) {
     assert.equal((await fetch(new URL(path, base))).status, 404, path);
   }
 });

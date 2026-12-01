@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070d">
-  <meta name="description" content="Music, painting and photography — three creative interests beyond Jianan Fu’s research.">
+  <meta name="description" content="Music, painting and photography — three creative interests beyond Jianan Fu’s research." data-field="sectors.beyond-research.description">
   <meta property="og:title" content="Beyond Research — Jianan Fu">
   <meta property="og:description" content="Music, painting and photography — three creative interests beyond Jianan Fu’s research.">
   <meta property="og:type" content="website">
@@ -18,28 +18,28 @@
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=10">
+  <link rel="stylesheet" href="/assets/atlas.css?v=11">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
-  <script type="module" src="/assets/atlas.js?v=15" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <title>Beyond Research — Jianan Fu</title>
+  <script type="module" src="/assets/atlas.js?v=16" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <title data-field="sectors.beyond-research.pageTitle">Beyond Research — Jianan Fu</title>
 </head>
 <body>
-  <a class="skip" href="#main" data-l10n="skip">Skip to content</a>
+  <a class="skip" href="#main" data-l10n="skip" data-field="ui.skip">Skip to content</a>
   <div class="loading-dust" aria-hidden="true"></div>
   <canvas class="universe-canvas" hidden aria-hidden="true"></canvas>
   <header class="shell site-header">
     <div class="identity">
-      <a class="brand" href="/" data-destination="home" data-l10n="name">Jianan Fu</a>
-      <p class="intro" data-l10n="tagline">3D vision &amp; world models</p>
+      <a class="brand" href="/" data-destination="home" data-l10n="name" data-field="name">Jianan Fu</a>
+      <p class="intro" data-l10n="tagline" data-field="ui.tagline">3D vision &amp; world models</p>
     </div>
     <div class="header-links">
-      <nav class="profiles" aria-label="Profiles" data-l10n-label="profiles">
-        <a class="draw-link" href="https://github.com/SparklingPumpkin"><span class="link-text">GitHub</span> <span aria-hidden="true">↗</span></a>
-        <a class="draw-link" href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/"><span class="link-text">LinkedIn</span> <span aria-hidden="true">↗</span></a>
+      <nav class="profiles" aria-label="Profiles" data-l10n-label="profiles" data-field-aria-label="ui.profiles">
+        <a class="draw-link" href="https://github.com/SparklingPumpkin"><span class="link-text" data-field="profiles.0.label">GitHub</span> <span aria-hidden="true">↗</span></a>
+        <a class="draw-link" href="https://www.linkedin.com/in/%E8%BF%A6%E5%8D%97-%E5%82%85-21aa33452/"><span class="link-text" data-field="profiles.1.label">LinkedIn</span> <span aria-hidden="true">↗</span></a>
       </nav>
-      <nav class="language-switch" aria-label="Language" data-l10n-label="language">
-        <a href="/beyond-research/" hreflang="en" data-language="en" aria-label="English" data-l10n-label="toEnglish" aria-current="true">EN</a>
-        <a href="/zh/beyond-research/" hreflang="zh-CN" data-language="zh" aria-label="Switch to Chinese" data-l10n-label="toChinese">中</a>
+      <nav class="language-switch" aria-label="Language" data-l10n-label="language" data-field-aria-label="ui.language">
+        <a href="/beyond-research/" hreflang="en" data-language="en" aria-label="English" data-l10n-label="toEnglish" data-field-aria-label="ui.toEnglish" aria-current="true">EN</a>
+        <a href="/zh/beyond-research/" hreflang="zh-CN" data-language="zh" aria-label="Switch to Chinese" data-l10n-label="toChinese" data-field-aria-label="ui.toChinese">中</a>
       </nav>
     </div>
   </header>
@@ -47,49 +47,49 @@
     <div class="home-scene">
       <div class="home-artwork">
         <div class="home-globe" aria-hidden="true"></div>
-        <h1 class="hero-title" id="home-title" tabindex="-1" data-l10n="world">Distill the World</h1>
-        <button class="earth-control visually-hidden" hidden type="button" data-l10n="rotateEarth">Rotate Earth with the arrow keys</button>
-        <p class="globe-hint" aria-hidden="true"><span class="hint-long" data-l10n="homeHint">Drag Earth · Select a galaxy to explore</span><span class="hint-short" data-l10n="shortHint">Drag Earth · Tap a galaxy</span></p>
+        <h1 class="hero-title" id="home-title" tabindex="-1" data-l10n="world" data-field="ui.world">Distill the World</h1>
+        <button class="earth-control visually-hidden" hidden type="button" data-l10n="rotateEarth" data-field="ui.rotateEarth">Rotate Earth with the arrow keys</button>
+        <p class="globe-hint" aria-hidden="true"><span class="hint-long" data-l10n="homeHint" data-field="ui.homeHint">Drag Earth · Select a galaxy to explore</span><span class="hint-short" data-l10n="shortHint" data-field="ui.shortHint">Drag Earth · Tap a galaxy</span></p>
       </div>
-      <nav id="sector-markers" aria-label="Portfolio sectors" data-l10n-label="sectors">
+      <nav id="sector-markers" aria-label="Portfolio sectors" data-l10n-label="sectors" data-field-aria-label="ui.sectors">
         <div class="galaxy-slot" data-system="research">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="research" href="/research/" data-destination="research">
-            <span class="label-text" data-l10n="research.name">Research</span>
-            <span class="galaxy-index" data-l10n="research.index">01 / Publications</span>
+            <span class="label-text" data-l10n="research.name" data-field="sectors.research.name">Research</span>
+            <span class="galaxy-index">01 / <span data-l10n="research.field" data-field="sectors.research.field">Publications</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="trajectory">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="trajectory" href="/trajectory/" data-destination="trajectory">
-            <span class="label-text" data-l10n="trajectory.name">Trajectory</span>
-            <span class="galaxy-index" data-l10n="trajectory.index">02 / Education &amp; experience</span>
+            <span class="label-text" data-l10n="trajectory.name" data-field="sectors.trajectory.name">Trajectory</span>
+            <span class="galaxy-index">02 / <span data-l10n="trajectory.field" data-field="sectors.trajectory.field">Education &amp; experience</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="beyond-research">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="beyond-research" href="/beyond-research/" data-destination="beyond-research">
-            <span class="label-text" data-l10n="beyond-research.name">Beyond Research</span>
-            <span class="galaxy-index" data-l10n="beyond-research.index">03 / Creative interests</span>
+            <span class="label-text" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">Beyond Research</span>
+            <span class="galaxy-index">03 / <span data-l10n="beyond-research.field" data-field="sectors.beyond-research.field">Creative interests</span></span>
           </a>
         </div>
         <div class="galaxy-slot" data-system="agent-lab">
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="agent-lab" href="/agent-lab/" data-destination="agent-lab">
-            <span class="label-text" data-l10n="agent-lab.name">Agent Lab</span>
-            <span class="galaxy-index" data-l10n="agent-lab.index">04 / LLMs &amp; agents</span>
+            <span class="label-text" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">Agent Lab</span>
+            <span class="galaxy-index">04 / <span data-l10n="agent-lab.field" data-field="sectors.agent-lab.field">LLMs &amp; agents</span></span>
           </a>
         </div>
       </nav>
     </div>
     <div class="atlas-heading">
-      <p class="eyebrow"><span aria-hidden="true"></span><span data-l10n="portfolio">Celestial atlas / Portfolio</span></p>
-      <h1 id="view-title" tabindex="-1" data-l10n="beyond-research.name">Beyond Research</h1>
-      <p class="view-description" id="view-description" data-l10n="beyond-research.summary">3 bodies · Coming soon</p>
+      <p class="eyebrow"><span aria-hidden="true"></span><span data-l10n="portfolio" data-field="ui.portfolio">Celestial atlas / Portfolio</span></p>
+      <h1 id="view-title" tabindex="-1" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">Beyond Research</h1>
+      <p class="view-description" id="view-description"><span data-l10n="bodies" data-field="ui.bodies">3 bodies</span> · <span data-l10n="beyond-research.summary" data-field="sectors.beyond-research.summary">Coming soon</span></p>
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
-    <a class="landmark" data-marker="earth" hidden href="/" data-destination="home" aria-label="Return to Earth" data-l10n-label="returnEarth" data-l10n="earth">Earth</a>
-    <nav class="compass" id="star-map" hidden aria-label="Star map" data-l10n-label="starMap">
+    <a class="landmark" data-marker="earth" hidden href="/" data-destination="home" aria-label="Return to Earth" data-l10n-label="returnEarth" data-field-aria-label="ui.returnEarth" data-l10n="earth" data-field="ui.earth">Earth</a>
+    <nav class="compass" id="star-map" hidden aria-label="Star map" data-l10n-label="starMap" data-field-aria-label="ui.starMap">
       <div class="compass-chart">
         <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
           <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
@@ -97,118 +97,118 @@
           <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95M25 84Q53 96 80 75"/>
           <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
-        <a href="/" data-destination="home" data-compass="home" aria-label="Universe" data-l10n-label="universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth">Earth</span></a>
-        <a href="/research/" data-destination="research" data-compass="research" aria-label="Research" data-l10n-label="research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name">Research</span></a>
-        <a href="/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="Trajectory" data-l10n-label="trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name">Trajectory</span></a>
-        <a href="/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="Beyond Research" data-l10n-label="beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name">Beyond Research</span></a>
-        <a href="/agent-lab/" data-destination="agent-lab" data-compass="agent-lab" aria-label="Agent Lab" data-l10n-label="agent-lab.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-lab.name">Agent Lab</span></a>
+        <a href="/" data-destination="home" data-compass="home" aria-label="Universe" data-l10n-label="universe" data-field-aria-label="ui.universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth" data-field="ui.earth">Earth</span></a>
+        <a href="/research/" data-destination="research" data-compass="research" aria-label="Research" data-l10n-label="research.name" data-field-aria-label="sectors.research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name" data-field="sectors.research.name">Research</span></a>
+        <a href="/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="Trajectory" data-l10n-label="trajectory.name" data-field-aria-label="sectors.trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name" data-field="sectors.trajectory.name">Trajectory</span></a>
+        <a href="/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="Beyond Research" data-l10n-label="beyond-research.name" data-field-aria-label="sectors.beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">Beyond Research</span></a>
+        <a href="/agent-lab/" data-destination="agent-lab" data-compass="agent-lab" aria-label="Agent Lab" data-l10n-label="agent-lab.name" data-field-aria-label="sectors.agent-lab.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">Agent Lab</span></a>
       </div>
-      <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="Research bodies" data-l10n-label="research.list">
-        <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short">MSR-3D</span></a></li>
-        <li><a href="/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="Texture Enhancement for 3D Reconstruction" data-l10n-label="surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short">Texture Enhancement</span></a></li>
-        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short">Driving Simulation</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="Research bodies" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
+        <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span></a></li>
+        <li><a href="/research/#surface" data-destination="research/surface" data-compass-body="surface" aria-label="Texture Enhancement for 3D Reconstruction" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">Texture Enhancement</span></a></li>
+        <li><a href="/research/#simulation" data-destination="research/simulation" data-compass-body="simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Driving Simulation</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="Trajectory bodies" data-l10n-label="trajectory.list">
-        <li><a href="/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short">Zhejiang Tech</span></a></li>
-        <li><a href="/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="Shanghai University" data-l10n-label="shu.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="shu.short">Shanghai University</span></a></li>
-        <li><a href="/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="51world.short">51WORLD</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="trajectory" aria-label="Trajectory bodies" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
+        <li><a href="/trajectory/#zjut" data-destination="trajectory/zjut" data-compass-body="zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">Zhejiang Tech</span></a></li>
+        <li><a href="/trajectory/#shu" data-destination="trajectory/shu" data-compass-body="shu" aria-label="Shanghai University" data-l10n-label="shu.name" data-field-aria-label="sectors.trajectory.bodies.shu.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="shu.short" data-field="sectors.trajectory.bodies.shu.name">Shanghai University</span></a></li>
+        <li><a href="/trajectory/#51world" data-destination="trajectory/51world" data-compass-body="51world" aria-label="51WORLD" data-l10n-label="51world.name" data-field-aria-label="sectors.trajectory.bodies.51world.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="51world.short" data-field="sectors.trajectory.bodies.51world.name">51WORLD</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="beyond-research" aria-label="Beyond Research bodies" data-l10n-label="beyond-research.list">
-        <li><a href="/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="Music" data-l10n-label="music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short">Music</span></a></li>
-        <li><a href="/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="Painting" data-l10n-label="painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short">Painting</span></a></li>
-        <li><a href="/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="Photography" data-l10n-label="photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short">Photography</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="beyond-research" aria-label="Beyond Research bodies" data-l10n-label="beyond-research.list" data-field-aria-label="sectors.beyond-research.listLabel">
+        <li><a href="/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="Music" data-l10n-label="music.name" data-field-aria-label="sectors.beyond-research.bodies.music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short" data-field="sectors.beyond-research.bodies.music.name">Music</span></a></li>
+        <li><a href="/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="Painting" data-l10n-label="painting.name" data-field-aria-label="sectors.beyond-research.bodies.painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short" data-field="sectors.beyond-research.bodies.painting.name">Painting</span></a></li>
+        <li><a href="/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="Photography" data-l10n-label="photography.name" data-field-aria-label="sectors.beyond-research.bodies.photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short" data-field="sectors.beyond-research.bodies.photography.name">Photography</span></a></li>
       </ul>
-      <ul class="compass-bodies" hidden data-compass-sector="agent-lab" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list">
-        <li><a href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" data-compass-body="skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="skill-hub.short">Skill Hub</span></a></li>
-        <li><a href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" data-compass-body="agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-workflows.short">Agent Workflows</span></a></li>
-        <li><a href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" data-compass-body="model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="model-notes.short">Model Notes</span></a></li>
+      <ul class="compass-bodies" hidden data-compass-sector="agent-lab" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list" data-field-aria-label="sectors.agent-lab.listLabel">
+        <li><a href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" data-compass-body="skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name" data-field-aria-label="sectors.agent-lab.bodies.skill-hub.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="skill-hub.short" data-field="sectors.agent-lab.bodies.skill-hub.name">Skill Hub</span></a></li>
+        <li><a href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" data-compass-body="agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name" data-field-aria-label="sectors.agent-lab.bodies.agent-workflows.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-workflows.short" data-field="sectors.agent-lab.bodies.agent-workflows.name">Agent Workflows</span></a></li>
+        <li><a href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" data-compass-body="model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name" data-field-aria-label="sectors.agent-lab.bodies.model-notes.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="model-notes.short" data-field="sectors.agent-lab.bodies.model-notes.name">Model Notes</span></a></li>
       </ul>
-      <p class="compass-title" aria-hidden="true"><span data-l10n="starMap">Star map</span> <span id="compass-position">00</span></p>
+      <p class="compass-title" aria-hidden="true"><span data-l10n="starMap" data-field="ui.starMap">Star map</span> <span id="compass-position">00</span></p>
     </nav>
       <section class="atlas-sector" id="research" aria-labelledby="heading-research">
-        <h2 class="fallback-heading" id="heading-research" data-l10n="research.name">Research</h2>
-        <ol class="body-list" aria-label="Research bodies" data-l10n-label="research.list">
+        <h2 class="fallback-heading" id="heading-research" data-l10n="research.name" data-field="sectors.research.name">Research</h2>
+        <ol class="body-list" aria-label="Research bodies" data-l10n-label="research.list" data-field-aria-label="sectors.research.listLabel">
           <li data-object="msr-3d">
-            <a class="marker body-marker" data-marker="msr-3d" href="/research/#msr-3d" data-destination="research/msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name">
-              <span class="marker-name" data-l10n="msr-3d.short">MSR-3D</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="msr-3d.index">01.01 / Primary</span>
+            <a class="marker body-marker" data-marker="msr-3d" href="/research/#msr-3d" data-destination="research/msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name" data-field-aria-label="sectors.research.bodies.msr-3d.name">
+              <span class="marker-name" data-l10n="msr-3d.short" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</span>
+              <span class="marker-code" aria-hidden="true">01.01 / <span data-l10n="msr-3d.type" data-field="sectors.research.bodies.msr-3d.type">Primary</span></span>
             </a>
             <article class="body-detail" id="msr-3d" tabindex="-1" aria-labelledby="title-msr-3d">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name">MSR-3D</h3>
+                <h3 class="hero-title" id="title-msr-3d" data-l10n="msr-3d.name" data-field="sectors.research.bodies.msr-3d.name">MSR-3D</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="msr-3d.index">01.01 / Primary</p>
-                  <p class="body-meta"><span data-l10n="msr-3d.meta">First author · NeurIPS 2026</span></p>
+                  <p class="detail-id">01.01 / <span data-l10n="msr-3d.type" data-field="sectors.research.bodies.msr-3d.type">Primary</span></p>
+                  <p class="body-meta"><span data-l10n="msr-3d.meta" data-field="sectors.research.bodies.msr-3d.meta">First author · NeurIPS 2026</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.0.title">Find an object with words</h4>
-                    <p data-l10n="msr-3d.0.text">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
+                    <h4 data-l10n="msr-3d.0.title" data-field="sectors.research.bodies.msr-3d.cards.0.title">Find an object with words</h4>
+                    <p data-l10n="msr-3d.0.text" data-field="sectors.research.bodies.msr-3d.cards.0.text">Type “the orange cat” and MSR-3D finds it in a 3D scene, so you can see where it is as you change viewpoints.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.1.title">Combine 2D and 3D evidence</h4>
-                    <p data-l10n="msr-3d.1.text">The method weighs complementary cues from 2D and 3D segmentation to better distinguish instances across viewpoints.</p>
+                    <h4 data-l10n="msr-3d.1.title" data-field="sectors.research.bodies.msr-3d.cards.1.title">Combine 2D and 3D evidence</h4>
+                    <p data-l10n="msr-3d.1.text" data-field="sectors.research.bodies.msr-3d.cards.1.text">The method weighs complementary cues from 2D and 3D segmentation to better distinguish instances across viewpoints.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="msr-3d.2.title">Compact scene semantics</h4>
-                    <p data-l10n="msr-3d.2.text">Semantic prototypes summarize multiple views while retaining information needed to match a text query to an object.</p>
-                    <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="project">Project page</span> <span aria-hidden="true">↗</span></a>
+                    <h4 data-l10n="msr-3d.2.title" data-field="sectors.research.bodies.msr-3d.cards.2.title">Compact scene semantics</h4>
+                    <p data-l10n="msr-3d.2.text" data-field="sectors.research.bodies.msr-3d.cards.2.text">Semantic prototypes summarize multiple views while retaining information needed to match a text query to an object.</p>
+                    <a class="project-link" href="https://sparklingpumpkin.github.io/MSR-3D/"><span data-l10n="msr-3d.2.linkLabel" data-field="sectors.research.bodies.msr-3d.cards.2.linkLabel">Project page</span> <span aria-hidden="true">↗</span></a>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="surface">
-            <a class="marker body-marker" data-marker="surface" href="/research/#surface" data-destination="research/surface" aria-label="Texture Enhancement for 3D Reconstruction" data-l10n-label="surface.name">
-              <span class="marker-name" data-l10n="surface.short">Texture Enhancement</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="surface.index">01.02 / Surface</span>
+            <a class="marker body-marker" data-marker="surface" href="/research/#surface" data-destination="research/surface" aria-label="Texture Enhancement for 3D Reconstruction" data-l10n-label="surface.name" data-field-aria-label="sectors.research.bodies.surface.name">
+              <span class="marker-name" data-l10n="surface.short" data-field="sectors.research.bodies.surface.short">Texture Enhancement</span>
+              <span class="marker-code" aria-hidden="true">01.02 / <span data-l10n="surface.type" data-field="sectors.research.bodies.surface.type">Surface</span></span>
             </a>
             <article class="body-detail" id="surface" tabindex="-1" aria-labelledby="title-surface">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-surface" data-l10n="surface.name">Texture Enhancement for 3D Reconstruction</h3>
+                <h3 class="hero-title" id="title-surface" data-l10n="surface.name" data-field="sectors.research.bodies.surface.name">Texture Enhancement for 3D Reconstruction</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="surface.index">01.02 / Surface</p>
-                  <p class="body-meta"><span data-l10n="surface.meta">Second author · Submitted to AAAI</span></p>
+                  <p class="detail-id">01.02 / <span data-l10n="surface.type" data-field="sectors.research.bodies.surface.type">Surface</span></p>
+                  <p class="body-meta"><span data-l10n="surface.meta" data-field="sectors.research.bodies.surface.meta">Second author · Submitted to AAAI</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="surface.0.title">The rendering problem</h4>
-                    <p data-l10n="surface.0.text">How can a 3D surface retain fine visual details from a new angle? Interpolating vertex attributes can miss fine textures inside a mesh triangle.</p>
+                    <h4 data-l10n="surface.0.title" data-field="sectors.research.bodies.surface.cards.0.title">The rendering problem</h4>
+                    <p data-l10n="surface.0.text" data-field="sectors.research.bodies.surface.cards.0.text">How can a 3D surface retain fine visual details from a new angle? Interpolating vertex attributes can miss fine textures inside a mesh triangle.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="surface.1.title">Preserve the mesh</h4>
-                    <p data-l10n="surface.1.text">The work retains the connected mesh and augments mesh splatting with an implicit representation for fine appearance detail.</p>
+                    <h4 data-l10n="surface.1.title" data-field="sectors.research.bodies.surface.cards.1.title">Preserve the mesh</h4>
+                    <p data-l10n="surface.1.text" data-field="sectors.research.bodies.surface.cards.1.text">The work retains the connected mesh and augments mesh splatting with an implicit representation for fine appearance detail.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="simulation">
-            <a class="marker body-marker" data-marker="simulation" href="/research/#simulation" data-destination="research/simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name">
-              <span class="marker-name" data-l10n="simulation.short">Driving Simulation</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="simulation.index">01.03 / Simulation</span>
+            <a class="marker body-marker" data-marker="simulation" href="/research/#simulation" data-destination="research/simulation" aria-label="Reconstructing Scenes for Driving Simulation" data-l10n-label="simulation.name" data-field-aria-label="sectors.research.bodies.simulation.name">
+              <span class="marker-name" data-l10n="simulation.short" data-field="sectors.research.bodies.simulation.short">Driving Simulation</span>
+              <span class="marker-code" aria-hidden="true">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">Simulation</span></span>
             </a>
             <article class="body-detail" id="simulation" tabindex="-1" aria-labelledby="title-simulation">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name">Reconstructing Scenes for Driving Simulation</h3>
+                <h3 class="hero-title" id="title-simulation" data-l10n="simulation.name" data-field="sectors.research.bodies.simulation.name">Reconstructing Scenes for Driving Simulation</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="simulation.index">01.03 / Simulation</p>
-                  <p class="body-meta"><span data-l10n="simulation.meta">Submitted to CVPR 2027</span></p>
+                  <p class="detail-id">01.03 / <span data-l10n="simulation.type" data-field="sectors.research.bodies.simulation.type">Simulation</span></p>
+                  <p class="body-meta"><span data-l10n="simulation.meta" data-field="sectors.research.bodies.simulation.meta">Submitted to CVPR 2027</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="simulation.0.title">Feed-forward 4DGS reconstruction</h4>
-                    <p data-l10n="simulation.0.text">Driving simulators need reconstructions of moving road scenes. This work explores a feed-forward alternative to optimizing each scene from scratch.</p>
+                    <h4 data-l10n="simulation.0.title" data-field="sectors.research.bodies.simulation.cards.0.title">Feed-forward 4DGS reconstruction</h4>
+                    <p data-l10n="simulation.0.text" data-field="sectors.research.bodies.simulation.cards.0.text">Driving simulators need reconstructions of moving road scenes. This work explores a feed-forward alternative to optimizing each scene from scratch.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="simulation.1.title">Fuse views in 4D</h4>
-                    <p data-l10n="simulation.1.text">The pipeline uses LiDAR depth anchors and combines evidence across camera views before predicting a time-varying scene with Gaussian splatting.</p>
+                    <h4 data-l10n="simulation.1.title" data-field="sectors.research.bodies.simulation.cards.1.title">Fuse views in 4D</h4>
+                    <p data-l10n="simulation.1.text" data-field="sectors.research.bodies.simulation.cards.1.text">The pipeline uses LiDAR depth anchors and combines evidence across camera views before predicting a time-varying scene with Gaussian splatting.</p>
                   </section>
                 </div>
               </div>
@@ -217,96 +217,96 @@
         </ol>
       </section>
       <section class="atlas-sector" id="trajectory" aria-labelledby="heading-trajectory">
-        <h2 class="fallback-heading" id="heading-trajectory" data-l10n="trajectory.name">Trajectory</h2>
-        <ol class="body-list" aria-label="Trajectory bodies" data-l10n-label="trajectory.list">
+        <h2 class="fallback-heading" id="heading-trajectory" data-l10n="trajectory.name" data-field="sectors.trajectory.name">Trajectory</h2>
+        <ol class="body-list" aria-label="Trajectory bodies" data-l10n-label="trajectory.list" data-field-aria-label="sectors.trajectory.listLabel">
           <li data-object="zjut">
-            <a class="marker body-marker" data-marker="zjut" href="/trajectory/#zjut" data-destination="trajectory/zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name">
-              <span class="marker-name" data-l10n="zjut.short">Zhejiang Tech</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="zjut.index">02.01 / Education</span>
+            <a class="marker body-marker" data-marker="zjut" href="/trajectory/#zjut" data-destination="trajectory/zjut" aria-label="Zhejiang University of Technology" data-l10n-label="zjut.name" data-field-aria-label="sectors.trajectory.bodies.zjut.name">
+              <span class="marker-name" data-l10n="zjut.short" data-field="sectors.trajectory.bodies.zjut.short">Zhejiang Tech</span>
+              <span class="marker-code" aria-hidden="true">02.01 / <span data-l10n="zjut.type" data-field="sectors.trajectory.bodies.zjut.type">Education</span></span>
             </a>
             <article class="body-detail" id="zjut" tabindex="-1" aria-labelledby="title-zjut">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name">Zhejiang University of Technology</h3>
+                <h3 class="hero-title" id="title-zjut" data-l10n="zjut.name" data-field="sectors.trajectory.bodies.zjut.name">Zhejiang University of Technology</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="zjut.index">02.01 / Education</p>
-                  <p class="body-meta"><time datetime="2020-09" data-l10n="zjut.start">Sep 2020</time> – <time datetime="2024-06" data-l10n="zjut.end">Jun 2024</time> · <span data-l10n="zjut.status">Completed</span></p>
+                  <p class="detail-id">02.01 / <span data-l10n="zjut.type" data-field="sectors.trajectory.bodies.zjut.type">Education</span></p>
+                  <p class="body-meta"><time datetime="2020-09" data-l10n="zjut.start" data-field="sectors.trajectory.bodies.zjut.period.start">Sep 2020</time> – <time datetime="2024-06" data-l10n="zjut.end" data-field="sectors.trajectory.bodies.zjut.period.end">Jun 2024</time> · <span data-l10n="zjut.status" data-field="sectors.trajectory.bodies.zjut.period.status">Completed</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="zjut.0.title">Degree &amp; team</h4>
-                    <p data-l10n="zjut.0.text">Bachelor's in Mathematics and Applied Mathematics. Captained a team in the Interdisciplinary Contest in Modeling.</p>
+                    <h4 data-l10n="zjut.0.title" data-field="sectors.trajectory.bodies.zjut.cards.0.title">Degree &amp; team</h4>
+                    <p data-l10n="zjut.0.text" data-field="sectors.trajectory.bodies.zjut.cards.0.text">Bachelor's in Mathematics and Applied Mathematics. Captained a team in the Interdisciplinary Contest in Modeling.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="zjut.1.title">Olympic host modeling</h4>
-                    <p data-l10n="zjut.1.text">Used synthetic control and entropy weighting to study the effects of hosting the Olympics and propose a model to lower the burden on hosts.</p>
+                    <h4 data-l10n="zjut.1.title" data-field="sectors.trajectory.bodies.zjut.cards.1.title">Olympic host modeling</h4>
+                    <p data-l10n="zjut.1.text" data-field="sectors.trajectory.bodies.zjut.cards.1.text">Used synthetic control and entropy weighting to study the effects of hosting the Olympics and propose a model to lower the burden on hosts.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="zjut.2.title">Results &amp; leadership</h4>
-                    <p data-l10n="zjut.2.text">Earned first prize in the modeling contest. Also led a university student association for admissions outreach.</p>
+                    <h4 data-l10n="zjut.2.title" data-field="sectors.trajectory.bodies.zjut.cards.2.title">Results &amp; leadership</h4>
+                    <p data-l10n="zjut.2.text" data-field="sectors.trajectory.bodies.zjut.cards.2.text">Earned first prize in the modeling contest. Also led a university student association for admissions outreach.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="shu">
-            <a class="marker body-marker" data-marker="shu" href="/trajectory/#shu" data-destination="trajectory/shu" aria-label="Shanghai University" data-l10n-label="shu.name">
-              <span class="marker-name" data-l10n="shu.short">Shanghai University</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="shu.index">02.02 / Education</span>
+            <a class="marker body-marker" data-marker="shu" href="/trajectory/#shu" data-destination="trajectory/shu" aria-label="Shanghai University" data-l10n-label="shu.name" data-field-aria-label="sectors.trajectory.bodies.shu.name">
+              <span class="marker-name" data-l10n="shu.short" data-field="sectors.trajectory.bodies.shu.name">Shanghai University</span>
+              <span class="marker-code" aria-hidden="true">02.02 / <span data-l10n="shu.type" data-field="sectors.trajectory.bodies.shu.type">Education</span></span>
             </a>
             <article class="body-detail" id="shu" tabindex="-1" aria-labelledby="title-shu">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-shu" data-l10n="shu.name">Shanghai University</h3>
+                <h3 class="hero-title" id="title-shu" data-l10n="shu.name" data-field="sectors.trajectory.bodies.shu.name">Shanghai University</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="shu.index">02.02 / Education</p>
-                  <p class="body-meta"><time datetime="2024-09" data-l10n="shu.start">Sep 2024</time> – <time datetime="2027-06" data-l10n="shu.end">Jun 2027</time> · <span data-l10n="shu.status">Expected</span></p>
+                  <p class="detail-id">02.02 / <span data-l10n="shu.type" data-field="sectors.trajectory.bodies.shu.type">Education</span></p>
+                  <p class="body-meta"><time datetime="2024-09" data-l10n="shu.start" data-field="sectors.trajectory.bodies.shu.period.start">Sep 2024</time> – <time datetime="2027-06" data-l10n="shu.end" data-field="sectors.trajectory.bodies.shu.period.end">Jun 2027</time> · <span data-l10n="shu.status" data-field="sectors.trajectory.bodies.shu.period.status">Expected</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="shu.0.title">Degree &amp; lab</h4>
-                    <p data-l10n="shu.0.text">Master's in Artificial Intelligence. Researches 3D scene understanding in a key laboratory at Shanghai University.</p>
+                    <h4 data-l10n="shu.0.title" data-field="sectors.trajectory.bodies.shu.cards.0.title">Degree &amp; lab</h4>
+                    <p data-l10n="shu.0.text" data-field="sectors.trajectory.bodies.shu.cards.0.text">Master's in Artificial Intelligence. Researches 3D scene understanding in a key laboratory at Shanghai University.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="shu.1.title">MSR-3D</h4>
-                    <p data-l10n="shu.1.text">First author of MSR-3D (NeurIPS 2026). Combined 2D and 3D semantic evidence so a text query can locate objects in a 3D scene.</p>
+                    <h4 data-l10n="shu.1.title" data-field="sectors.trajectory.bodies.shu.cards.1.title">MSR-3D</h4>
+                    <p data-l10n="shu.1.text" data-field="sectors.trajectory.bodies.shu.cards.1.text">First author of MSR-3D (NeurIPS 2026). Combined 2D and 3D semantic evidence so a text query can locate objects in a 3D scene.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="shu.2.title">Methods &amp; projects</h4>
-                    <p data-l10n="shu.2.text">Works with 3D Gaussian splatting and instance segmentation. Co-authored research on preserving fine textures in mesh-based novel-view rendering.</p>
+                    <h4 data-l10n="shu.2.title" data-field="sectors.trajectory.bodies.shu.cards.2.title">Methods &amp; projects</h4>
+                    <p data-l10n="shu.2.text" data-field="sectors.trajectory.bodies.shu.cards.2.text">Works with 3D Gaussian splatting and instance segmentation. Co-authored research on preserving fine textures in mesh-based novel-view rendering.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="51world">
-            <a class="marker body-marker" data-marker="51world" href="/trajectory/#51world" data-destination="trajectory/51world" aria-label="51WORLD" data-l10n-label="51world.name">
-              <span class="marker-name" data-l10n="51world.short">51WORLD</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="51world.index">02.03 / Internship</span>
+            <a class="marker body-marker" data-marker="51world" href="/trajectory/#51world" data-destination="trajectory/51world" aria-label="51WORLD" data-l10n-label="51world.name" data-field-aria-label="sectors.trajectory.bodies.51world.name">
+              <span class="marker-name" data-l10n="51world.short" data-field="sectors.trajectory.bodies.51world.name">51WORLD</span>
+              <span class="marker-code" aria-hidden="true">02.03 / <span data-l10n="51world.type" data-field="sectors.trajectory.bodies.51world.type">Internship</span></span>
             </a>
             <article class="body-detail" id="51world" tabindex="-1" aria-labelledby="title-51world">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-51world" data-l10n="51world.name">51WORLD</h3>
+                <h3 class="hero-title" id="title-51world" data-l10n="51world.name" data-field="sectors.trajectory.bodies.51world.name">51WORLD</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="51world.index">02.03 / Internship</p>
-                  <p class="body-meta"><time datetime="2026-06" data-l10n="51world.start">Jun 2026</time> – <time datetime="2026-09" data-l10n="51world.end">Sep 2026</time></p>
+                  <p class="detail-id">02.03 / <span data-l10n="51world.type" data-field="sectors.trajectory.bodies.51world.type">Internship</span></p>
+                  <p class="body-meta"><time datetime="2026-06" data-l10n="51world.start" data-field="sectors.trajectory.bodies.51world.period.start">Jun 2026</time> – <time datetime="2026-09" data-l10n="51world.end" data-field="sectors.trajectory.bodies.51world.period.end">Sep 2026</time></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="51world.0.title">Role &amp; team</h4>
-                    <p data-l10n="51world.0.text">Algorithm intern on the Simulation team. Worked on dynamic scene reconstruction and vehicle relighting for SimOne, 51WORLD's driving simulator.</p>
+                    <h4 data-l10n="51world.0.title" data-field="sectors.trajectory.bodies.51world.cards.0.title">Role &amp; team</h4>
+                    <p data-l10n="51world.0.text" data-field="sectors.trajectory.bodies.51world.cards.0.text">Algorithm intern on the Simulation team. Worked on dynamic scene reconstruction and vehicle relighting for SimOne, 51WORLD's driving simulator.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="51world.1.title">4D reconstruction</h4>
-                    <p data-l10n="51world.1.text">Used LiDAR depth anchors and fused evidence across views in a feed-forward 4D Gaussian splatting pipeline, reducing scene reconstruction from hours to minutes.</p>
+                    <h4 data-l10n="51world.1.title" data-field="sectors.trajectory.bodies.51world.cards.1.title">4D reconstruction</h4>
+                    <p data-l10n="51world.1.text" data-field="sectors.trajectory.bodies.51world.cards.1.text">Used LiDAR depth anchors and fused evidence across views in a feed-forward 4D Gaussian splatting pipeline, reducing scene reconstruction from hours to minutes.</p>
                   </section>
                   <section class="body-card">
-                    <h4 data-l10n="51world.2.title">Adaptive relighting</h4>
-                    <p data-l10n="51world.2.text">Used physically based rendering and 2D Gaussian splatting to help vehicle assets adapt to different light and weather conditions.</p>
+                    <h4 data-l10n="51world.2.title" data-field="sectors.trajectory.bodies.51world.cards.2.title">Adaptive relighting</h4>
+                    <p data-l10n="51world.2.text" data-field="sectors.trajectory.bodies.51world.cards.2.text">Used physically based rendering and 2D Gaussian splatting to help vehicle assets adapt to different light and weather conditions.</p>
                   </section>
                 </div>
               </div>
@@ -315,69 +315,69 @@
         </ol>
       </section>
       <section class="atlas-sector" id="beyond-research" aria-labelledby="heading-beyond-research">
-        <h2 class="fallback-heading" id="heading-beyond-research" data-l10n="beyond-research.name">Beyond Research</h2>
-        <ol class="body-list" aria-label="Beyond Research bodies" data-l10n-label="beyond-research.list">
+        <h2 class="fallback-heading" id="heading-beyond-research" data-l10n="beyond-research.name" data-field="sectors.beyond-research.name">Beyond Research</h2>
+        <ol class="body-list" aria-label="Beyond Research bodies" data-l10n-label="beyond-research.list" data-field-aria-label="sectors.beyond-research.listLabel">
           <li data-object="music">
-            <a class="marker body-marker" data-marker="music" href="/beyond-research/#music" data-destination="beyond-research/music" aria-label="Music" data-l10n-label="music.name">
-              <span class="marker-name" data-l10n="music.short">Music</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="music.index">03.01 / Sound</span>
+            <a class="marker body-marker" data-marker="music" href="/beyond-research/#music" data-destination="beyond-research/music" aria-label="Music" data-l10n-label="music.name" data-field-aria-label="sectors.beyond-research.bodies.music.name">
+              <span class="marker-name" data-l10n="music.short" data-field="sectors.beyond-research.bodies.music.name">Music</span>
+              <span class="marker-code" aria-hidden="true">03.01 / <span data-l10n="music.type" data-field="sectors.beyond-research.bodies.music.type">Sound</span></span>
             </a>
             <article class="body-detail" id="music" tabindex="-1" aria-labelledby="title-music">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-music" data-l10n="music.name">Music</h3>
+                <h3 class="hero-title" id="title-music" data-l10n="music.name" data-field="sectors.beyond-research.bodies.music.name">Music</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="music.index">03.01 / Sound</p>
+                  <p class="detail-id">03.01 / <span data-l10n="music.type" data-field="sectors.beyond-research.bodies.music.type">Sound</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="music.0.title">Coming soon</h4>
-                    <p data-l10n="music.0.text">A space for music. Nothing has been published here yet.</p>
+                    <h4 data-l10n="music.0.title" data-field="sectors.beyond-research.bodies.music.cards.0.title">Coming soon</h4>
+                    <p data-l10n="music.0.text" data-field="sectors.beyond-research.bodies.music.cards.0.text">A space for music. Nothing has been published here yet.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="painting">
-            <a class="marker body-marker" data-marker="painting" href="/beyond-research/#painting" data-destination="beyond-research/painting" aria-label="Painting" data-l10n-label="painting.name">
-              <span class="marker-name" data-l10n="painting.short">Painting</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="painting.index">03.02 / Color</span>
+            <a class="marker body-marker" data-marker="painting" href="/beyond-research/#painting" data-destination="beyond-research/painting" aria-label="Painting" data-l10n-label="painting.name" data-field-aria-label="sectors.beyond-research.bodies.painting.name">
+              <span class="marker-name" data-l10n="painting.short" data-field="sectors.beyond-research.bodies.painting.name">Painting</span>
+              <span class="marker-code" aria-hidden="true">03.02 / <span data-l10n="painting.type" data-field="sectors.beyond-research.bodies.painting.type">Color</span></span>
             </a>
             <article class="body-detail" id="painting" tabindex="-1" aria-labelledby="title-painting">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-painting" data-l10n="painting.name">Painting</h3>
+                <h3 class="hero-title" id="title-painting" data-l10n="painting.name" data-field="sectors.beyond-research.bodies.painting.name">Painting</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="painting.index">03.02 / Color</p>
+                  <p class="detail-id">03.02 / <span data-l10n="painting.type" data-field="sectors.beyond-research.bodies.painting.type">Color</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="painting.0.title">Coming soon</h4>
-                    <p data-l10n="painting.0.text">A space for paintings. Nothing has been published here yet.</p>
+                    <h4 data-l10n="painting.0.title" data-field="sectors.beyond-research.bodies.painting.cards.0.title">Coming soon</h4>
+                    <p data-l10n="painting.0.text" data-field="sectors.beyond-research.bodies.painting.cards.0.text">A space for paintings. Nothing has been published here yet.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="photography">
-            <a class="marker body-marker" data-marker="photography" href="/beyond-research/#photography" data-destination="beyond-research/photography" aria-label="Photography" data-l10n-label="photography.name">
-              <span class="marker-name" data-l10n="photography.short">Photography</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="photography.index">03.03 / Light</span>
+            <a class="marker body-marker" data-marker="photography" href="/beyond-research/#photography" data-destination="beyond-research/photography" aria-label="Photography" data-l10n-label="photography.name" data-field-aria-label="sectors.beyond-research.bodies.photography.name">
+              <span class="marker-name" data-l10n="photography.short" data-field="sectors.beyond-research.bodies.photography.name">Photography</span>
+              <span class="marker-code" aria-hidden="true">03.03 / <span data-l10n="photography.type" data-field="sectors.beyond-research.bodies.photography.type">Light</span></span>
             </a>
             <article class="body-detail" id="photography" tabindex="-1" aria-labelledby="title-photography">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-photography" data-l10n="photography.name">Photography</h3>
+                <h3 class="hero-title" id="title-photography" data-l10n="photography.name" data-field="sectors.beyond-research.bodies.photography.name">Photography</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="photography.index">03.03 / Light</p>
+                  <p class="detail-id">03.03 / <span data-l10n="photography.type" data-field="sectors.beyond-research.bodies.photography.type">Light</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="photography.0.title">Coming soon</h4>
-                    <p data-l10n="photography.0.text">A space for photography. Nothing has been published here yet.</p>
+                    <h4 data-l10n="photography.0.title" data-field="sectors.beyond-research.bodies.photography.cards.0.title">Coming soon</h4>
+                    <p data-l10n="photography.0.text" data-field="sectors.beyond-research.bodies.photography.cards.0.text">A space for photography. Nothing has been published here yet.</p>
                   </section>
                 </div>
               </div>
@@ -386,69 +386,69 @@
         </ol>
       </section>
       <section class="atlas-sector" id="agent-lab" aria-labelledby="heading-agent-lab">
-        <h2 class="fallback-heading" id="heading-agent-lab" data-l10n="agent-lab.name">Agent Lab</h2>
-        <ol class="body-list" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list">
+        <h2 class="fallback-heading" id="heading-agent-lab" data-l10n="agent-lab.name" data-field="sectors.agent-lab.name">Agent Lab</h2>
+        <ol class="body-list" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list" data-field-aria-label="sectors.agent-lab.listLabel">
           <li data-object="skill-hub">
-            <a class="marker body-marker" data-marker="skill-hub" href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name">
-              <span class="marker-name" data-l10n="skill-hub.short">Skill Hub</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="skill-hub.index">04.01 / Skills</span>
+            <a class="marker body-marker" data-marker="skill-hub" href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name" data-field-aria-label="sectors.agent-lab.bodies.skill-hub.name">
+              <span class="marker-name" data-l10n="skill-hub.short" data-field="sectors.agent-lab.bodies.skill-hub.name">Skill Hub</span>
+              <span class="marker-code" aria-hidden="true">04.01 / <span data-l10n="skill-hub.type" data-field="sectors.agent-lab.bodies.skill-hub.type">Skills</span></span>
             </a>
             <article class="body-detail" id="skill-hub" tabindex="-1" aria-labelledby="title-skill-hub">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-skill-hub" data-l10n="skill-hub.name">Skill Hub</h3>
+                <h3 class="hero-title" id="title-skill-hub" data-l10n="skill-hub.name" data-field="sectors.agent-lab.bodies.skill-hub.name">Skill Hub</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="skill-hub.index">04.01 / Skills</p>
+                  <p class="detail-id">04.01 / <span data-l10n="skill-hub.type" data-field="sectors.agent-lab.bodies.skill-hub.type">Skills</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="skill-hub.0.title">Coming soon</h4>
-                    <p data-l10n="skill-hub.0.text">This space is for reusable skills, tools, and prompts for agents built with large language models. Nothing has been published here yet.</p>
+                    <h4 data-l10n="skill-hub.0.title" data-field="sectors.agent-lab.bodies.skill-hub.cards.0.title">Coming soon</h4>
+                    <p data-l10n="skill-hub.0.text" data-field="sectors.agent-lab.bodies.skill-hub.cards.0.text">This space is for reusable skills, tools, and prompts for agents built with large language models. Nothing has been published here yet.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="agent-workflows">
-            <a class="marker body-marker" data-marker="agent-workflows" href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name">
-              <span class="marker-name" data-l10n="agent-workflows.short">Agent Workflows</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="agent-workflows.index">04.02 / Orchestration</span>
+            <a class="marker body-marker" data-marker="agent-workflows" href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name" data-field-aria-label="sectors.agent-lab.bodies.agent-workflows.name">
+              <span class="marker-name" data-l10n="agent-workflows.short" data-field="sectors.agent-lab.bodies.agent-workflows.name">Agent Workflows</span>
+              <span class="marker-code" aria-hidden="true">04.02 / <span data-l10n="agent-workflows.type" data-field="sectors.agent-lab.bodies.agent-workflows.type">Orchestration</span></span>
             </a>
             <article class="body-detail" id="agent-workflows" tabindex="-1" aria-labelledby="title-agent-workflows">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-agent-workflows" data-l10n="agent-workflows.name">Agent Workflows</h3>
+                <h3 class="hero-title" id="title-agent-workflows" data-l10n="agent-workflows.name" data-field="sectors.agent-lab.bodies.agent-workflows.name">Agent Workflows</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="agent-workflows.index">04.02 / Orchestration</p>
+                  <p class="detail-id">04.02 / <span data-l10n="agent-workflows.type" data-field="sectors.agent-lab.bodies.agent-workflows.type">Orchestration</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="agent-workflows.0.title">Coming soon</h4>
-                    <p data-l10n="agent-workflows.0.text">A place for experiments in multi-agent orchestration and automation: how agents divide work, hand it off, and bring the results together.</p>
+                    <h4 data-l10n="agent-workflows.0.title" data-field="sectors.agent-lab.bodies.agent-workflows.cards.0.title">Coming soon</h4>
+                    <p data-l10n="agent-workflows.0.text" data-field="sectors.agent-lab.bodies.agent-workflows.cards.0.text">A place for experiments in multi-agent orchestration and automation: how agents divide work, hand it off, and bring the results together.</p>
                   </section>
                 </div>
               </div>
             </article>
           </li>
           <li data-object="model-notes">
-            <a class="marker body-marker" data-marker="model-notes" href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name">
-              <span class="marker-name" data-l10n="model-notes.short">Model Notes</span>
-              <span class="marker-code" aria-hidden="true" data-l10n="model-notes.index">04.03 / Reading</span>
+            <a class="marker body-marker" data-marker="model-notes" href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name" data-field-aria-label="sectors.agent-lab.bodies.model-notes.name">
+              <span class="marker-name" data-l10n="model-notes.short" data-field="sectors.agent-lab.bodies.model-notes.name">Model Notes</span>
+              <span class="marker-code" aria-hidden="true">04.03 / <span data-l10n="model-notes.type" data-field="sectors.agent-lab.bodies.model-notes.type">Reading</span></span>
             </a>
             <article class="body-detail" id="model-notes" tabindex="-1" aria-labelledby="title-model-notes">
               <div class="planet-title">
-                <h3 class="hero-title" id="title-model-notes" data-l10n="model-notes.name">Model Notes</h3>
+                <h3 class="hero-title" id="title-model-notes" data-l10n="model-notes.name" data-field="sectors.agent-lab.bodies.model-notes.name">Model Notes</h3>
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" data-l10n="model-notes.index">04.03 / Reading</p>
+                  <p class="detail-id">04.03 / <span data-l10n="model-notes.type" data-field="sectors.agent-lab.bodies.model-notes.type">Reading</span></p>
                 </header>
-                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents" data-field-aria-label="ui.contents">
                   <section class="body-card">
-                    <h4 data-l10n="model-notes.0.title">Coming soon</h4>
-                    <p data-l10n="model-notes.0.text">Reading notes on large language models and world models will go here, along with questions worth revisiting.</p>
+                    <h4 data-l10n="model-notes.0.title" data-field="sectors.agent-lab.bodies.model-notes.cards.0.title">Coming soon</h4>
+                    <p data-l10n="model-notes.0.text" data-field="sectors.agent-lab.bodies.model-notes.cards.0.text">Reading notes on large language models and world models will go here, along with questions worth revisiting.</p>
                   </section>
                 </div>
               </div>
@@ -458,13 +458,13 @@
       </section>
   </main>
   <footer class="shell site-footer">
-    <a class="draw-link" href="/assets/world/credits.html" data-credits><span class="link-text" data-l10n="credits">Globe credits</span></a>
+    <a class="draw-link" href="/assets/world/credits.html" data-credits><span class="link-text" data-l10n="credits" data-field="ui.credits">Globe credits</span></a>
     <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
-      <span class="map-icon" aria-hidden="true"></span><span class="map-label" data-l10n="starMap">Star map</span>
+      <span class="map-icon" aria-hidden="true"></span><span class="map-label" data-l10n="starMap" data-field="ui.starMap">Star map</span>
     </button>
-    <p id="view-instructions" hidden aria-hidden="true"></p>
-    <button type="button" class="intro-skip" hidden><span data-l10n="introSkip">Skip intro</span> <span aria-hidden="true">↗</span></button>
-    <button type="button" class="motion-toggle" aria-label="Pause rotation" data-l10n-label="pause" title="Pause rotation" hidden>
+    <p id="view-instructions" hidden aria-hidden="true"><span></span><span hidden> · </span><span hidden></span></p>
+    <button type="button" class="intro-skip" hidden><span data-l10n="introSkip" data-field="ui.introSkip">Skip intro</span> <span aria-hidden="true">↗</span></button>
+    <button type="button" class="motion-toggle" aria-label="Pause rotation" data-l10n-label="pause" data-field-aria-label="ui.pause" title="Pause rotation" hidden>
       <span class="motion-icon" aria-hidden="true"></span>
     </button>
   </footer>

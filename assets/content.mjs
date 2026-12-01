@@ -255,8 +255,9 @@ export const bodyNumber = (sector, index) => `${sector.number}.0${index + 1}`;
 
 export function pageMetadata(lang, sector, body) {
   return {
-    title: `${(body?.name ?? sector?.name ?? ui.world)[lang]} — ${name[lang]}`,
-    description: body?.cards[0]?.text[lang] || (sector?.description ?? ui.homeDescription)[lang],
+    title: (body ? body.pageTitle : sector ? sector.pageTitle : ui.pageTitle)?.[lang] ||
+      `${(body?.name ?? sector?.name ?? ui.world)[lang]} — ${name[lang]}`,
+    description: body?.description?.[lang] || body?.cards[0]?.text[lang] || (sector?.description ?? ui.homeDescription)[lang],
   };
 }
 
@@ -267,14 +268,15 @@ export function pageCopy(lang) {
   for (const sector of sectors) {
     const sectorKey = sector.id;
     copy[`${sectorKey}.name`] = sector.name[lang];
-    copy[`${sectorKey}.index`] = `${sector.number} / ${sector.field[lang]}`;
-    copy[`${sectorKey}.summary`] = `${copy.bodies} · ${sector.summary[lang]}`;
-    copy[`${sectorKey}.list`] = lang === "zh" ? `${sector.name.zh}星系的天体` : `${sector.name.en} bodies`;
-    sector.bodies.forEach((body, index) => {
+    copy[`${sectorKey}.field`] = sector.field[lang];
+    copy[`${sectorKey}.summary`] = sector.summary[lang];
+    copy[`${sectorKey}.list`] = sector.listLabel?.[lang] ||
+      (lang === "zh" ? `${sector.name.zh}星系的天体` : `${sector.name.en} bodies`);
+    sector.bodies.forEach(body => {
       const { id, period } = body;
       copy[`${id}.name`] = body.name[lang];
       copy[`${id}.short`] = (body.short ?? body.name)[lang];
-      copy[`${id}.index`] = `${bodyNumber(sector, index)} / ${body.type[lang]}`;
+      copy[`${id}.type`] = body.type[lang];
       if (body.meta) copy[`${id}.meta`] = body.meta[lang];
       if (period) {
         copy[`${id}.start`] = month(period.start);
@@ -284,6 +286,7 @@ export function pageCopy(lang) {
       body.cards.forEach((card, i) => {
         copy[`${id}.${i}.title`] = card.title[lang];
         copy[`${id}.${i}.text`] = card.text[lang];
+        copy[`${id}.${i}.linkLabel`] = card.linkLabel?.[lang] || copy.project;
       });
     });
   }

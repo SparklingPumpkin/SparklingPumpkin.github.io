@@ -1,6 +1,6 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
-import { sectors } from "./content.mjs?v=3";
+import { sectors } from "./content.mjs?v=4";
 import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=10";
 import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=3";
 import { advanceBrush, brushState } from "./dotted-globe.js";

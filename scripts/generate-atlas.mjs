@@ -1,17 +1,33 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { profiles, sectors, destination, pageCopy, pageMetadata } from "../assets/content.mjs";
+import { profiles, sectors, ui, bodyNumber, destination, pageCopy, pageMetadata } from "../assets/content.mjs";
 
 const escape = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const staticDestination = (sector, body, lang) => `${lang === "zh" ? "/zh" : ""}${destination(sector)}${body ? `#${body.id}` : ""}`;
 const creditsPath = lang => lang === "zh" ? "/zh/credits/" : "/assets/world/credits.html";
 const site = "https://sparklingpumpkin.github.io";
+const fields = { name: "name", ...Object.fromEntries(Object.keys(ui).map(key => [key, `ui.${key}`])) };
+for (const sector of sectors) {
+  const path = `sectors.${sector.id}`;
+  for (const key of ["name", "summary", "field"]) fields[`${sector.id}.${key}`] = `${path}.${key}`;
+  fields[`${sector.id}.list`] = `${path}.listLabel`;
+  for (const body of sector.bodies) {
+    const bodyPath = `${path}.bodies.${body.id}`;
+    for (const key of ["name", "type", "meta"]) fields[`${body.id}.${key}`] = `${bodyPath}.${key}`;
+    fields[`${body.id}.short`] = `${bodyPath}.${body.short ? "short" : "name"}`;
+    for (const key of ["start", "end", "status"]) fields[`${body.id}.${key}`] = `${bodyPath}.period.${key}`;
+    body.cards.forEach((_, i) => {
+      for (const key of ["title", "text", "linkLabel"]) fields[`${body.id}.${i}.${key}`] = `${bodyPath}.cards.${i}.${key}`;
+    });
+  }
+}
+const field = key => `data-field="${fields[key]}"`;
 
 function documentFor(sector, lang) {
   const copy = pageCopy(lang);
   const { title, description } = pageMetadata(lang, sector);
   const value = key => escape(copy[key]);
-  const text = key => `data-l10n="${key}"`;
-  const label = key => `aria-label="${value(key)}" data-l10n-label="${key}"`;
+  const text = key => `data-l10n="${key}" ${field(key)}`;
+  const label = key => `aria-label="${value(key)}" data-l10n-label="${key}" data-field-aria-label="${fields[key]}"`;
   const span = key => `<span ${text(key)}>${value(key)}</span>`;
   const routeLink = (target, body) => `href="${staticDestination(target, body, lang)}" data-destination="${target?.id ?? "home"}${body ? `/${body.id}` : ""}"`;
   const headingKey = sector ? `${sector.id}.name` : "world";
@@ -22,18 +38,19 @@ function documentFor(sector, lang) {
           <span class="galaxy-size" aria-hidden="true"></span>
           <a class="galaxy-label" data-marker="${item.id}" ${routeLink(item)}>
             <span class="label-text" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</span>
-            <span class="galaxy-index" ${text(`${item.id}.index`)}>${value(`${item.id}.index`)}</span>
+            <span class="galaxy-index">${item.number} / ${span(`${item.id}.field`)}</span>
           </a>
         </div>`).join("\n");
   const sections = sectors.map(item => `      <section class="atlas-sector" id="${item.id}" aria-labelledby="heading-${item.id}">
         <h2 class="fallback-heading" id="heading-${item.id}" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</h2>
         <ol class="body-list" ${label(`${item.id}.list`)}>
-${item.bodies.map(body => {
+${item.bodies.map((body, index) => {
     const { id, cards, period, meta } = body;
+    const code = `${bodyNumber(item, index)} / ${span(`${id}.type`)}`;
     return `          <li data-object="${id}">
             <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}>
               <span class="marker-name" ${text(`${id}.short`)}>${value(`${id}.short`)}</span>
-              <span class="marker-code" aria-hidden="true" ${text(`${id}.index`)}>${value(`${id}.index`)}</span>
+              <span class="marker-code" aria-hidden="true">${code}</span>
             </a>
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
               <div class="planet-title">
@@ -41,13 +58,13 @@ ${item.bodies.map(body => {
               </div>
               <div class="body-panel">
                 <header class="body-notes">
-                  <p class="detail-id" ${text(`${id}.index`)}>${value(`${id}.index`)}</p>
+                  <p class="detail-id">${code}</p>
 ${period || meta ? `                  <p class="body-meta">${period ? periodLabel(id, period) : span(`${id}.meta`)}</p>\n` : ""}                </header>
                 <div class="body-cards" role="region" ${label("contents")}>
 ${cards.map(({ link }, i) => `                  <section class="body-card">
                     <h4 ${text(`${id}.${i}.title`)}>${value(`${id}.${i}.title`)}</h4>
                     <p ${text(`${id}.${i}.text`)}>${value(`${id}.${i}.text`)}</p>
-${link ? `                    <a class="project-link" href="${escape(link)}">${span("project")} <span aria-hidden="true">↗</span></a>\n` : ""}                  </section>`).join("\n")}
+${link ? `                    <a class="project-link" href="${escape(link)}">${span(`${id}.${i}.linkLabel`)} <span aria-hidden="true">↗</span></a>\n` : ""}                  </section>`).join("\n")}
                 </div>
               </div>
             </article>
@@ -63,7 +80,7 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070d">
-  <meta name="description" content="${escape(description)}">
+  <meta name="description" content="${escape(description)}" data-field="${sector ? `sectors.${sector.id}.description` : "ui.homeDescription"}">
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:type" content="website">
@@ -76,10 +93,10 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=10">
+  <link rel="stylesheet" href="/assets/atlas.css?v=11">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=15" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <title>${escape(title)}</title>
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=16" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>
   <a class="skip" href="#main" ${text("skip")}>${value("skip")}</a>
@@ -92,7 +109,7 @@ ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading
     </div>
     <div class="header-links">
       <nav class="profiles" ${label("profiles")}>
-${profiles.map(([label, url]) => `        <a class="draw-link" href="${escape(url)}"><span class="link-text">${escape(label)}</span> <span aria-hidden="true">↗</span></a>`).join("\n")}
+${profiles.map(([label, url], i) => `        <a class="draw-link" href="${escape(url)}"><span class="link-text" data-field="profiles.${i}.label">${escape(label)}</span> <span aria-hidden="true">↗</span></a>`).join("\n")}
       </nav>
       <nav class="language-switch" ${label("language")}>
         <a href="${staticDestination(sector, null, "en")}" hreflang="en" data-language="en" ${label("toEnglish")}${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
@@ -115,7 +132,7 @@ ${sectorLinks}
     <div class="atlas-heading">
       <p class="eyebrow"><span aria-hidden="true"></span>${span("portfolio")}</p>
       <h1${sector ? "" : ' class="hero-title"'} id="view-title" tabindex="-1" ${text(headingKey)}>${value(headingKey)}</h1>
-      <p class="view-description" id="view-description" ${text(summaryKey)}>${value(summaryKey)}</p>
+      <p class="view-description" id="view-description">${sector ? `${span("bodies")} · ` : ""}${span(summaryKey)}</p>
     </div>
     <p id="navigation-status" class="visually-hidden" role="status"></p>
     <a class="landmark" data-marker="earth" hidden ${routeLink(null)} ${label("returnEarth")} ${text("earth")}>${value("earth")}</a>
@@ -142,7 +159,7 @@ ${sections}
     <button class="star-map-toggle" type="button" aria-controls="star-map" aria-expanded="false" hidden>
       <span class="map-icon" aria-hidden="true"></span><span class="map-label" ${text("starMap")}>${value("starMap")}</span>
     </button>
-    <p id="view-instructions" hidden aria-hidden="true"></p>
+    <p id="view-instructions" hidden aria-hidden="true"><span></span><span hidden> · </span><span hidden></span></p>
     <button type="button" class="intro-skip" hidden>${span("introSkip")} <span aria-hidden="true">↗</span></button>
     <button type="button" class="motion-toggle" ${label("pause")} title="${value("pause")}" hidden>
       <span class="motion-icon" aria-hidden="true"></span>
@@ -155,6 +172,7 @@ ${sections}
 
 function creditsFor(lang) {
   const copy = pageCopy(lang);
+  const span = key => `<span ${field(key)}>${escape(copy[key])}</span>`;
   return `<!doctype html>
 <!-- Generated by npm run generate from assets/content.mjs. -->
 <html lang="${lang === "zh" ? "zh-CN" : "en"}">
@@ -167,9 +185,9 @@ function creditsFor(lang) {
 </head>
 <body>
   <main class="shell credits">
-    <h1>${escape(copy.credits)}</h1>
-    <p>${escape(copy.creditsBefore)}<a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">${escape(copy.creditsLink)}</a>${escape(copy.creditsAfter)}</p>
-    <p><a href="${staticDestination(null, null, lang)}">${escape(copy.creditsReturn)}</a></p>
+    <h1 ${field("credits")}>${escape(copy.credits)}</h1>
+    <p>${span("creditsBefore")}<a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">${span("creditsLink")}</a>${span("creditsAfter")}</p>
+    <p><a href="${staticDestination(null, null, lang)}">${span("creditsReturn")}</a></p>
   </main>
 </body>
 </html>
