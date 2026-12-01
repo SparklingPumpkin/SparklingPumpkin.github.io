@@ -51,18 +51,18 @@ ${item.bodies.map((body, index) => {
     const code = `${bodyNumber(item, index)} / ${span(`${id}.type`)}`;
     const venueText = venue ? `${span(`${id}.venue.name`)} ${span(`${id}.venue.year`)}` : "";
     const accepted = venue?.status === "accepted";
-    const badgeHidden = accepted ? "" : " hidden";
+    const namesVenue = Boolean(meta && `${meta.en} ${meta.zh}`.includes(venue?.name ?? "\u0000"));
     const notes = period ? periodLabel(id, period) :
-      [meta && span(`${id}.meta`), venue && `<span lang="en">${venueText}</span>`].filter(Boolean).join(" · ");
+      [meta && span(`${id}.meta`), venue && !namesVenue && `<span lang="en">${venueText}</span>`].filter(Boolean).join(" · ");
     return `          <li data-object="${id}">
-            <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}${accepted ? ` aria-describedby="venue-${id}"` : ""}>
+            <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}${venue ? ` aria-describedby="venue-${id}"` : ""}>
               <span class="marker-name" ${text(`${id}.short`)}>${value(`${id}.short`)}</span>
-${venue ? `              <span class="marker-venue venue-mark" id="venue-${id}" lang="en"${badgeHidden}>${venueText}</span>\n` : ""}              <span class="marker-code" aria-hidden="true">${code}</span>
-            </a>
+              <span class="marker-code" aria-hidden="true">${code}</span>
+${venue ? `              <span class="marker-venue venue-tag" id="venue-${id}" lang="en" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></span>\n` : ""}            </a>
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
               <div class="planet-title">
                 <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
-${venue ? `                <p class="planet-venue venue-mark" lang="en" aria-hidden="true"${badgeHidden}>${venueText}</p>\n` : ""}              </div>
+${venue ? `                <p class="planet-venue venue-tag" lang="en" aria-hidden="true" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></p>\n` : ""}              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id">${code}</p>
@@ -102,9 +102,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=13">
+  <link rel="stylesheet" href="/assets/atlas.css?v=14">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=18" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>

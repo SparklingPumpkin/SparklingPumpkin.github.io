@@ -117,13 +117,19 @@ function paint() {
     if (badge.textContent !== mark) badge.textContent = mark;
   }
   for (const markerVenue of document.querySelectorAll(".marker-venue")) {
-    const path = markerVenue.firstElementChild.dataset.field.replace(/\.name$/, ".status");
-    const accepted = fields.get(path).value === "accepted";
+    const nameField = markerVenue.querySelector("[data-field$='.venue.name']");
+    const statusField = fields.get(nameField.dataset.field.replace(/\.name$/, ".status"));
+    const submitted = statusField.value === "submitted";
     const marker = markerVenue.closest(".body-marker");
     const planetVenue = marker.parentElement.querySelector(".planet-venue");
-    markerVenue.hidden = planetVenue.hidden = !accepted;
-    if (accepted) marker.setAttribute("aria-describedby", markerVenue.id);
-    else marker.removeAttribute("aria-describedby");
+    for (const tag of [markerVenue, planetVenue]) {
+      tag.dataset.venueStatus = submitted ? "submitted" : "accepted";
+      const label = tag.querySelector(".venue-status");
+      const key = submitted ? "underReview" : "accepted";
+      const text = fields.get(`ui.${key}`)?.value[side()] ?? "";
+      if (label.textContent !== text) label.textContent = text;
+      label.classList.toggle("visually-hidden", !submitted);
+    }
     planetVenue.removeAttribute("aria-hidden");
   }
 }

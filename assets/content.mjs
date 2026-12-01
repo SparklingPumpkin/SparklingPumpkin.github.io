@@ -41,6 +41,8 @@ export const ui = {
   bodies: { en: "3 bodies", zh: "3 颗天体" },
   contents: { en: "Field notes", zh: "详情" },
   project: { en: "Project page", zh: "项目主页" },
+  accepted: { en: "Accepted", zh: "已录用" },
+  underReview: { en: "Under review", zh: "投递中" },
 };
 
 export const sectors = [
@@ -100,6 +102,7 @@ export const sectors = [
         short: { en: "Feed-forward 4DGS & Driving Sim", zh: "前馈 4DGS 与驾驶仿真" },
         type: { en: "Simulation", zh: "仿真" },
         meta: { en: "Submitted to CVPR 2027", zh: "已投稿 CVPR 2027" },
+        venue: { name: "CVPR", year: "2027", status: "submitted" },
         cards: [
           {
             title: { en: "Feed-forward 4DGS reconstruction", zh: "4DGS 前馈重建" },
@@ -285,6 +288,7 @@ export function pageCopy(lang) {
       if (venue) {
         copy[`${id}.venue.name`] = venue.name;
         copy[`${id}.venue.year`] = venue.year;
+        copy[`${id}.venue.status`] = (venue.status === "submitted" ? ui.underReview : ui.accepted)[lang];
       }
       if (period) {
         copy[`${id}.start`] = month(period.start);

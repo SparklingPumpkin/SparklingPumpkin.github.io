@@ -16,7 +16,7 @@ Run `npm run edit` (or `node _editor/server.mjs` without npm), then open **http:
 
 Use the star-map dots, arrow keys, or the 3D objects to navigate. In a body's card stack, drag a card's handle (or focus it and use Up/Down) to reorder, use **×** to delete, and **+ Add card** to insert. Above the cards, use **+ Add link** or click a link button to edit its label in the current language and its shared URL; **×** next to the button removes the link. The toolbar's **Open hidden text** panel has the metadata and accessibility copy in both languages.
 
-For papers with a structured venue, click the venue name or year on the planet or in its notes to edit it in both languages. Change the status in **Open hidden text → Research**; only accepted venues get a mark on the planet and its galaxy label.
+For papers with a structured venue, click the venue name or year on the tag above the planet or in its notes to edit it in both languages. Change the status in **Open hidden text → Research**. Every venue floats a small glass tag above its planet and above its galaxy-view label: accepted papers get a glowing accent dot and a soft accent glow, while submitted ones get a hollow ring and a dimmer “Under review” (投递中) label.
 
 **Save** writes `assets/content.mjs`, rebuilds the static pages, and reloads the same route, focus and language. **Discard** restores the last saved copy. The editor is loopback-only, is excluded from GitHub Pages, and never commits or pushes.
 

@@ -116,7 +116,10 @@ test("in-place editing saves body links, cards, venues and hidden copy on the sa
   await hidden.locator(`[data-hidden-field="${hiddenPath}.en"]`).fill("A custom search description.");
   const statusPath = "sectors.research.bodies.surface.venue.status";
   await hidden.locator(`[data-hidden-field="${statusPath}"]`).selectOption("submitted");
-  assert.equal(await page.locator("#surface .planet-venue").getAttribute("hidden"), "");
+  const surfaceTag = page.locator("#surface .planet-venue");
+  assert.equal(await surfaceTag.getAttribute("hidden"), null);
+  assert.equal(await surfaceTag.getAttribute("data-venue-status"), "submitted");
+  assert.match(await surfaceTag.textContent(), /AAAI 2027 (Under review|投递中)$/);
   assert.match(await hidden.locator(`[data-edit-badge="${hiddenPath}"]`).textContent(), /pending/);
   await capture(page, "05-hidden-text-panel");
 
@@ -193,7 +196,8 @@ test("in-place editing saves body links, cards, venues and hidden copy on the sa
 
   await page.keyboard.press("ArrowRight");
   await page.locator('html[data-focus="surface"]').waitFor({ state: "attached" });
-  assert.equal(await page.locator("#surface .planet-venue").isVisible(), false);
+  assert.equal(await page.locator("#surface .planet-venue").isVisible(), true);
+  assert.match(await page.locator("#surface .planet-venue").textContent(), /AAAI 2027 (Under review|投递中)/);
   assert.match(await page.locator("#surface .body-meta").textContent(), /AAAI 2027$/);
   assert.ok(new URL(page.url()).searchParams.has("edit"));
   await page.keyboard.press("Escape");

@@ -110,64 +110,104 @@ test("the Earth and body titles are centered on their planets in uppercase mono 
   }
 });
 
-test("accepted venues appear on the planets and their galaxy labels in both languages", async t => {
+test("venue tags float above their planets, weighted for accepted and submitted papers", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
-  const venues = [["msr-3d", "NeurIPS 2026"], ["surface", "AAAI 2027"]];
-  for (const [width, height] of [[1440, 900], [393, 852], [320, 568]]) {
+  const venues = [
+    ["msr-3d", "NeurIPS 2026", "accepted", { en: "Accepted", zh: "已录用" }],
+    ["surface", "AAAI 2027", "accepted", { en: "Accepted", zh: "已录用" }],
+    ["simulation", "CVPR 2027", "submitted", { en: "Under review", zh: "投递中" }],
+  ];
+  const flat = async locator => (await locator.textContent()).replace(/\s+/g, " ").trim();
+  const measure = (locator, id) => locator.evaluate((tag, id) => {
+    const { x, y, r } = testAtlas.project(id);
+    const box = tag.getBoundingClientRect();
+    const style = getComputedStyle(tag);
+    const rect = element => element.getBoundingClientRect();
+    const hits = other => {
+      const other_box = rect(other);
+      return other_box.width > 0 && other_box.height > 0 && box.left < other_box.right - .5 &&
+        box.right > other_box.left + .5 && box.top < other_box.bottom - .5 && box.bottom > other_box.top + .5;
+    };
+    const neighbours = [...document.querySelectorAll(".body-marker")].filter(marker => !marker.closest(`#${id}`) &&
+      rect(marker).height && getComputedStyle(marker).visibility !== "hidden");
+    const status = tag.querySelector(".venue-status");
+    return {
+      center: box.left + box.width / 2, x, limb: y - r, gap: y - r - box.bottom,
+      top: box.top, headerBottom: rect(document.querySelector(".site-header")).bottom,
+      collides: [document.querySelector(".site-header"), document.querySelector(`#${id} .hero-title`),
+        document.querySelector(`#${id} .body-panel`), document.querySelector(".site-footer"), ...neighbours].some(hits),
+      font: style.fontFamily, transform: style.textTransform, fontStyle: style.fontStyle,
+      animation: style.animationName, statusWidth: status ? rect(status).width : 0,
+    };
+  }, id);
+
+  for (const [width, height] of [[1440, 900], [1024, 768], [393, 852], [320, 568]]) {
     await page.setViewportSize({ width, height });
-    for (const [id, venue] of venues) {
+    for (const [id, venue, status, labels] of venues) {
       await load(page, `/research/?focus=${id}&lang=en`, "body", "research", id);
-      const badge = page.locator(`#${id} .planet-venue`);
-      for (const [lang, author] of [["en", "author"], ["zh-CN", "作者"]]) {
-        if (lang === "zh-CN") await page.getByRole("link", { name: "Switch to Chinese" }).click();
-        assert.equal(await page.locator("html").getAttribute("lang"), lang);
+      for (const [lang, label] of Object.entries(labels)) {
+        if (lang === "zh") await page.getByRole("link", { name: "Switch to Chinese" }).click();
+        assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
         await page.evaluate(() => document.fonts.ready);
         await rendered(page);
-        assert.equal(await badge.textContent(), venue);
-        assert.match(await page.locator(`#${id} .body-meta`).textContent(), new RegExp(`${author} · ${venue}$`));
-        const { inside, below, larger, font } = await badge.evaluate((element, id) => {
-          const { x, y, r } = testAtlas.project(id);
-          const title = element.previousElementSibling.getBoundingClientRect();
-          return {
-            inside: [...element.children].every(child => {
-              const { left, right, top, bottom } = child.getBoundingClientRect();
-              return Math.hypot(Math.max(Math.abs(x - left), Math.abs(x - right)),
-                Math.max(Math.abs(y - top), Math.abs(y - bottom))) < r;
-            }),
-            below: element.getBoundingClientRect().top > title.bottom,
-            larger: parseFloat(getComputedStyle(element).fontSize) >
-              parseFloat(getComputedStyle(document.querySelector(`#${id} .body-meta`)).fontSize),
-            font: getComputedStyle(element).fontFamily,
-          };
-        }, id);
-        assert.match(font, /^"Instrument Serif"/);
-        assert.ok(inside && below && larger, `${width}x${height} ${lang}: ${venue} sits below the title and inside the planet`);
+        const tag = page.locator(`#${id} .planet-venue`);
+        const where = `${width}x${height} ${lang} ${venue}`;
+        assert.equal(await flat(tag), `${venue} ${label}`);
+        assert.equal(await tag.getAttribute("data-venue-status"), status);
+        const box = await measure(tag, id);
+        assert.ok(Math.abs(box.center - box.x) < 2, `${where}: tag is centred on the planet`);
+        assert.ok(box.gap > (width >= 1024 ? 10 : 2), `${where}: tag floats ${box.gap.toFixed(1)}px above the planet limb`);
+        assert.ok(box.top >= box.headerBottom - .5, `${where}: tag clears the header`);
+        assert.equal(box.collides, false, `${where}: tag does not collide with the title, cards, header or neighbours`);
+        assert.match(box.font, /^"JetBrains Mono"/);
+        assert.doesNotMatch(box.font, /Instrument Serif/);
+        assert.equal(box.transform, "uppercase");
+        assert.equal(box.fontStyle, "normal");
+        assert.equal(box.animation, "none", `${where}: reduced motion keeps the tag still`);
+        assert.equal(box.statusWidth > 2, status === "submitted", `${where}: only submitted papers show a visible status label`);
+        const meta = await page.locator(`#${id} .body-meta`).textContent();
+        if (status === "submitted") assert.equal(meta, lang === "zh" ? "已投稿 CVPR 2027" : "Submitted to CVPR 2027");
+        else assert.match(meta, /· \S+ 20\d\d$/);
       }
     }
   }
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await load(page, "/research/?focus=surface&lang=en", "body", "research", "surface");
+  await rendered(page);
+  assert.equal(await page.locator("#surface .planet-venue").evaluate(tag => getComputedStyle(tag).animationName), "venue-float");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
   for (const lang of ["en", "zh"]) {
     await load(page, `/research/?lang=${lang}`, "galaxy", "research");
-    for (const [id, venue] of venues) {
+    for (const [id, venue, status, labels] of venues) {
       const marker = page.locator(`[data-marker="${id}"]`);
       const badge = marker.locator(".marker-venue");
       assert.ok(await badge.isVisible());
-      assert.equal(await badge.textContent(), venue);
+      assert.equal(await flat(badge), `${venue} ${labels[lang]}`);
       assert.equal(await marker.getAttribute("aria-describedby"), await badge.getAttribute("id"));
+      const box = await badge.evaluate((element, id) => {
+        const { x, y, r } = testAtlas.project(id);
+        const { left, width, bottom } = element.getBoundingClientRect();
+        return { center: left + width / 2, x, gap: y - r - bottom, font: getComputedStyle(element).fontFamily };
+      }, id);
+      assert.ok(box.gap > 2, `${lang} ${venue}: the galaxy tag floats above the planet`);
+      assert.ok(Math.abs(box.center - box.x) < 2, `${lang} ${venue}: the galaxy tag is centred on the planet`);
+      assert.match(box.font, /^"JetBrains Mono"/);
     }
-    assert.equal(await page.locator('[data-marker="simulation"] .marker-venue:visible').count(), 0);
   }
-  await load(page, "/research/?focus=simulation&lang=en", "body", "research", "simulation");
-  assert.equal(await page.locator("#simulation .planet-venue:visible").count(), 0);
-  assert.equal(await page.locator("#simulation .body-meta").textContent(), "Submitted to CVPR 2027");
 
   const { page: fallback } = await open(t, { javaScriptEnabled: false });
   for (const path of ["/research/", "/zh/research/"]) {
     await fallback.goto(base + path);
     for (const [id, venue] of venues) {
-      assert.ok(await fallback.locator(`#${id} .planet-venue`).isVisible());
-      assert.match(await fallback.locator(`#${id} .body-meta`).textContent(), new RegExp(`${venue}$`));
+      const tag = fallback.locator(`#${id} .planet-venue`);
+      assert.ok(await tag.isVisible());
+      assert.ok((await flat(tag)).startsWith(venue));
     }
+    assert.match(await fallback.locator("#simulation .body-meta").textContent(), /CVPR 2027$/);
+    assert.match(await fallback.locator("#msr-3d .body-meta").textContent(), /NeurIPS 2026$/);
   }
 });
 

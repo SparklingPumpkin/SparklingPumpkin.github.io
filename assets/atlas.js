@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=6";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=7";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -28,6 +28,13 @@ const galaxySizes = galaxySlots.map(slot => slot.querySelector(".galaxy-size"));
 const sectorElements = [...document.querySelectorAll(".atlas-sector")];
 const markers = new Map([...main.querySelectorAll(".body-marker, .landmark")].map(link => [link.dataset.marker, link]));
 const heroTitles = new Map([...main.querySelectorAll(".body-detail")].map(article => [article.id, article.querySelector(".planet-title")]));
+const venueTags = [...main.querySelectorAll(".venue-tag")];
+const venueSizes = new Map();
+let headerBottom = 0;
+const venueObserver = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
+  for (const entry of entries) venueSizes.set(entry.target, entry.contentRect.height);
+}) : undefined;
+for (const tag of venueTags) venueObserver?.observe(tag);
 const languageControl = document.querySelector(".language-switch");
 const languages = [...document.querySelectorAll("[data-language]")];
 const routeLinks = [...document.querySelectorAll("[data-destination]")];
@@ -60,14 +67,15 @@ function box(element) {
 }
 
 function measureHome() {
-  const headerBottom = header.getBoundingClientRect().bottom;
+  const headerEdge = header.getBoundingClientRect().bottom;
+  headerBottom = headerEdge;
   const footerTop = Math.min(innerHeight - 40, footer.getBoundingClientRect().top);
-  const bodyStageBottom = Math.max(headerBottom + 48,
-    Math.min(footerTop - 114, headerBottom + Math.min(innerWidth * .66, innerHeight * .42)));
+  const bodyStageBottom = Math.max(headerEdge + 48,
+    Math.min(footerTop - 114, headerEdge + Math.min(innerWidth * .66, innerHeight * .42)));
   const bodySplit = Math.min(innerWidth * .554, innerWidth * .5 + 110);
   if (route.sector) {
-    main.style.setProperty("--home-top", `calc(${headerBottom}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
-    main.style.setProperty("--header-bottom", `${headerBottom}px`);
+    main.style.setProperty("--home-top", `calc(${headerEdge}px + ${compactLayout.matches ? ".5" : "1.125"}rem)`);
+    main.style.setProperty("--header-bottom", `${headerEdge}px`);
     main.style.setProperty("--footer-top", `${footerTop}px`);
     main.style.setProperty("--body-stage-bottom", `${bodyStageBottom}px`);
     main.style.setProperty("--body-split", `${bodySplit}px`);
@@ -76,11 +84,11 @@ function measureHome() {
     const marker = markers.get("simulation");
     const text = marker.querySelector(".marker-name");
     simulationLabel = { width: marker.offsetWidth, height: text.offsetHeight + 2 * text.offsetTop,
-      top: headerBottom, bottom: smallMap.matches ? bodyStageBottom : footerTop };
+      top: headerEdge, bottom: smallMap.matches ? bodyStageBottom : footerTop };
   } else simulationLabel = undefined;
   const title = box(homeTitle);
   return {
-    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop, bodyStageBottom, bodySplit,
+    earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom: headerEdge, footerTop, bodyStageBottom, bodySplit,
     title: [title.x, title.y, title.r * 1.4, Math.max(title.height * 1.5, 26)],
   };
 }
@@ -428,6 +436,23 @@ function placeTitle(project, id) {
   transformAt(title, point.x, point.y);
   const radius = `${point.r.toFixed(2)}px`;
   if (title.style.getPropertyValue("--hero-radius") !== radius) title.style.setProperty("--hero-radius", radius);
+  placeVenue(title.querySelector(".planet-venue"), point);
+}
+// The tag floats above the planet's top limb, lifted just far enough to clear the header.
+function venueGap(tag, point) {
+  const headroom = point.y - point.r - headerBottom;
+  const height = venueSizes.get(tag) ?? 26;
+  const preferred = Math.min(Math.max(point.r * .13, 9), 26);
+  const gap = Math.max(3, Math.min(preferred, headroom - height - 6));
+  const value = `${gap.toFixed(1)}px`;
+  if (tag.style.getPropertyValue("--venue-gap") !== value) tag.style.setProperty("--venue-gap", value);
+  return gap;
+}
+function placeVenue(tag, point) {
+  if (!tag) return;
+  const gap = venueGap(tag, point);
+  const rise = `${(point.r * 2 + 12 + gap).toFixed(1)}px`;
+  if (tag.style.getPropertyValue("--venue-rise") !== rise) tag.style.setProperty("--venue-rise", rise);
 }
 function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
   if (!hasFirstFrame) {
@@ -445,6 +470,7 @@ function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
       if (point.visible) {
         if (id === "simulation" && simulationLabel?.width) placeSimulationLabel(element, point, project, width);
         else transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
+        if (id !== "earth") placeVenue(element.querySelector(".marker-venue"), point);
       }
     }
   }
@@ -761,7 +787,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=17");
+    const { createUniverse } = await import("./atlas-scene.js?v=18");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
