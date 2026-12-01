@@ -21,7 +21,7 @@ const capture = async (page, name) => {
   if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: join(process.env.EDITOR_SCREENSHOTS, `${name}.png`) });
 };
 
-test("in-place editing saves bilingual body links, card operations and hidden copy on the same atlas route", async t => {
+test("in-place editing saves body links, cards, venues and hidden copy on the same atlas route", async t => {
   const root = await mkdtemp(join(tmpdir(), "atlas-editor-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await Promise.all(["assets", "scripts"].map(dir => cp(dir, join(root, dir), { recursive: true })));
@@ -49,6 +49,7 @@ test("in-place editing saves bilingual body links, card operations and hidden co
   const field = key => page.locator(`[data-field="${cardPath}.${key}"]`);
   const linkLabel = i => page.locator(`[data-field="${linkPath}.${i}.label"]`);
   const toolbar = page.getByLabel("Edit mode", { exact: true });
+  const venueYear = page.locator(`#msr-3d .planet-venue [data-field="${bodyPath}.venue.year"]`);
   const { cards: before, links: originalLinks } = sectors[0].bodies[0];
   assert.equal(await field("0.text").textContent(), before[0].text.zh);
   await field("0.text").hover();
@@ -98,11 +99,24 @@ test("in-place editing saves bilingual body links, card operations and hidden co
   assert.equal(await linkLabel(1).getAttribute("data-edit-mark"), "EN pending");
   await capture(page, "04-add-reorder-and-link");
 
+  await venueYear.click();
+  await venueYear.fill("20x6");
+  await venueYear.press("Enter");
+  assert.match(await toolbar.getByRole("status").textContent(), /four-digit venue year/);
+  assert.equal(await venueYear.textContent(), "2026");
+  await venueYear.click();
+  await venueYear.fill("2028");
+  await venueYear.press("Enter");
+  assert.match(await page.locator("#msr-3d .body-meta").textContent(), /NeurIPS 2028$/);
+
   await toolbar.getByRole("button", { name: "Open hidden text" }).click();
   const hidden = page.getByRole("region", { name: "Hidden text" });
   await hidden.locator('[data-group="research"] > summary').click();
   const hiddenPath = `${bodyPath}.description`;
   await hidden.locator(`[data-hidden-field="${hiddenPath}.en"]`).fill("A custom search description.");
+  const statusPath = "sectors.research.bodies.surface.venue.status";
+  await hidden.locator(`[data-hidden-field="${statusPath}"]`).selectOption("submitted");
+  assert.equal(await page.locator("#surface .planet-venue").getAttribute("hidden"), "");
   assert.match(await hidden.locator(`[data-edit-badge="${hiddenPath}"]`).textContent(), /pending/);
   await capture(page, "05-hidden-text-panel");
 
@@ -122,8 +136,12 @@ test("in-place editing saves bilingual body links, card operations and hidden co
   assert.deepEqual(body.cards[1], before[2]);
   assert.deepEqual(body.cards[2], { title: { en: "", zh: "新增卡片" }, text: { en: "", zh: "" } });
   assert.deepEqual(body.links, [...originalLinks, { label: { en: "", zh: "论文" }, url: "https://example.com/paper" }]);
+  assert.deepEqual(body.venue, { name: "NeurIPS", year: "2028", status: "accepted" });
+  assert.equal(saved[0].bodies[1].venue.status, "submitted");
   assert.equal(body.description.en, "A custom search description.");
   const logged = await history();
+  assert.ok(logged.changes.some(entry => entry.fieldPath === `${bodyPath}.venue.year` &&
+    entry.side === "shared" && entry.old === "2026" && entry.new === "2028"));
   const log = logged.changes.find(entry => entry.fieldPath === `${cardPath}.0.text` && entry.side === "zh");
   assert.deepEqual(log, { fieldPath: `${cardPath}.0.text`, side: "zh", old: before[0].text.zh, new: changedText,
     timestamp: new Date(log.timestamp).toISOString(), needsEnglishUpdate: true });
@@ -136,6 +154,7 @@ test("in-place editing saves bilingual body links, card operations and hidden co
   await toolbar.getByRole("button", { name: "Close hidden text" }).click();
   await page.locator('[data-language="en"]').click();
   assert.equal(await field("0.text").textContent(), before[0].text.en);
+  assert.equal(await venueYear.textContent(), "2028");
   assert.equal(await linkLabel(1).textContent(), "论文", "Untranslated links keep an accessible label");
   await linkLabel(1).click();
   assert.equal(await url.inputValue(), "https://example.com/paper");
@@ -174,6 +193,8 @@ test("in-place editing saves bilingual body links, card operations and hidden co
 
   await page.keyboard.press("ArrowRight");
   await page.locator('html[data-focus="surface"]').waitFor({ state: "attached" });
+  assert.equal(await page.locator("#surface .planet-venue").isVisible(), false);
+  assert.match(await page.locator("#surface .body-meta").textContent(), /AAAI 2027$/);
   assert.ok(new URL(page.url()).searchParams.has("edit"));
   await page.keyboard.press("Escape");
   await page.locator('html[data-level="galaxy"]').waitFor({ state: "attached" });

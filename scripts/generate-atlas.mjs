@@ -15,6 +15,7 @@ for (const sector of sectors) {
     for (const key of ["name", "type", "meta"]) fields[`${body.id}.${key}`] = `${bodyPath}.${key}`;
     fields[`${body.id}.short`] = `${bodyPath}.${body.short ? "short" : "name"}`;
     for (const key of ["start", "end", "status"]) fields[`${body.id}.${key}`] = `${bodyPath}.period.${key}`;
+    for (const key of ["name", "year"]) fields[`${body.id}.venue.${key}`] = `${bodyPath}.venue.${key}`;
     body.cards.forEach((_, i) => {
       for (const key of ["title", "text"]) fields[`${body.id}.${i}.${key}`] = `${bodyPath}.cards.${i}.${key}`;
     });
@@ -46,21 +47,26 @@ function documentFor(sector, lang) {
         <h2 class="fallback-heading" id="heading-${item.id}" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</h2>
         <ol class="body-list" ${label(`${item.id}.list`)}>
 ${item.bodies.map((body, index) => {
-    const { id, cards, period, meta, links } = body;
+    const { id, cards, period, meta, links, venue } = body;
     const code = `${bodyNumber(item, index)} / ${span(`${id}.type`)}`;
+    const venueText = venue ? `${span(`${id}.venue.name`)} ${span(`${id}.venue.year`)}` : "";
+    const accepted = venue?.status === "accepted";
+    const badgeHidden = accepted ? "" : " hidden";
+    const notes = period ? periodLabel(id, period) :
+      [meta && span(`${id}.meta`), venue && `<span lang="en">${venueText}</span>`].filter(Boolean).join(" · ");
     return `          <li data-object="${id}">
-            <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}>
+            <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}${accepted ? ` aria-describedby="venue-${id}"` : ""}>
               <span class="marker-name" ${text(`${id}.short`)}>${value(`${id}.short`)}</span>
-              <span class="marker-code" aria-hidden="true">${code}</span>
+${venue ? `              <span class="marker-venue venue-mark" id="venue-${id}" lang="en"${badgeHidden}>${venueText}</span>\n` : ""}              <span class="marker-code" aria-hidden="true">${code}</span>
             </a>
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
               <div class="planet-title">
                 <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
-              </div>
+${venue ? `                <p class="planet-venue venue-mark" lang="en" aria-hidden="true"${badgeHidden}>${venueText}</p>\n` : ""}              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id">${code}</p>
-${period || meta ? `                  <p class="body-meta">${period ? periodLabel(id, period) : span(`${id}.meta`)}</p>\n` : ""}                </header>
+${notes ? `                  <p class="body-meta">${notes}</p>\n` : ""}                </header>
 ${links?.length ? `                <div class="body-links">
 ${links.map(({ url }, i) => `                  <a class="body-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${span(`${id}.links.${i}`)}<span aria-hidden="true">↗</span></a>`).join("\n")}
                 </div>\n` : ""}                <div class="body-cards" role="region" ${label("contents")}>
@@ -96,9 +102,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=12">
+  <link rel="stylesheet" href="/assets/atlas.css?v=13">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=17" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=18" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>

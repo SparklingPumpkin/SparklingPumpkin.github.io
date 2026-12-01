@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=5";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=6";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -184,7 +184,7 @@ function stopLanguageMotion(commit = false) {
 function languageText() {
   return [...document.querySelectorAll([
     ".identity :is(.brand, .intro)", "#home-title", ".globe-hint", ".galaxy-label > span",
-    ".body-marker > span", ".landmark", ".planet-title .hero-title", ".body-notes > p",
+    ".body-marker > span", ".landmark", ".planet-title > :is(.hero-title, .planet-venue)", ".body-notes > p",
     ".body-link", ".body-card > :is(h4, p)", ".compass-title", ".site-footer [data-credits] .link-text", "#view-instructions",
   ].join(","))].filter(element => {
     const box = element.getBoundingClientRect();
@@ -422,19 +422,21 @@ const transformAt = (element, x, y) => {
   const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   if (element.style.transform !== transform) element.style.transform = transform;
 };
+function placeTitle(project, id) {
+  const point = project(id, hudPoint);
+  const title = heroTitles.get(id);
+  transformAt(title, point.x, point.y);
+  const radius = `${point.r.toFixed(2)}px`;
+  if (title.style.getPropertyValue("--hero-radius") !== radius) title.style.setProperty("--hero-radius", radius);
+}
 function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
   if (!hasFirstFrame) {
     root.dataset.renderer = "webgl2";
     root.classList.remove("scene-loading");
   }
   root.toggleAttribute("data-flight-landing", flying && landing);
-  if (route.body) {
-    const point = project(route.body.id, hudPoint);
-    const title = heroTitles.get(route.body.id);
-    transformAt(title, point.x, point.y);
-    const radius = `${point.r.toFixed(2)}px`;
-    if (title.style.getPropertyValue("--hero-radius") !== radius) title.style.setProperty("--hero-radius", radius);
-  }
+  if (route.body) placeTitle(project, route.body.id);
+  if (leaving) placeTitle(project, leaving.id);
   if (!flying || landing) {
     for (const id of activeMarkers) {
       const element = markers.get(id);
@@ -759,7 +761,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=16");
+    const { createUniverse } = await import("./atlas-scene.js?v=17");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,

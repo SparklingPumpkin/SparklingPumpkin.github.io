@@ -42,6 +42,22 @@
 }
 .body-detail:target, .body-detail[data-selected] { border-color: var(--sector-color); }
 .body-detail h3 { margin: .48rem 0 .8rem; }
+.venue-mark {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: .48em;
+  color: #ffe0a2;
+  font: italic 400 var(--venue-size, 1.4rem)/1 "Instrument Serif", Georgia, serif;
+  text-transform: none;
+  text-shadow: 0 1px 5px #05070d, 0 0 .65em #ffb84d52;
+}
+.venue-mark > span:first-child { overflow-wrap: break-word; }
+.venue-mark > span:last-child {
+  font: 500 .55em/1 var(--mono);
+  letter-spacing: .12em;
+}
+.planet-venue { justify-content: start; margin: 0 0 .75rem; }
 .body-meta { color: var(--sector-color); font: .68rem/1.55 var(--mono); }
 .body-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .75rem; }
 .body-link {
@@ -121,7 +137,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 .loading-dust { display: none; }
 .immersive { overflow: hidden; overscroll-behavior: none; }
 .immersive body { min-height: 100dvh; }
-.immersive :is(.universe-canvas, #home-title, #view-title, .planet-title .hero-title, .globe-hint,
+.immersive :is(.universe-canvas, #home-title, #view-title, .planet-title > :is(.hero-title, .planet-venue), .globe-hint,
   #view-instructions, .galaxy-label, .body-marker, .landmark, .compass) {
   -webkit-user-select: none;
   user-select: none;
@@ -169,6 +185,10 @@ html:not(.immersive) #sector-markers { order: -2; }
   letter-spacing: .13em;
   text-wrap: balance;
 }
+.immersive .marker-venue {
+  --venue-size: clamp(1rem, 1.4vw, 1.25rem);
+  margin-top: .22rem;
+}
 .immersive .body-marker .marker-code {
   color: #a9bacc;
   font: .60rem/1.2 var(--mono);
@@ -185,7 +205,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 }
 .immersive .landmark:is(:hover, :focus-visible, .is-hovered) { color: var(--cyan); }
 .immersive .is-neighbor { color: #b7c8d6; }
-.immersive .is-neighbor .marker-code { display: none; }
+.immersive .is-neighbor :is(.marker-code, .marker-venue) { display: none; }
 .immersive .is-neighbor .marker-name { font-size: .64rem; letter-spacing: .1em; }
 .immersive .is-neighbor[data-marker="simulation"] { max-width: 9rem; }
 
@@ -213,17 +233,15 @@ html:not(.immersive) #sector-markers { order: -2; }
 }
 .immersive .body-panel:focus-visible { outline-offset: -2px; }
 .immersive .planet-title {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
-}
-.immersive .planet-title .hero-title {
+  --venue-size: clamp(1.05rem, calc(var(--hero-radius) * .19), 2.15rem);
   position: absolute;
   isolation: isolate;
+  inset: 0 auto auto 0;
   width: calc(var(--hero-radius) * 1.76);
-  margin: 0;
   translate: -50% -50%;
+}
+.immersive .planet-title .hero-title {
+  margin: 0;
   color: #f1f5fa;
   font-size: clamp(.55rem, calc(var(--hero-radius) * .145), 1.6rem);
   letter-spacing: .14em;
@@ -238,7 +256,27 @@ html:not(.immersive) #sector-markers { order: -2; }
   inset: calc(var(--hero-radius) * -.23) -4%;
   background: radial-gradient(closest-side, #05070de0, #05070d9c 60%, #05070d00);
 }
-.immersive[data-flight] .planet-title { opacity: 0; }
+.immersive .planet-title:has(.planet-venue:not([hidden])) .hero-title::before {
+  inset-block-end: calc(var(--hero-radius) * -.23 - var(--venue-size));
+}
+.immersive .planet-venue {
+  position: absolute;
+  inset: calc(100% + .26rem) 0 auto;
+  gap: clamp(.2em, calc(var(--hero-radius) * .12 - .2rem), .48em);
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+.immersive .planet-venue::before, .immersive .planet-venue::after {
+  content: "";
+  width: .66em;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(90deg, transparent, #ffe0a2a3);
+}
+.immersive .planet-venue::after { rotate: 180deg; }
+.immersive[data-flight]:not([data-body-switch]) .planet-title,
+.immersive[data-body-switch] .planet-title:not(:has(.planet-venue:not([hidden]))) { opacity: 0; }
 .immersive .body-notes { display: flex; flex-wrap: wrap; align-items: baseline; gap: .28rem 1rem; }
 .immersive .body-notes .detail-id { color: #b6c4d5; font-size: .61rem; }
 .immersive .body-notes .body-meta { font-size: .71rem; }
@@ -441,6 +479,14 @@ html:not(.immersive) #sector-markers { order: -2; }
   .immersive[data-body-switch] [data-leaving] .body-panel {
     animation: card-departure .22s ease-in both;
   }
+  .immersive[data-body-switch] .body-detail:not([data-leaving]) .planet-title:has(.planet-venue:not([hidden])) {
+    animation: title-arrival .18s ease-out 405ms both;
+  }
+  .immersive[data-body-switch] [data-leaving] .planet-title:has(.planet-venue:not([hidden])) {
+    animation: title-departure .14s ease-in both;
+  }
+  @keyframes title-arrival { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes title-departure { from { opacity: 1; } to { opacity: 0; } }
   @keyframes card-arrival {
     from { opacity: 0; transform: translateY(16px) scale(.99); }
     to { opacity: 1; transform: none; }

@@ -110,6 +110,67 @@ test("the Earth and body titles are centered on their planets in uppercase mono 
   }
 });
 
+test("accepted venues appear on the planets and their galaxy labels in both languages", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  const venues = [["msr-3d", "NeurIPS 2026"], ["surface", "AAAI 2027"]];
+  for (const [width, height] of [[1440, 900], [393, 852], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    for (const [id, venue] of venues) {
+      await load(page, `/research/?focus=${id}&lang=en`, "body", "research", id);
+      const badge = page.locator(`#${id} .planet-venue`);
+      for (const [lang, author] of [["en", "author"], ["zh-CN", "作者"]]) {
+        if (lang === "zh-CN") await page.getByRole("link", { name: "Switch to Chinese" }).click();
+        assert.equal(await page.locator("html").getAttribute("lang"), lang);
+        await page.evaluate(() => document.fonts.ready);
+        await rendered(page);
+        assert.equal(await badge.textContent(), venue);
+        assert.match(await page.locator(`#${id} .body-meta`).textContent(), new RegExp(`${author} · ${venue}$`));
+        const { inside, below, larger, font } = await badge.evaluate((element, id) => {
+          const { x, y, r } = testAtlas.project(id);
+          const title = element.previousElementSibling.getBoundingClientRect();
+          return {
+            inside: [...element.children].every(child => {
+              const { left, right, top, bottom } = child.getBoundingClientRect();
+              return Math.hypot(Math.max(Math.abs(x - left), Math.abs(x - right)),
+                Math.max(Math.abs(y - top), Math.abs(y - bottom))) < r;
+            }),
+            below: element.getBoundingClientRect().top > title.bottom,
+            larger: parseFloat(getComputedStyle(element).fontSize) >
+              parseFloat(getComputedStyle(document.querySelector(`#${id} .body-meta`)).fontSize),
+            font: getComputedStyle(element).fontFamily,
+          };
+        }, id);
+        assert.match(font, /^"Instrument Serif"/);
+        assert.ok(inside && below && larger, `${width}x${height} ${lang}: ${venue} sits below the title and inside the planet`);
+      }
+    }
+  }
+  for (const lang of ["en", "zh"]) {
+    await load(page, `/research/?lang=${lang}`, "galaxy", "research");
+    for (const [id, venue] of venues) {
+      const marker = page.locator(`[data-marker="${id}"]`);
+      const badge = marker.locator(".marker-venue");
+      assert.ok(await badge.isVisible());
+      assert.equal(await badge.textContent(), venue);
+      assert.equal(await marker.getAttribute("aria-describedby"), await badge.getAttribute("id"));
+    }
+    assert.equal(await page.locator('[data-marker="simulation"] .marker-venue:visible').count(), 0);
+  }
+  await load(page, "/research/?focus=simulation&lang=en", "body", "research", "simulation");
+  assert.equal(await page.locator("#simulation .planet-venue:visible").count(), 0);
+  assert.equal(await page.locator("#simulation .body-meta").textContent(), "Submitted to CVPR 2027");
+
+  const { page: fallback } = await open(t, { javaScriptEnabled: false });
+  for (const path of ["/research/", "/zh/research/"]) {
+    await fallback.goto(base + path);
+    for (const [id, venue] of venues) {
+      assert.ok(await fallback.locator(`#${id} .planet-venue`).isVisible());
+      assert.match(await fallback.locator(`#${id} .body-meta`).textContent(), new RegExp(`${venue}$`));
+    }
+  }
+});
+
 test("hero bodies sit left of vertical glass cards; phones can scroll below the scene", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
@@ -666,7 +727,8 @@ test("language changes stagger the copy, glide the indicator and resize the card
       stripe: getComputedStyle(control, "::before").translate,
       motion: document.getAnimations().filter(animation => animation.id.startsWith("locale-"))
         .map(animation => ({ id: animation.id, delay: animation.effect.getTiming().delay,
-          bodyLink: animation.effect.target.matches(".body-link") })),
+          bodyLink: animation.effect.target.matches(".body-link"),
+          venue: animation.effect.target.matches(".planet-venue") })),
     });
     const frame = () => {
       const sample = snapshot();
@@ -684,6 +746,7 @@ test("language changes stagger the copy, glide the indicator and resize the card
   assert.ok(frames.some(frame => frame.lang === "en" && frame.motion.some(animation => animation.id === "locale-out")));
   for (const id of ["locale-out", "locale-in"]) {
     assert.ok(frames.some(frame => frame.motion.some(animation => animation.id === id && animation.bodyLink)));
+    assert.ok(frames.some(frame => frame.motion.some(animation => animation.id === id && animation.venue)));
   }
   assert.ok(frames.some(frame => frame.lang === "zh-CN" && new Set(frame.motion.filter(animation =>
     animation.id === "locale-in").map(animation => animation.delay)).size > 2));
@@ -1512,6 +1575,7 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
     const samples = [];
     const frame = () => {
       const panels = [...document.querySelectorAll("#research article:not([hidden]) :is(.body-cards, .body-links)")];
+      const opacity = id => Number(getComputedStyle(document.querySelector(`#${id} .planet-title`)).opacity);
       const clear = ["msr-3d", "surface", "simulation"].every(id => {
         const { x, y, haloR } = testAtlas.project(id);
         return panels.every(panel => {
@@ -1519,7 +1583,7 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
           return Math.hypot(x - Math.max(left, Math.min(x, right)), y - Math.max(top, Math.min(y, bottom))) > haloR;
         });
       });
-      samples.push({ ...testAtlas.disc("research"), clear });
+      samples.push({ ...testAtlas.disc("research"), clear, outgoing: opacity("msr-3d"), incoming: opacity("surface") });
       if (document.documentElement.hasAttribute("data-body-switch")) requestAnimationFrame(frame);
       else resolve(samples);
     };
@@ -1534,6 +1598,8 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
     if (!document.querySelector("#msr-3d[data-leaving][inert]")) throw new Error("Missing outgoing card animation");
   }));
   assert.ok(frames.length > 12);
+  assert.ok(frames.some(({ outgoing, incoming }) => outgoing > 0 && outgoing < 1 && incoming === 0));
+  assert.ok(frames.some(({ outgoing, incoming }) => outgoing === 0 && incoming > 0 && incoming < 1));
   assert.ok(frames.every(frame => frame.visible && frame.fov === frames[0].fov));
   assert.ok(frames.every(frame => frame.clear), "The notes stay clear of all three planets as the wheel turns");
   assert.ok(frames.every(frame => axisGap(frame.camera, frames[0].camera) < 1e-9));

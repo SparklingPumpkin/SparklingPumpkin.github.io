@@ -56,7 +56,8 @@ export const sectors = [
         id: "msr-3d",
         name: { en: "MSR-3D", zh: "MSR-3D" },
         type: { en: "Primary", zh: "代表论文" },
-        meta: { en: "First author · NeurIPS 2026", zh: "第一作者 · NeurIPS 2026" },
+        meta: { en: "First author", zh: "第一作者" },
+        venue: { name: "NeurIPS", year: "2026", status: "accepted" },
         cards: [
           {
             title: { en: "Find any object in a digital 3D world", zh: "在数字三维世界中找到任意物体" },
@@ -80,7 +81,8 @@ export const sectors = [
         name: { en: "Texture Enhancement for 3D Reconstruction", zh: "3D 重建纹理增强" },
         short: { en: "Texture Enhancement", zh: "纹理增强" },
         type: { en: "Surface", zh: "图形学" },
-        meta: { en: "Second author · AAAI 2027", zh: "第二作者 · AAAI 2027" },
+        meta: { en: "Second author", zh: "第二作者" },
+        venue: { name: "AAAI", year: "2027", status: "accepted" },
         cards: [
           {
             title: { en: "The rendering problem", zh: "渲染难点" },
@@ -275,11 +277,15 @@ export function pageCopy(lang) {
     copy[`${sectorKey}.list`] = sector.listLabel?.[lang] ||
       (lang === "zh" ? `${sector.name.zh}星系的天体` : `${sector.name.en} bodies`);
     sector.bodies.forEach(body => {
-      const { id, period } = body;
+      const { id, period, venue } = body;
       copy[`${id}.name`] = body.name[lang];
       copy[`${id}.short`] = (body.short ?? body.name)[lang];
       copy[`${id}.type`] = body.type[lang];
       if (body.meta) copy[`${id}.meta`] = body.meta[lang];
+      if (venue) {
+        copy[`${id}.venue.name`] = venue.name;
+        copy[`${id}.venue.year`] = venue.year;
+      }
       if (period) {
         copy[`${id}.start`] = month(period.start);
         copy[`${id}.end`] = month(period.end);

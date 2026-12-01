@@ -5,6 +5,8 @@ const sides = ["zh", "en"];
 const itemPattern = /^(.+\.(?:cards|links))\.(\d+)\.(.+)$/;
 const bodyLinkLabel = /\.links\.\d+\.label$/;
 const datePattern = /\.period\.(start|end)$/;
+const venueYear = /\.venue\.year$/;
+const venueName = /\.venue\.name$/;
 const side = () => root.lang.startsWith("zh") ? "zh" : "en";
 const localized = (value, language) => typeof value === "string" ? value : value[language];
 const emptyPair = () => ({ en: "", zh: "" });
@@ -114,6 +116,16 @@ function paint() {
     const mark = fieldMark(badge.dataset.editBadge);
     if (badge.textContent !== mark) badge.textContent = mark;
   }
+  for (const markerVenue of document.querySelectorAll(".marker-venue")) {
+    const path = markerVenue.firstElementChild.dataset.field.replace(/\.name$/, ".status");
+    const accepted = fields.get(path).value === "accepted";
+    const marker = markerVenue.closest(".body-marker");
+    const planetVenue = marker.parentElement.querySelector(".planet-venue");
+    markerVenue.hidden = planetVenue.hidden = !accepted;
+    if (accepted) marker.setAttribute("aria-describedby", markerVenue.id);
+    else marker.removeAttribute("aria-describedby");
+    planetVenue.removeAttribute("aria-hidden");
+  }
 }
 
 function refresh() {
@@ -142,9 +154,13 @@ function finish(commit) {
   element.removeAttribute("contenteditable");
   element.removeAttribute("role");
   element.removeAttribute("aria-multiline");
-  if (commit && (value.length > 20000 || (datePattern.test(path) && !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)))) {
-    notify(datePattern.test(path) ? "Use a date in YYYY-MM format." : "Use at most 20,000 characters.", true);
-  } else if (commit) write(path, language, value);
+  if (commit) {
+    if (value.length > 20000) notify("Use at most 20,000 characters.", true);
+    else if (datePattern.test(path) && !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) notify("Use a date in YYYY-MM format.", true);
+    else if (venueYear.test(path) && !/^\d{4}$/.test(value)) notify("Use a four-digit venue year.", true);
+    else if (venueName.test(path) && !value.trim()) notify("Enter a venue name.", true);
+    else write(path, language, value);
+  }
   paint();
 }
 
@@ -408,6 +424,19 @@ function renderHidden() {
       const bodyPath = `${path}.bodies.${body.id}`;
       field(section, `${bodyPath}.pageTitle`, `${body.name[side()]}: Page title (override)`);
       field(section, `${bodyPath}.description`, `${body.name[side()]}: Meta description (override)`);
+      if (body.venue) {
+        const statusPath = `${bodyPath}.venue.status`;
+        const title = `${body.name[side()]}: Venue status`;
+        const row = node("div", "", { class: "edit-hidden-field" });
+        const label = node("label", title);
+        const select = node("select", "", { "data-hidden-field": statusPath });
+        select.append(node("option", "Accepted", { value: "accepted" }), node("option", "Submitted", { value: "submitted" }));
+        select.value = fields.get(statusPath).value;
+        select.addEventListener("change", () => write(statusPath, "shared", select.value));
+        label.append(select);
+        row.append(label, node("span", "", { class: "edit-badge", "data-edit-badge": statusPath }));
+        section.append(row);
+      }
     }
   }
   scroll.scrollTop = previousScroll;

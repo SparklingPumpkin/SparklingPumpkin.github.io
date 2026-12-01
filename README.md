@@ -16,6 +16,8 @@ Run `npm run edit` (or `node _editor/server.mjs` without npm), then open **http:
 
 Use the star-map dots, arrow keys, or the 3D objects to navigate. In a body's card stack, drag a card's handle (or focus it and use Up/Down) to reorder, use **×** to delete, and **+ Add card** to insert. Above the cards, use **+ Add link** or click a link button to edit its label in the current language and its shared URL; **×** next to the button removes the link. The toolbar's **Open hidden text** panel has the metadata and accessibility copy in both languages.
 
+For papers with a structured venue, click the venue name or year on the planet or in its notes to edit it in both languages. Change the status in **Open hidden text → Research**; only accepted venues get a mark on the planet and its galaxy label.
+
 **Save** writes `assets/content.mjs`, rebuilds the static pages, and reloads the same route, focus and language. **Discard** restores the last saved copy. The editor is loopback-only, is excluded from GitHub Pages, and never commits or pushes.
 
 The local, gitignored `content-edits.json` records each edit's `fieldPath`, `side` (`zh`, `en`, or `shared` for URLs, dates and list positions), `old`/`new` values, `timestamp` and `needsEnglishUpdate` flag. Its `pendingEnglish` and `pendingChinese` lists track outstanding translations across saves. If you edit source by hand, run `npm run generate` to rebuild both languages and the sitemap before publishing.

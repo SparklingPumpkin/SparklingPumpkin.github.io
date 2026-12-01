@@ -109,7 +109,8 @@
 .edit-hidden-field .edit-badge { grid-column: 1 / -1; justify-self: start; margin: 0; }
 .edit-hidden-field .edit-badge:empty { display: none; }
 .edit-hidden-field label { color: #a6c2d4; }
-.edit-hidden-field textarea, .edit-link input {
+.edit-hidden-field label:has(select) { grid-column: 1 / -1; }
+.edit-hidden-field :is(textarea, select), .edit-link input {
   display: block;
   width: 100%;
   padding: .3rem .4rem;
@@ -152,7 +153,7 @@
 [data-inline-editor].has-cursor :is([data-field], input, textarea, .edit-glass *, .edit-card-tools *, .edit-add-card) {
   cursor: text !important;
 }
-[data-inline-editor].has-cursor :is(:is(button, summary):is(.edit-glass *, .edit-card-tools *, .edit-add-card), .body-links button, .body-links button *) {
+[data-inline-editor].has-cursor :is(:is(button, summary, select):is(.edit-glass *, .edit-card-tools *, .edit-add-card), .body-links button, .body-links button *) {
   cursor: pointer !important;
 }
 [data-inline-editor].has-cursor button.edit-grip { cursor: grab !important; }

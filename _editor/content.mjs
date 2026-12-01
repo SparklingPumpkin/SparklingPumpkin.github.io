@@ -73,6 +73,12 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
       field, walk(`${path}.${field}`, value, next[field], field),
     ]));
   };
+  const venue = (path, old, next) => {
+    if (typeof next?.name !== "string" || !next.name.trim()) fail(`${path}.name`);
+    if (typeof next.year !== "string" || !/^\d{4}$/.test(next.year)) fail(`${path}.year`);
+    if (next.status !== "accepted" && next.status !== "submitted") fail(`${path}.status`);
+    return walk(path, old, next);
+  };
   const list = (path, old, next, labels, shared = []) => {
     if (!Array.isArray(next) || next.length > 50) fail(path);
     const original = new Set(old.map((_, i) => i));
@@ -127,8 +133,10 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
         bodies: (old, next) => old.map((body, j) => {
           const path = `${sectorPath}.bodies.${body.id}`;
           const { links = [], ...bodyCopy } = body;
-          const edited = object(path, bodyCopy, next[j], { cards: (old, next) => list(`${path}.cards`, old, next, ["title", "text"]) },
-            ["pageTitle", "description"]);
+          const edited = object(path, bodyCopy, next[j], {
+            cards: (old, next) => list(`${path}.cards`, old, next, ["title", "text"]),
+            venue: (old, next) => venue(`${path}.venue`, old, next),
+          }, ["pageTitle", "description"]);
           const editedLinks = list(`${path}.links`, links, next[j].links, ["label"], ["url"]);
           if (editedLinks.length) edited.links = editedLinks;
           return edited;
@@ -145,8 +153,8 @@ function formatSectors(sectors) {
 ${Object.entries(copy).map(([key, value]) => `    ${key}: ${pair(value)},`).join("\n")}
     bodies: [
 ${bodies.map(({ id, cards, links, ...copy }) => {
-    const compact = !copy.period && !copy.meta && !copy.short;
-    const fields = Object.entries(copy).map(([key, value]) => `${key}: ${key === "period"
+    const compact = !copy.period && !copy.meta && !copy.short && !copy.venue;
+    const fields = Object.entries(copy).map(([key, value]) => `${key}: ${key === "period" || key === "venue"
       ? `{ ${Object.entries(value).map(([key, item]) => `${key}: ${typeof item === "string" ? quote(item) : pair(item)}`).join(", ")} }`
       : pair(value)},`);
     const header = compact ? `        id: ${quote(id)}, ${fields.join(" ")}` :
