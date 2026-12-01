@@ -161,6 +161,86 @@ test("cards never intersect the projected hero and halo at desktop, ultrawide, t
   }
 });
 
+test("the project page is a standalone bilingual action in the scene and static fallback", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+  const article = page.locator("#msr-3d");
+  const action = article.getByRole("link", { name: /^Project page$/i });
+  const url = "https://sparklingpumpkin.github.io/MSR-3D/";
+  assert.equal(await article.locator(".body-cards a").count(), 0);
+  assert.equal(await action.getAttribute("href"), url);
+  assert.equal(await action.getAttribute("target"), "_blank");
+  assert.equal(await action.getAttribute("rel"), "noopener noreferrer");
+  for (const [width, height] of [[1440, 900], [1280, 720], [820, 1180], [393, 852], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await rendered(page);
+    const hero = await projected(page, "msr-3d");
+    const panel = await article.locator(".body-panel").boundingBox();
+    const { x, y, width: w, height: h } = await action.boundingBox();
+    assert.ok(x >= panel.x && x + w <= panel.x + panel.width && y >= panel.y && y + h <= panel.y + panel.height && h >= 44,
+      `${width}x${height}: the entire action fits within the panel without scrolling`);
+    const stacked = width <= 719 || width / height <= .94;
+    assert.ok(stacked ? y > hero.y + hero.haloR : x > hero.x + hero.haloR,
+      `${width}x${height}: the action stays outside the planet's halo`);
+  }
+  await article.locator(".body-panel").focus();
+  await page.keyboard.press("Tab");
+  await checkFocus(page, "#msr-3d .body-link", true);
+  await action.evaluate(element => element.addEventListener("click", event => event.preventDefault(), { once: true }));
+  await action.blur();
+  await action.click();
+  await checkFocus(page, "#msr-3d .body-link", false);
+  await page.getByRole("link", { name: "Switch to Chinese" }).click();
+  assert.equal(await article.getByRole("link", { name: "项目主页", exact: true }).getAttribute("href"), url);
+
+  const { page: fallback } = await open(t, { javaScriptEnabled: false });
+  for (const [path, name] of [["/research/#msr-3d", /^Project page$/i], ["/zh/research/#msr-3d", "项目主页"]]) {
+    await fallback.goto(base + path);
+    const link = fallback.locator("#msr-3d > .body-panel > .body-links").getByRole("link", { name });
+    assert.ok(await link.isVisible(), path);
+    assert.equal(await link.getAttribute("href"), url);
+  }
+});
+
+test("the full simulation label fits on at most two lines without touching its neighbors or planets", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  const id = "simulation";
+  const simulation = sectors[0].bodies.find(body => body.id === id);
+  const title = page.locator(`[data-marker="${id}"] .marker-name`);
+  for (const [width, height] of [[1440, 900], [720, 600], [844, 390], [820, 1180], [393, 852], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    for (const [body, lang] of [["", "en"], ["msr-3d", "en"], ["surface", "en"], ["surface", "zh"]]) {
+      const path = `/research/?${body ? `focus=${body}&` : ""}lang=${lang}`;
+      await load(page, path, body ? "body" : "galaxy", "research", body);
+      await page.evaluate(() => document.fonts.ready);
+      await rendered(page);
+      assert.equal(await title.textContent(), simulation.short[lang]);
+      const { lines, fits } = await title.evaluate(element => {
+        const rects = node => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return [...range.getClientRects()];
+        };
+        const lines = rects(element);
+        const planets = ["earth", "msr-3d", "surface", "simulation"].map(id => testAtlas.project(id)).filter(point => point.visible);
+        const neighbors = [...document.querySelectorAll(".body-marker:not([hidden]) > span")]
+          .filter(span => span !== element).flatMap(rects);
+        return { lines: lines.length, fits: lines.every(line =>
+          line.left >= 0 && line.right <= innerWidth && line.top >= 0 && line.bottom <= innerHeight &&
+          neighbors.every(other => line.right <= other.left || line.left >= other.right ||
+            line.bottom <= other.top || line.top >= other.bottom) &&
+          planets.every(({ x, y, r }) => Math.hypot(
+            x - Math.max(line.left, Math.min(x, line.right)),
+            y - Math.max(line.top, Math.min(y, line.bottom)),
+          ) > r)) };
+      });
+      assert.ok(fits && lines > 0 && lines <= 2, `${width}x${height}, ${path}: ${lines} lines, fits: ${fits}`);
+    }
+  }
+});
+
 test("direct loads and refresh cover the universe, four galaxies and all twelve bodies", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
@@ -573,6 +653,8 @@ test("language switches in place, localizes the whole view, and persists with qu
 test("language changes stagger the copy, glide the indicator and resize the cards without replacing the scene", async t => {
   const { page } = await open(t, { viewport: { width: 393, height: 852 } });
   await load(page, "/research/?focus=msr-3d&lang=en", "body", "research", "msr-3d");
+  await page.evaluate(() => document.fonts.ready);
+  await rendered(page);
   const { frames, sameCanvas, duration } = await page.evaluate(() => new Promise(resolve => {
     const control = document.querySelector(".language-switch");
     const card = document.querySelector("#msr-3d .body-card");
@@ -583,7 +665,8 @@ test("language changes stagger the copy, glide the indicator and resize the card
       height: card.getBoundingClientRect().height,
       stripe: getComputedStyle(control, "::before").translate,
       motion: document.getAnimations().filter(animation => animation.id.startsWith("locale-"))
-        .map(animation => ({ id: animation.id, delay: animation.effect.getTiming().delay })),
+        .map(animation => ({ id: animation.id, delay: animation.effect.getTiming().delay,
+          bodyLink: animation.effect.target.matches(".body-link") })),
     });
     const frame = () => {
       const sample = snapshot();
@@ -599,6 +682,9 @@ test("language changes stagger the copy, glide the indicator and resize the card
   }));
   assert.ok(sameCanvas && duration > 250 && duration < 440, `Language switch took ${duration.toFixed(1)} ms`);
   assert.ok(frames.some(frame => frame.lang === "en" && frame.motion.some(animation => animation.id === "locale-out")));
+  for (const id of ["locale-out", "locale-in"]) {
+    assert.ok(frames.some(frame => frame.motion.some(animation => animation.id === id && animation.bodyLink)));
+  }
   assert.ok(frames.some(frame => frame.lang === "zh-CN" && new Set(frame.motion.filter(animation =>
     animation.id === "locale-in").map(animation => animation.delay)).size > 2));
   const start = frames[0].height, end = frames.at(-1).height;
@@ -1425,7 +1511,7 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
   const frames = await page.evaluate(() => new Promise(resolve => {
     const samples = [];
     const frame = () => {
-      const panels = [...document.querySelectorAll("#research article:not([hidden]) .body-cards")];
+      const panels = [...document.querySelectorAll("#research article:not([hidden]) :is(.body-cards, .body-links)")];
       const clear = ["msr-3d", "surface", "simulation"].every(id => {
         const { x, y, haloR } = testAtlas.project(id);
         return panels.every(panel => {
@@ -1461,6 +1547,10 @@ test("switches rotate the camera-locked disc and swap staggered cards", async t 
   const bodyMap = page.locator(".compass-bodies:visible");
   await bodyMap.getByRole("link", { name: "Reconstructing Scenes for Driving Simulation" }).click();
   await expectRoute(page, "/research/?focus=simulation", "body", "research", "simulation");
+  await settled(page);
+  await page.keyboard.press("ArrowRight");
+  await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
+  assert.equal(await page.locator("#msr-3d .body-links").evaluate(element => getComputedStyle(element).animationName), "card-arrival");
   await settled(page);
 });
 

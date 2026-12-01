@@ -43,18 +43,41 @@
 .body-detail:target, .body-detail[data-selected] { border-color: var(--sector-color); }
 .body-detail h3 { margin: .48rem 0 .8rem; }
 .body-meta { color: var(--sector-color); font: .68rem/1.55 var(--mono); }
-.project-link {
+.body-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .75rem; }
+.body-link {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
+  justify-content: space-between;
+  gap: .8rem;
   min-height: 44px;
-  margin-bottom: -.3rem;
+  max-width: 100%;
+  padding: .48rem .95rem;
   color: #e6fbf7;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--sector-color) 15%, transparent), transparent 78%),
+    #101724a6;
+  border: 1px solid color-mix(in srgb, var(--sector-color) 34%, transparent);
+  border-radius: 999px;
+  box-shadow: inset 0 1px #eff4ff18, 0 4px 14px #02050b58;
+  backdrop-filter: blur(20px) saturate(170%);
   font: .66rem/1.25 var(--mono);
   letter-spacing: .095em;
+  text-decoration: none;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
-.project-link:is(:hover, :focus-visible), .project-link [aria-hidden] { color: var(--sector-color); }
+.body-link [aria-hidden] { color: var(--sector-color); font-size: .9rem; }
+.body-link:focus-visible { outline-color: var(--sector-color); }
+@media (hover: hover) {
+  .body-link:hover {
+    border-color: color-mix(in srgb, var(--sector-color) 67%, transparent);
+    box-shadow: inset 0 1px #eff4ff28, 0 5px 16px color-mix(in srgb, var(--sector-color) 19%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .body-link { transition: translate .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .body-link:hover { translate: 0 -2px; }
+}
 
 .body-cards { display: grid; gap: .68rem; margin-top: 1.05rem; }
 .body-card {
@@ -164,6 +187,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 .immersive .is-neighbor { color: #b7c8d6; }
 .immersive .is-neighbor .marker-code { display: none; }
 .immersive .is-neighbor .marker-name { font-size: .64rem; letter-spacing: .1em; }
+.immersive .is-neighbor[data-marker="simulation"] { max-width: 9rem; }
 
 .immersive .body-detail {
   position: absolute;
@@ -379,6 +403,7 @@ html:not(.immersive) #sector-markers { order: -2; }
   .immersive .body-marker .marker-code { font-size: .55rem; margin-top: .26rem; }
   .immersive .is-neighbor { max-width: 24vw; }
   .immersive .is-neighbor .marker-name { font-size: .53rem; }
+  .immersive .is-neighbor[data-marker="simulation"] { max-width: min(36vw, 9rem); }
   .immersive .body-detail {
     display: block;
     padding: 0;
@@ -400,7 +425,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 
 @media (prefers-reduced-motion: no-preference) {
   .immersive :is(.body-marker, .landmark, .body-detail) { transition: opacity .14s ease, color .14s ease; }
-  .immersive:is(:not([data-flight]), [data-flight-landing]) .body-detail:not([data-leaving]) .body-card {
+  .immersive:is(:not([data-flight]), [data-flight-landing]) .body-detail:not([data-leaving]) :is(.body-card, .body-links) {
     animation: card-arrival .26s cubic-bezier(.18, .70, .29, 1) both;
     animation-delay: calc(var(--card-order, 0) * 55ms);
   }
@@ -410,7 +435,7 @@ html:not(.immersive) #sector-markers { order: -2; }
     animation: card-arrival .33s cubic-bezier(.19, .74, .24, 1) both;
     animation-delay: calc(164ms + var(--card-order, 0) * 48ms);
   }
-  .immersive[data-body-switch] .body-detail:not([data-leaving]) .body-notes {
+  .immersive[data-body-switch] .body-detail:not([data-leaving]) :is(.body-notes, .body-links) {
     animation: card-arrival .31s cubic-bezier(.19, .74, .24, 1) 130ms both;
   }
   .immersive[data-body-switch] [data-leaving] .body-panel {

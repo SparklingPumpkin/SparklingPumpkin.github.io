@@ -2,7 +2,8 @@ import { applyEdits, validLink } from "./content.mjs";
 
 const root = document.documentElement;
 const sides = ["zh", "en"];
-const cardPattern = /^(.+\.cards)\.(\d+)\.(.+)$/;
+const itemPattern = /^(.+\.(?:cards|links))\.(\d+)\.(.+)$/;
+const bodyLinkLabel = /\.links\.\d+\.label$/;
 const datePattern = /\.period\.(start|end)$/;
 const side = () => root.lang.startsWith("zh") ? "zh" : "en";
 const localized = (value, language) => typeof value === "string" ? value : value[language];
@@ -29,7 +30,7 @@ toolbar.append(count, save, discard, toggleHidden, status);
 document.body.append(toolbar, hiddenPanel, tooltip, linkDialog);
 save.disabled = discard.disabled = toggleHidden.disabled = true;
 
-let revision, original, draft, history, fields, baseline, cardLists, active, dragging, linkForm;
+let revision, original, draft, history, fields, baseline, itemLists, active, dragging, linkForm;
 let changes = [], saving = false;
 let pending = { en: new Set(), zh: new Set() };
 
@@ -39,7 +40,7 @@ function notify(text, error = false) {
 }
 
 function index(data) {
-  const fields = new Map(), cards = new Map();
+  const fields = new Map(), lists = new Map();
   const add = (path, owner, key) => fields.set(path, {
     value: owner[key] ?? "",
     set(language, value) {
@@ -66,22 +67,24 @@ function index(data) {
     walk(sectorPath, sector, ["id", "number", "bodies"]);
     for (const body of sector.bodies) {
       const bodyPath = `${sectorPath}.bodies.${body.id}`;
-      walk(bodyPath, body, ["id", "cards"]);
-      cards.set(`${bodyPath}.cards`, body.cards);
-      body.cards.forEach((card, i) => {
-        const path = `${bodyPath}.cards.${i}`;
-        for (const key of ["title", "text", "linkLabel", "link"]) add(`${path}.${key}`, card, key);
-      });
+      walk(bodyPath, body, ["id", "cards", "links"]);
+      for (const [key, keys] of [["cards", ["title", "text"]], ["links", ["label", "url"]]]) {
+        const path = `${bodyPath}.${key}`;
+        lists.set(path, body[key]);
+        body[key].forEach((item, i) => {
+          for (const field of keys) add(`${path}.${i}.${field}`, item, field);
+        });
+      }
     }
   }
-  return { fields, cards };
+  return { fields, lists };
 }
 
 function originalField(path) {
-  const card = path.match(cardPattern);
-  if (!card) return baseline.get(path)?.value;
-  const [, list, i, key] = card;
-  const source = cardLists.get(list)[i].source;
+  const item = path.match(itemPattern);
+  if (!item) return baseline.get(path)?.value;
+  const [, list, i, key] = item;
+  const source = itemLists.get(list)[i].source;
   return baseline.get(`${list}.${source}.${key}`)?.value;
 }
 
@@ -99,7 +102,7 @@ function paint() {
     const entry = fields.get(path);
     if (!entry || element === active?.element) continue;
     let text = localized(entry.value, language);
-    if (path.endsWith(".linkLabel") && !text) text = draft.ui.project[language];
+    if (bodyLinkLabel.test(path) && !text) text = entry.value[language === "en" ? "zh" : "en"];
     if (datePattern.test(path)) text = new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : "en",
       { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${text}-01T00:00:00Z`));
     if (element.textContent !== text) element.textContent = text;
@@ -114,7 +117,7 @@ function paint() {
 }
 
 function refresh() {
-  ({ fields, cards: cardLists } = index(draft));
+  ({ fields, lists: itemLists } = index(draft));
   const result = applyEdits(original, draft, history);
   changes = result.changes;
   pending = { en: new Set(result.pendingEnglish), zh: new Set(result.pendingChinese) };
@@ -169,27 +172,29 @@ function closeLink() {
   linkForm = undefined;
 }
 
-function openLink(anchor, path) {
+function openLink(anchor, path, listPath) {
   if (saving) return;
-  const card = !path.startsWith("profiles.");
-  const labelKey = `${path}.${card ? "linkLabel" : "label"}`;
-  const linkKey = `${path}.link`;
-  const language = card ? side() : "shared";
-  const currentLabel = localized(fields.get(labelKey).value, language);
-  const currentURL = fields.get(linkKey).value;
+  if (linkDialog.open) closeLink();
+  const labelKey = `${path}.label`;
+  const linkKey = `${path}.${listPath ? "url" : "link"}`;
+  const language = listPath ? side() : "shared";
+  const currentLabel = fields.has(labelKey) ? localized(fields.get(labelKey).value, language) : "";
+  const currentURL = fields.get(linkKey)?.value ?? "";
   const form = node("form");
-  const label = node("input", "", { maxlength: "20000", "aria-label": card ? `Link label (${language.toUpperCase()})` : "Link label" });
+  const labelName = listPath ? `Link label (${language.toUpperCase()})` : "Link label";
+  const label = node("input", "", { maxlength: "20000", "aria-label": labelName });
   const url = node("input", "", { maxlength: "20000", "aria-label": "Link URL" });
-  const labelField = node("label", card ? `Link label (${language.toUpperCase()})` : "Link label");
+  const labelField = node("label", labelName);
   const urlField = node("label", "Link URL");
   const apply = node("button", "Apply link", { type: "submit" });
   const cancel = button("Cancel");
   label.value = currentLabel;
-  label.placeholder = card ? draft.ui.project[language] : "";
+  if (listPath && !fields.has(labelKey)) label.placeholder = draft.ui.project[language];
   url.value = currentURL;
   url.placeholder = "https://… or /path/";
+  label.addEventListener("input", () => label.setCustomValidity(""));
   url.addEventListener("input", () => url.setCustomValidity(""));
-  cancel.addEventListener("click", closeLink);
+  cancel.addEventListener("click", () => { closeLink(); anchor.focus(); });
   labelField.append(label);
   urlField.append(url);
   form.append(labelField, urlField, apply, cancel);
@@ -197,34 +202,84 @@ function openLink(anchor, path) {
   const rect = anchor.getBoundingClientRect();
   linkDialog.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - 296))}px`;
   linkDialog.style.top = `${Math.max(8, Math.min(rect.bottom + 5, innerHeight - 160))}px`;
-  linkForm = { changed: () => label.value !== currentLabel || url.value !== currentURL };
+  linkForm = { anchor, changed: () => label.value !== currentLabel || url.value !== currentURL };
   linkDialog.show();
   label.focus();
   form.addEventListener("submit", event => {
     event.preventDefault();
     const next = url.value.trim();
-    if (next && !validLink(next)) {
+    if ((listPath || next) && !validLink(next)) {
       url.setCustomValidity("Use an http(s) URL or a path beginning with a single /.");
       url.reportValidity();
       return;
     }
-    write(labelKey, language, label.value);
-    write(linkKey, "shared", next);
-    if (card) renderCards(path.replace(/\.\d+$/, ""));
-    else {
-      const link = document.querySelector(`[data-field="${labelKey}"]`).closest("a");
+    if (listPath) {
+      const links = itemLists.get(listPath);
+      const i = Number(path.split(".").at(-1));
+      const link = links[i] ?? { source: null, label: emptyPair() };
+      const other = language === "en" ? "zh" : "en";
+      if (!label.value.trim() && !link.label[other]) {
+        label.setCustomValidity("Enter a label in at least one language.");
+        label.reportValidity();
+        return;
+      }
+      link.label[language] = label.value.trim();
+      link.url = next;
+      links[i] = link;
+      refresh();
+      closeLink();
+      renderLinks(listPath).querySelectorAll(".body-link")[i].focus();
+    } else {
+      write(labelKey, language, label.value);
+      write(linkKey, "shared", next);
+      const link = anchor.closest("a");
       if (next) link.href = next;
       else link.removeAttribute("href");
+      closeLink();
+      link.focus();
     }
-    closeLink();
   });
+}
+
+function renderLinks(path) {
+  const id = path.split(".").at(-2);
+  const panel = document.getElementById(id).querySelector(".body-panel");
+  let list = panel.querySelector(".body-links");
+  if (!list) {
+    list = node("div", "", { class: "body-links" });
+    panel.querySelector(".body-cards").before(list);
+  }
+  const links = itemLists.get(path);
+  const add = button("+ Add link", "Add body link", { class: "edit-add-link" });
+  add.disabled = links.length >= 50;
+  add.addEventListener("click", () => openLink(add, `${path}.${links.length}`, path));
+  const elements = links.map((_, i) => {
+    const item = node("div", "", { class: "edit-body-link" });
+    const control = node("button", "", { type: "button", class: "body-link" });
+    control.append(bound("span", `${path}.${i}.label`), node("span", "↗", { "aria-hidden": "true" }));
+    control.addEventListener("click", () => openLink(control, `${path}.${i}`, path));
+    const remove = button("×", `Delete body link ${i + 1}`);
+    remove.addEventListener("click", () => {
+      if (saving) return;
+      if (linkDialog.open) closeLink();
+      links.splice(i, 1);
+      refresh();
+      renderLinks(path);
+      (list.querySelectorAll(".body-link")[Math.min(i, links.length - 1)] ?? list.lastElementChild).focus();
+    });
+    item.append(control, remove);
+    return item;
+  });
+  list.replaceChildren(...elements, add);
+  paint();
+  return list;
 }
 
 function renderCards(path) {
   const id = path.split(".").at(-2);
   const list = document.getElementById(id)?.querySelector(".body-cards");
   if (!list) return;
-  const cards = cardLists.get(path);
+  const cards = itemLists.get(path);
   const move = (from, to) => {
     if (saving || from === to || to < 0 || to >= cards.length) return;
     const [card] = cards.splice(from, 1);
@@ -239,18 +294,11 @@ function renderCards(path) {
     const tools = node("div", "", { class: "edit-card-tools" });
     const grip = button("⠿", `Reorder card ${i + 1}`, { class: "edit-grip", draggable: "true",
       title: "Drag or use ↑ and ↓ to reorder" });
-    const link = button(card.link ? "Link" : "+ Link", `Edit link for card ${i + 1}`);
     const remove = button("×", `Delete card ${i + 1}`);
     const title = bound("h4", `${cardPath}.title`);
     const text = bound("p", `${cardPath}.text`);
-    tools.append(grip, link, remove);
+    tools.append(grip, remove);
     section.append(tools, title, text);
-    if (card.link) {
-      const anchor = node("a", "", { class: "project-link", href: card.link });
-      anchor.append(bound("span", `${cardPath}.linkLabel`), " ", node("span", "↗", { "aria-hidden": "true" }));
-      section.append(anchor);
-    }
-    link.addEventListener("click", () => openLink(link, cardPath));
     remove.addEventListener("click", () => {
       if (saving) return;
       cards.splice(i, 1);
@@ -293,7 +341,7 @@ function renderCards(path) {
   add.disabled = cards.length >= 50;
   add.addEventListener("click", () => {
     if (saving) return;
-    cards.push({ source: null, title: emptyPair(), text: emptyPair(), linkLabel: emptyPair() });
+    cards.push({ source: null, title: emptyPair(), text: emptyPair() });
     refresh();
     renderCards(path);
     const title = list.children[cards.length - 1].querySelector("h4");
@@ -313,7 +361,7 @@ const hiddenNames = {
   returnEarth: "Earth landmark aria-label", pause: "Pause rotation title and aria-label",
   resume: "Resume rotation title and aria-label", motionOff: "Reduced motion title and aria-label",
   galaxy: "Galaxy navigation announcement", contents: "Card list aria-label",
-  project: "Default project link label", portfolio: "Portfolio eyebrow", homeSummary: "Home summary",
+  project: "New link label suggestion", portfolio: "Portfolio eyebrow", homeSummary: "Home summary",
   bodies: "Galaxy summary prefix", skip: "Skip link",
 };
 
@@ -384,7 +432,10 @@ async function request(options) {
 function reset() {
   draft = structuredClone(original);
   refresh();
-  for (const path of cardLists.keys()) renderCards(path);
+  for (const path of itemLists.keys()) {
+    if (path.endsWith(".cards")) renderCards(path);
+    else renderLinks(path);
+  }
   for (const [i, [, url]] of draft.profiles.entries()) {
     const anchor = document.querySelector(`[data-field="profiles.${i}.label"]`)?.closest("a");
     if (anchor && url) anchor.href = url;
@@ -429,7 +480,7 @@ document.addEventListener("click", event => {
   if (!fields || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const element = event.target.closest("[data-field]");
   const path = element?.dataset.field;
-  if (!fields.has(path)) return;
+  if (!fields.has(path) || bodyLinkLabel.test(path)) return;
   if (active?.element === element) {
     event.stopPropagation();
     return;
@@ -439,7 +490,6 @@ document.addEventListener("click", event => {
   if (saving) return;
   if (linkDialog.open) closeLink();
   if (/^profiles\.\d+\.label$/.test(path)) openLink(element, path.replace(/\.label$/, ""));
-  else if (path.endsWith(".linkLabel")) openLink(element, path.replace(/\.linkLabel$/, ""));
   else edit(element);
 }, true);
 
@@ -457,7 +507,11 @@ document.addEventListener("keydown", event => {
     event.stopPropagation();
     if (event.key === "Escape") {
       event.preventDefault();
-      if (linkDialog.open) closeLink();
+      if (linkDialog.open) {
+        const anchor = linkForm.anchor;
+        closeLink();
+        anchor.focus();
+      }
       else {
         togglePanel(false);
         toggleHidden.focus();

@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { listen, staticHandler } from "../tests/serve.mjs";
-import { applyEdits, withCardSources, writeModule } from "./content.mjs";
+import { applyEdits, withItemSources, writeModule } from "./content.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
 const exec = promisify(execFile);
@@ -76,7 +76,7 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
         if (request.method === "GET") {
           const { source: _, revision, data } = await load(contentFile);
           const { pendingEnglish, pendingChinese = [] } = await readHistory(editsFile);
-          return send(200, { revision, data: withCardSources(data), pendingEnglish, pendingChinese });
+          return send(200, { revision, data: withItemSources(data), pendingEnglish, pendingChinese });
         }
         if (request.method !== "POST") return send(405, { error: "Use GET or POST." });
         if (request.headers.origin !== `http://${host}` ||
@@ -114,7 +114,7 @@ export function startEditor({ port = 4321, root = ROOT } = {}) {
             }
             revision = revisionOf(source);
           }
-          return send(200, { revision, data: withCardSources(edited.data),
+          return send(200, { revision, data: withItemSources(edited.data),
             pendingEnglish: edited.pendingEnglish, pendingChinese: edited.pendingChinese, changed: edited.changes.length });
         } finally { saving = false; }
       }

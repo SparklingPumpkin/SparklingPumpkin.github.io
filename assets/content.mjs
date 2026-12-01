@@ -69,8 +69,10 @@ export const sectors = [
           {
             title: { en: "Aligning text with instances", zh: "文本与实例的对齐" },
             text: { en: "A small pretrained network aligns 3D instance representations with text features and transfers to unseen datasets and scenes.", zh: "设计小型预训练网络，用于对齐 3D 实例表征与文本特征，可迁移到未见过的数据集和场景。" },
-            link: "https://sparklingpumpkin.github.io/MSR-3D/",
           },
+        ],
+        links: [
+          { label: { en: "Project page", zh: "项目主页" }, url: "https://sparklingpumpkin.github.io/MSR-3D/" },
         ],
       },
       {
@@ -286,7 +288,9 @@ export function pageCopy(lang) {
       body.cards.forEach((card, i) => {
         copy[`${id}.${i}.title`] = card.title[lang];
         copy[`${id}.${i}.text`] = card.text[lang];
-        copy[`${id}.${i}.linkLabel`] = card.linkLabel?.[lang] || copy.project;
+      });
+      body.links?.forEach(({ label }, i) => {
+        copy[`${id}.links.${i}`] = label[lang] || label[lang === "en" ? "zh" : "en"];
       });
     });
   }

@@ -9,7 +9,7 @@ export function validLink(value) {
   return URL.canParse(value);
 }
 
-export function withCardSources(data) {
+export function withItemSources(data) {
   const result = structuredClone(data);
   result.ui.pageTitle ??= emptyPair();
   for (const sector of result.sectors) {
@@ -18,10 +18,8 @@ export function withCardSources(data) {
     for (const body of sector.bodies) {
       body.pageTitle ??= emptyPair();
       body.description ??= emptyPair();
-      body.cards.forEach((card, index) => {
-        card.source = index;
-        card.linkLabel ??= emptyPair();
-      });
+      body.links ??= [];
+      for (const list of [body.cards, body.links]) list.forEach((item, index) => { item.source = index; });
     }
   }
   return result;
@@ -37,7 +35,7 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
   };
   const string = (path, old, next, property) => {
     if (typeof next !== "string" || next.length > 20000) fail(path);
-    if (property === "link" && next && !validLink(next)) fail(path);
+    if ((property === "link" && next && !validLink(next)) || (property === "url" && !validLink(next))) fail(path);
     if ((property === "start" || property === "end") && !/^\d{4}-(0[1-9]|1[0-2])$/.test(next)) fail(path);
     record(path, "shared", old, next);
     return next;
@@ -75,7 +73,7 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
       field, walk(`${path}.${field}`, value, next[field], field),
     ]));
   };
-  const cards = (path, old, next) => {
+  const list = (path, old, next, labels, shared = []) => {
     if (!Array.isArray(next) || next.length > 50) fail(path);
     const original = new Set(old.map((_, i) => i));
     const previousPending = Object.fromEntries(sides.map(side => {
@@ -83,34 +81,25 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
       for (const key of kept) pending[side].delete(key);
       return [side, kept];
     }));
-    const result = next.map((card, i) => {
-      if (!card || !(card.source === null || (Number.isInteger(card.source) && original.delete(card.source)))) fail(path);
-      const previous = old[card.source] ?? {};
+    const result = next.map((item, i) => {
+      if (!item || !(item.source === null || (Number.isInteger(item.source) && original.delete(item.source)))) fail(path);
+      const previous = old[item.source] ?? {};
       const position = `${path}.${i}`;
-      const previousPosition = `${path}.${card.source}`;
-      record(`${position}.position`, "shared", card.source, i);
-      const link = string(`${position}.link`, previous.link ?? "", card.link ?? "", "link");
-      const field = (key, fallback = {}) => bilingual(`${position}.${key}`, previous[key] ?? fallback,
-        card[key] ?? fallback, previousPending, `${previousPosition}.${key}`);
-      const linkLabel = field("linkLabel", emptyPair());
-      if (!linkLabel.en && !linkLabel.zh) for (const side of sides) pending[side].delete(`${position}.linkLabel`);
-      return {
-        title: field("title"),
-        text: field("text"),
-        ...(link ? { link } : {}),
-        ...(linkLabel.en || linkLabel.zh ? { linkLabel } : {}),
-      };
+      record(`${position}.position`, "shared", item.source, i);
+      const fields = Object.fromEntries(labels.map(key => [
+        key, bilingual(`${position}.${key}`, previous[key] ?? {}, item[key], previousPending, `${path}.${item.source}.${key}`),
+      ]));
+      if (fields.label && sides.every(side => !fields.label[side].trim())) fail(`${position}.label`);
+      for (const key of shared) fields[key] = string(`${position}.${key}`, previous[key] ?? "", item[key], key);
+      return fields;
     });
     for (const i of original) {
       // The removal uses the old index; a separate position record disambiguates a shift.
       record(`${path}.${i}.position`, "shared", i, null);
-      for (const key of ["title", "text"]) for (const side of sides) {
+      for (const key of labels) for (const side of sides) {
         record(`${path}.${i}.${key}`, side, old[i][key][side], null);
       }
-      if (old[i].link) record(`${path}.${i}.link`, "shared", old[i].link, null);
-      if (old[i].linkLabel) for (const side of sides) {
-        record(`${path}.${i}.linkLabel`, side, old[i].linkLabel[side], null);
-      }
+      for (const key of shared) record(`${path}.${i}.${key}`, "shared", old[i][key], null);
     }
     return result;
   };
@@ -137,8 +126,12 @@ export function applyEdits(before, input, history, timestamp = new Date().toISOS
       return object(sectorPath, sector, input.sectors[i], {
         bodies: (old, next) => old.map((body, j) => {
           const path = `${sectorPath}.bodies.${body.id}`;
-          return object(path, body, next[j], { cards: (old, next) => cards(`${path}.cards`, old, next) },
+          const { links = [], ...bodyCopy } = body;
+          const edited = object(path, bodyCopy, next[j], { cards: (old, next) => list(`${path}.cards`, old, next, ["title", "text"]) },
             ["pageTitle", "description"]);
+          const editedLinks = list(`${path}.links`, links, next[j].links, ["label"], ["url"]);
+          if (editedLinks.length) edited.links = editedLinks;
+          return edited;
         }),
       }, ["pageTitle", "listLabel"]);
     }),
@@ -151,22 +144,22 @@ function formatSectors(sectors) {
     id: ${quote(id)}, number: ${quote(number)},
 ${Object.entries(copy).map(([key, value]) => `    ${key}: ${pair(value)},`).join("\n")}
     bodies: [
-${bodies.map(({ id, cards, ...copy }) => {
+${bodies.map(({ id, cards, links, ...copy }) => {
     const compact = !copy.period && !copy.meta && !copy.short;
     const fields = Object.entries(copy).map(([key, value]) => `${key}: ${key === "period"
       ? `{ ${Object.entries(value).map(([key, item]) => `${key}: ${typeof item === "string" ? quote(item) : pair(item)}`).join(", ")} }`
       : pair(value)},`);
     const header = compact ? `        id: ${quote(id)}, ${fields.join(" ")}` :
       [`        id: ${quote(id)},`, ...fields.map(line => `        ${line}`)].join("\n");
-    const entries = cards.map(({ title, text, link, linkLabel }) => [
+    const entries = cards.map(({ title, text }) => [
       `            title: ${pair(title)},`, `            text: ${pair(text)},`,
-      ...(link ? [`            link: ${quote(link)},`] : []),
-      ...(linkLabel ? [`            linkLabel: ${pair(linkLabel)},`] : []),
     ].join("\n"));
     const list = entries.length === 0 ? "        cards: []," : compact && entries.length === 1 ?
       `        cards: [{\n${entries[0].replace(/^  /gm, "")}\n        }],` :
       `        cards: [\n${entries.map(entry => `          {\n${entry}\n          },`).join("\n")}\n        ],`;
-    return `      {\n${header}\n${list}\n      },`;
+    const actions = links?.length ? `\n        links: [\n${links.map(({ label, url }) =>
+      `          { label: ${pair(label)}, url: ${quote(url)} },`).join("\n")}\n        ],` : "";
+    return `      {\n${header}\n${list}${actions}\n      },`;
   }).join("\n")}
     ],
   },`).join("\n")}\n];`;

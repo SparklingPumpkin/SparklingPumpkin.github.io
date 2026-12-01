@@ -13,13 +13,15 @@ import { startServer } from "./serve.mjs";
 import { name, profiles, ui, sectors } from "../assets/content.mjs";
 
 const exec = promisify(execFile);
-const cardPath = "sectors.research.bodies.msr-3d.cards";
+const bodyPath = "sectors.research.bodies.msr-3d";
+const cardPath = `${bodyPath}.cards`;
+const linkPath = `${bodyPath}.links`;
 const route = "/research/?focus=msr-3d&lang=zh&edit";
 const capture = async (page, name) => {
   if (process.env.EDITOR_SCREENSHOTS) await page.screenshot({ path: join(process.env.EDITOR_SCREENSHOTS, `${name}.png`) });
 };
 
-test("in-place editing saves both languages, card operations and hidden copy on the same atlas route", async t => {
+test("in-place editing saves bilingual body links, card operations and hidden copy on the same atlas route", async t => {
   const root = await mkdtemp(join(tmpdir(), "atlas-editor-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await Promise.all(["assets", "scripts"].map(dir => cp(dir, join(root, dir), { recursive: true })));
@@ -45,8 +47,9 @@ test("in-place editing saves both languages, card operations and hidden copy on 
   await page.goto(`${base}${route}`);
   await page.locator('html[data-inline-editor][data-renderer="webgl2"][data-focus="msr-3d"]').waitFor({ state: "attached" });
   const field = key => page.locator(`[data-field="${cardPath}.${key}"]`);
+  const linkLabel = i => page.locator(`[data-field="${linkPath}.${i}.label"]`);
   const toolbar = page.getByLabel("Edit mode", { exact: true });
-  const before = sectors[0].bodies[0].cards;
+  const { cards: before, links: originalLinks } = sectors[0].bodies[0];
   assert.equal(await field("0.text").textContent(), before[0].text.zh);
   await field("0.text").hover();
   await page.locator(".edit-tooltip").filter({ hasText: `${cardPath}.0.text` }).waitFor();
@@ -79,17 +82,26 @@ test("in-place editing saves both languages, card operations and hidden copy on 
   assert.equal(await field("2.title").getAttribute("contenteditable"), "plaintext-only");
   await field("2.title").fill("新增卡片");
   await page.keyboard.press("Enter");
-  await cards.getByRole("button", { name: "Edit link for card 3" }).click();
-  await page.getByRole("textbox", { name: "Link label (ZH)" }).fill("卡片链接");
-  await page.getByRole("textbox", { name: "Link URL" }).fill("https://example.com/note");
+  assert.equal(await cards.getByRole("link").count(), 0);
+  const links = page.locator("#msr-3d .body-links");
+  assert.equal(await linkLabel(0).textContent(), originalLinks[0].label.zh);
+  await links.getByRole("button", { name: "Add body link" }).click();
+  await page.getByRole("textbox", { name: "Link label (ZH)" }).fill("论文");
+  const url = page.getByRole("textbox", { name: "Link URL" });
+  await url.fill("not a URL");
   await page.getByRole("button", { name: "Apply link" }).click();
-  assert.equal(await field("2.linkLabel").textContent(), "卡片链接");
+  assert.equal(await url.evaluate(input => input.validity.valid), false);
+  assert.equal(await linkLabel(1).count(), 0);
+  await url.fill("https://example.com/paper");
+  await page.getByRole("button", { name: "Apply link" }).click();
+  assert.equal(await linkLabel(1).textContent(), "论文");
+  assert.equal(await linkLabel(1).getAttribute("data-edit-mark"), "EN pending");
   await capture(page, "04-add-reorder-and-link");
 
   await toolbar.getByRole("button", { name: "Open hidden text" }).click();
   const hidden = page.getByRole("region", { name: "Hidden text" });
   await hidden.locator('[data-group="research"] > summary').click();
-  const hiddenPath = "sectors.research.bodies.msr-3d.description";
+  const hiddenPath = `${bodyPath}.description`;
   await hidden.locator(`[data-hidden-field="${hiddenPath}.en"]`).fill("A custom search description.");
   assert.match(await hidden.locator(`[data-edit-badge="${hiddenPath}"]`).textContent(), /pending/);
   await capture(page, "05-hidden-text-panel");
@@ -108,14 +120,14 @@ test("in-place editing saves both languages, card operations and hidden copy on 
   assert.equal(body.cards.length, 3);
   assert.deepEqual(body.cards[0].text, { en: before[0].text.en, zh: changedText });
   assert.deepEqual(body.cards[1], before[2]);
-  assert.equal(body.cards[2].link, "https://example.com/note");
-  assert.deepEqual(body.cards[2].linkLabel, { en: "", zh: "卡片链接" });
+  assert.deepEqual(body.cards[2], { title: { en: "", zh: "新增卡片" }, text: { en: "", zh: "" } });
+  assert.deepEqual(body.links, [...originalLinks, { label: { en: "", zh: "论文" }, url: "https://example.com/paper" }]);
   assert.equal(body.description.en, "A custom search description.");
   const logged = await history();
   const log = logged.changes.find(entry => entry.fieldPath === `${cardPath}.0.text` && entry.side === "zh");
   assert.deepEqual(log, { fieldPath: `${cardPath}.0.text`, side: "zh", old: before[0].text.zh, new: changedText,
     timestamp: new Date(log.timestamp).toISOString(), needsEnglishUpdate: true });
-  assert.deepEqual(logged.pendingEnglish, [`${cardPath}.0.text`, `${cardPath}.2.linkLabel`, `${cardPath}.2.title`]);
+  assert.deepEqual(logged.pendingEnglish, [`${cardPath}.0.text`, `${cardPath}.2.title`, `${linkPath}.1.label`]);
   assert.deepEqual(logged.pendingChinese, [hiddenPath]);
   assert.ok(logged.changes.some(entry => entry.fieldPath === `${cardPath}.1.position` && entry.old === 2 && entry.new === 1));
   assert.ok(logged.changes.some(entry => entry.fieldPath === `${cardPath}.1.position` && entry.old === 1 && entry.new === null));
@@ -124,6 +136,15 @@ test("in-place editing saves both languages, card operations and hidden copy on 
   await toolbar.getByRole("button", { name: "Close hidden text" }).click();
   await page.locator('[data-language="en"]').click();
   assert.equal(await field("0.text").textContent(), before[0].text.en);
+  assert.equal(await linkLabel(1).textContent(), "论文", "Untranslated links keep an accessible label");
+  await linkLabel(1).click();
+  assert.equal(await url.inputValue(), "https://example.com/paper");
+  await page.getByRole("textbox", { name: "Link label (EN)" }).fill("Paper");
+  await url.fill("/paper/");
+  await page.getByRole("button", { name: "Apply link" }).click();
+  await links.getByRole("button", { name: "Delete body link 1" }).click();
+  assert.equal(await linkLabel(0).textContent(), "Paper");
+  assert.equal(await linkLabel(1).count(), 0);
   assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), "A custom search description.");
   await field("0.text").click();
   await field("0.text").fill("Canceled draft");
@@ -136,8 +157,11 @@ test("in-place editing saves both languages, card operations and hidden copy on 
   await toolbar.getByRole("button", { name: "Save" }).click();
   await toolbar.getByRole("status").filter({ hasText: "Saved and regenerated" }).waitFor();
   await field("0.text").filter({ hasText: "Synced English" }).waitFor();
-  assert.deepEqual((await history()).pendingEnglish, [`${cardPath}.2.linkLabel`, `${cardPath}.2.title`]);
+  assert.deepEqual((await history()).pendingEnglish, [`${cardPath}.2.title`]);
   assert.deepEqual((await history()).pendingChinese, [hiddenPath]);
+  const { sectors: updated } = await import(`${modules}?after=2`);
+  assert.deepEqual(updated[0].bodies[0].links, [{ label: { en: "Paper", zh: "论文" }, url: "/paper/" }]);
+  assert.match(await readFile(join(root, "research/index.html"), "utf8"), /class="body-link" href="\/paper\/"/);
 
   await field("0.text").click();
   await field("0.text").fill("Unsaved draft");

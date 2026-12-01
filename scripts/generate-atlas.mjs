@@ -16,8 +16,9 @@ for (const sector of sectors) {
     fields[`${body.id}.short`] = `${bodyPath}.${body.short ? "short" : "name"}`;
     for (const key of ["start", "end", "status"]) fields[`${body.id}.${key}`] = `${bodyPath}.period.${key}`;
     body.cards.forEach((_, i) => {
-      for (const key of ["title", "text", "linkLabel"]) fields[`${body.id}.${i}.${key}`] = `${bodyPath}.cards.${i}.${key}`;
+      for (const key of ["title", "text"]) fields[`${body.id}.${i}.${key}`] = `${bodyPath}.cards.${i}.${key}`;
     });
+    body.links?.forEach((_, i) => { fields[`${body.id}.links.${i}`] = `${bodyPath}.links.${i}.label`; });
   }
 }
 const field = key => `data-field="${fields[key]}"`;
@@ -45,7 +46,7 @@ function documentFor(sector, lang) {
         <h2 class="fallback-heading" id="heading-${item.id}" ${text(`${item.id}.name`)}>${value(`${item.id}.name`)}</h2>
         <ol class="body-list" ${label(`${item.id}.list`)}>
 ${item.bodies.map((body, index) => {
-    const { id, cards, period, meta } = body;
+    const { id, cards, period, meta, links } = body;
     const code = `${bodyNumber(item, index)} / ${span(`${id}.type`)}`;
     return `          <li data-object="${id}">
             <a class="marker body-marker" data-marker="${id}" ${routeLink(item, body)} ${label(`${id}.name`)}>
@@ -60,11 +61,13 @@ ${item.bodies.map((body, index) => {
                 <header class="body-notes">
                   <p class="detail-id">${code}</p>
 ${period || meta ? `                  <p class="body-meta">${period ? periodLabel(id, period) : span(`${id}.meta`)}</p>\n` : ""}                </header>
-                <div class="body-cards" role="region" ${label("contents")}>
-${cards.map(({ link }, i) => `                  <section class="body-card">
+${links?.length ? `                <div class="body-links">
+${links.map(({ url }, i) => `                  <a class="body-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${span(`${id}.links.${i}`)}<span aria-hidden="true">↗</span></a>`).join("\n")}
+                </div>\n` : ""}                <div class="body-cards" role="region" ${label("contents")}>
+${cards.map((_, i) => `                  <section class="body-card">
                     <h4 ${text(`${id}.${i}.title`)}>${value(`${id}.${i}.title`)}</h4>
                     <p ${text(`${id}.${i}.text`)}>${value(`${id}.${i}.text`)}</p>
-${link ? `                    <a class="project-link" href="${escape(link)}">${span(`${id}.${i}.linkLabel`)} <span aria-hidden="true">↗</span></a>\n` : ""}                  </section>`).join("\n")}
+                  </section>`).join("\n")}
                 </div>
               </div>
             </article>
@@ -93,9 +96,9 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=11">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=16" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=12">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=17" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>

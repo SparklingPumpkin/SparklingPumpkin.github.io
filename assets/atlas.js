@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=4";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=5";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -49,6 +49,7 @@ let activeMarkers = [];
 let paused = false;
 let previousHot;
 let languageSwap;
+let simulationLabel;
 const languageMotion = new Set();
 const dragThreshold = 5;
 const velocityWindow = 80;
@@ -71,6 +72,12 @@ function measureHome() {
     main.style.setProperty("--body-stage-bottom", `${bodyStageBottom}px`);
     main.style.setProperty("--body-split", `${bodySplit}px`);
   }
+  if (route.sector?.id === "research" && route.body && route.body.id !== "simulation") {
+    const marker = markers.get("simulation");
+    const text = marker.querySelector(".marker-name");
+    simulationLabel = { width: marker.offsetWidth, height: text.offsetHeight + 2 * text.offsetTop,
+      top: headerBottom, bottom: smallMap.matches ? bodyStageBottom : footerTop };
+  } else simulationLabel = undefined;
   const title = box(homeTitle);
   return {
     earth: box(homeGlobe), galaxies: galaxySizes.map(box), headerBottom, footerTop, bodyStageBottom, bodySplit,
@@ -178,7 +185,7 @@ function languageText() {
   return [...document.querySelectorAll([
     ".identity :is(.brand, .intro)", "#home-title", ".globe-hint", ".galaxy-label > span",
     ".body-marker > span", ".landmark", ".planet-title .hero-title", ".body-notes > p",
-    ".body-card > :is(h4, p, a)", ".compass-title", ".site-footer [data-credits] .link-text", "#view-instructions",
+    ".body-link", ".body-card > :is(h4, p)", ".compass-title", ".site-footer [data-credits] .link-text", "#view-instructions",
   ].join(","))].filter(element => {
     const box = element.getBoundingClientRect();
     const panel = element.closest(".body-panel")?.getBoundingClientRect();
@@ -219,7 +226,7 @@ function chooseLanguage(next) {
     { duration: 86, easing: "ease-in", fill: "forwards" }));
   Promise.all(exits).then(() => {
     if (languageSwap !== pending) return;
-    const sizes = route.body ? [...document.getElementById(route.body.id).querySelectorAll(".body-panel, .body-notes, .body-card")]
+    const sizes = route.body ? [...document.getElementById(route.body.id).querySelectorAll(".body-panel, .body-notes, .body-links, .body-card")]
       .map(element => [element, element.getBoundingClientRect().height]) : [];
     stopLanguageMotion(true);
     const updates = sizes.map(([element, start]) => [element, start, element.getBoundingClientRect().height]);
@@ -410,12 +417,12 @@ function syncMotion() {
   renderer.setMotion(paused, reduce.matches);
 }
 
-const hudPoint = {}, ringPoint = {};
+const hudPoint = {}, ringPoint = {}, nearbyPoint = {};
 const transformAt = (element, x, y) => {
   const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   if (element.style.transform !== transform) element.style.transform = transform;
 };
-function drawHUD(project, _width, _height, flying, landing, hot, hasFirstFrame) {
+function drawHUD(project, width, _height, flying, landing, hot, hasFirstFrame) {
   if (!hasFirstFrame) {
     root.dataset.renderer = "webgl2";
     root.classList.remove("scene-loading");
@@ -433,7 +440,10 @@ function drawHUD(project, _width, _height, flying, landing, hot, hasFirstFrame) 
       const element = markers.get(id);
       const point = project(id, hudPoint);
       element.classList.toggle("offscreen", !point.visible);
-      if (point.visible) transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
+      if (point.visible) {
+        if (id === "simulation" && simulationLabel?.width) placeSimulationLabel(element, point, project, width);
+        else transformAt(element, point.x, point.y + point.r + (id === "earth" ? 6 : 12));
+      }
     }
   }
   if (hot !== previousHot) {
@@ -447,6 +457,32 @@ function drawHUD(project, _width, _height, flying, landing, hot, hasFirstFrame) 
   const id = !route.sector && hot !== "earth" ? sectors.find(item => item.id === hot || item.bodies.some(body => body.id === hot))?.id : hot;
   const clickable = id && id !== route.body?.id && id !== route.sector?.id && (id !== "earth" || route.sector);
   cursor?.setObject(clickable ? project(id, ringPoint) : undefined, Boolean(hot && hot !== "earth" && hot !== route.sector?.id));
+}
+
+function placeSimulationLabel(element, point, project, viewportWidth) {
+  const { width, height, top, bottom } = simulationLabel;
+  const half = width / 2;
+  const clampX = x => Math.max(half + 4, Math.min(x, viewportWidth - half - 4));
+  const x = clampX(point.x);
+  const y = point.y + point.r + 12;
+  const fits = (center, upper) => {
+    if (center - half < 4 || center + half > viewportWidth - 4 || upper < top || upper + height > bottom) return false;
+    for (const id of [route.body.id, ...activeMarkers]) {
+      if (id === "simulation") continue;
+      const { x, y, r, visible } = project(id, nearbyPoint);
+      if (visible && Math.hypot(
+        x - Math.max(center - half, Math.min(x, center + half)),
+        y - Math.max(upper, Math.min(y, upper + height)),
+      ) < r + 4) return false;
+    }
+    return true;
+  };
+  // Keep the label attached to its planet when there is no room directly below it.
+  const options = [[x, y], [clampX(x - width / 4), y], [clampX(x + width / 4), y],
+    [x, point.y - point.r - height - 12],
+    [point.x - point.r - half - 12, point.y - height / 2],
+    [point.x + point.r + half + 12, point.y - height / 2]];
+  transformAt(element, ...(options.find(([x, y]) => fits(x, y)) ?? options[0]));
 }
 
 const anchorsAreDraggable = id => !sectors.some(sector => sector.id === id);
@@ -723,7 +759,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=15");
+    const { createUniverse } = await import("./atlas-scene.js?v=16");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,

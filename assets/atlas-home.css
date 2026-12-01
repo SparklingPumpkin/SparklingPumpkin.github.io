@@ -312,7 +312,7 @@ html:not(.immersive) .home-artwork { display: none; }
 }
 
 html:lang(zh) :is(.intro, .hero-title, .galaxy-label, .galaxy-index, .globe-hint, .eyebrow, .detail-id,
-  .marker-name, .marker-code, .landmark, .project-link, .body-card h4, .compass-title, .site-footer a,
+  .marker-name, .marker-code, .landmark, .body-link, .body-card h4, .compass-title, .site-footer a,
   .intro-skip, #view-instructions) {
   letter-spacing: .055em;
   text-transform: none;
