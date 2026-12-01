@@ -79,13 +79,13 @@ try {
     const intro = await page.evaluate(() => window.introTiming);
     const idle = await page.evaluate(() => window.measureIdle());
     const plan = [
-      ["universe-to-galaxy", '[data-marker="research"]'],
-      ["galaxy-to-body", '[data-marker="msr-3d"]'],
-      ["body-to-neighbor", '[data-marker="surface"]'],
+      ["universe-to-agent-lab", '[data-marker="agent-lab"]'],
+      ["agent-lab-to-skill-hub", '[data-marker="skill-hub"]'],
+      ["skill-hub-to-agent-workflows", '[data-marker="agent-workflows"]'],
       ["neighbor-back-to-body", null],
       ["body-back-to-galaxy", null],
       ["galaxy-to-galaxy", '[data-compass="trajectory"]'],
-      ["back-to-first-galaxy", null],
+      ["back-to-agent-lab", null],
       ["back-to-universe", null],
       ["universe-to-trajectory", '[data-marker="trajectory"]'],
       ["trajectory-to-cards", '[data-marker="zjut"]'],

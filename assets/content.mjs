@@ -211,6 +211,37 @@ export const sectors = [
       },
     ],
   },
+  {
+    id: "agent-lab", number: "04",
+    name: { en: "Agent Lab", zh: "智能体实验室" },
+    field: { en: "LLMs & agents", zh: "大模型与智能体" },
+    coordinates: { en: "RA 03h 24m  /  DEC +36°", zh: "赤经 03h 24m / 赤纬 +36°" },
+    summary: { en: "Skills / workflows / notes", zh: "技能、工作流与笔记" },
+    description: { en: "A space for reusable agent skills, multi-agent experiments, and notes on large language models and world models.", zh: "这里将收录可复用的智能体技能、多智能体实验，以及大语言模型与世界模型的学习笔记。" },
+    bodies: [
+      {
+        id: "skill-hub", name: { en: "Skill Hub", zh: "技能库" }, type: { en: "Skills", zh: "技能" },
+        cards: [{
+          title: { en: "Coming soon", zh: "敬请期待" },
+          text: { en: "This space is for reusable skills, tools, and prompts for agents built with large language models. Nothing has been published here yet.", zh: "这里将收录适用于大语言模型智能体的可复用技能、工具和提示词，暂未发布内容。" },
+        }],
+      },
+      {
+        id: "agent-workflows", name: { en: "Agent Workflows", zh: "智能体工作流" }, type: { en: "Orchestration", zh: "编排" },
+        cards: [{
+          title: { en: "Coming soon", zh: "敬请期待" },
+          text: { en: "A place for experiments in multi-agent orchestration and automation: how agents divide work, hand it off, and bring the results together.", zh: "这里将记录多智能体编排与自动化实验，探索智能体如何分工、交接任务并汇总结果。" },
+        }],
+      },
+      {
+        id: "model-notes", name: { en: "Model Notes", zh: "模型笔记" }, type: { en: "Reading", zh: "阅读" },
+        cards: [{
+          title: { en: "Coming soon", zh: "敬请期待" },
+          text: { en: "Reading notes on large language models and world models will go here, along with questions worth revisiting.", zh: "这里将整理关于大语言模型和世界模型的阅读笔记，以及值得继续追问的问题。" },
+        }],
+      },
+    ],
+  },
 ];
 
 export function destination(sector, body, lang) {

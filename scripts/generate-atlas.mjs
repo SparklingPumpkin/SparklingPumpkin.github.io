@@ -4,6 +4,7 @@ import { profiles, sectors, destination, pageCopy, pageMetadata } from "../asset
 const escape = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const staticDestination = (sector, body, lang) => `${lang === "zh" ? "/zh" : ""}${destination(sector)}${body ? `#${body.id}` : ""}`;
 const creditsPath = lang => lang === "zh" ? "/zh/credits/" : "/assets/world/credits.html";
+const site = "https://sparklingpumpkin.github.io";
 
 function documentFor(sector, lang) {
   const copy = pageCopy(lang);
@@ -66,18 +67,18 @@ ${link ? `                    <a class="project-link" href="${escape(link)}">${s
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sparklingpumpkin.github.io${staticDestination(sector, null, lang)}">
+  <meta property="og:url" content="${site}${staticDestination(sector, null, lang)}">
   <meta property="og:locale" content="${lang === "zh" ? "zh_CN" : "en_US"}">
-  <link rel="canonical" href="https://sparklingpumpkin.github.io${staticDestination(sector, null, lang)}">
+  <link rel="canonical" href="${site}${staticDestination(sector, null, lang)}">
   <link rel="alternate" hreflang="en" href="${staticDestination(sector, null, "en")}">
   <link rel="alternate" hreflang="zh-CN" href="${staticDestination(sector, null, "zh")}">
   <link rel="icon" href="data:,">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=8">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=7">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=13" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=9">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=14" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>${escape(title)}</title>
 </head>
 <body>
@@ -123,7 +124,7 @@ ${sectorLinks}
         <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
           <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
           <path class="chart-axis" d="M80 5v140M10 75h140"/>
-          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95"/>
+          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95M25 84Q53 96 80 75"/>
           <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
         <a ${routeLink(null)} data-compass="home" ${label("universe")}><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" ${text("earth")}>${value("earth")}</span></a>
@@ -175,8 +176,10 @@ function creditsFor(lang) {
 `;
 }
 
-for (const lang of ["en", "zh"]) {
-  for (const sector of [null, ...sectors]) {
+const languages = ["en", "zh"];
+const pages = [null, ...sectors];
+for (const lang of languages) {
+  for (const sector of pages) {
     const directory = new URL(`..${staticDestination(sector, null, lang)}`, import.meta.url);
     await mkdir(directory, { recursive: true });
     await writeFile(new URL("index.html", directory), documentFor(sector, lang));
@@ -185,3 +188,9 @@ for (const lang of ["en", "zh"]) {
   await mkdir(new URL("./", credits), { recursive: true });
   await writeFile(credits, creditsFor(lang));
 }
+
+await writeFile(new URL("../sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${languages.flatMap(lang => pages.map(sector => `  <url><loc>${site}${staticDestination(sector, null, lang)}</loc></url>`)).join("\n")}
+</urlset>
+`);

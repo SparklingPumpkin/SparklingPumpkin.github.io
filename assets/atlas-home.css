@@ -158,12 +158,14 @@ html:not(.immersive) .home-artwork { display: none; }
   place-items: center;
   transform: translate(-50%, -50%);
 }
-.galaxy-slot:nth-child(n + 2) { --side: 1; }
+.galaxy-slot:nth-child(2), .galaxy-slot:nth-child(3) { --side: 1; }
 .galaxy-slot:nth-child(2) { --star-size: 126px; --dx: .9; --dy: 1.04; }
 .galaxy-slot:nth-child(3) { --star-size: 134px; --row: 1; --dx: .98; --dy: .95; }
+.galaxy-slot:nth-child(4) { --star-size: 130px; --row: 1; --dx: .93; --dy: 1.02; }
 [data-system="research"] { --signal: #80f5dd; }
 [data-system="trajectory"] { --signal: #a4c4ff; }
 [data-system="beyond-research"] { --signal: #e2acf5; }
+[data-system="agent-lab"] { --signal: #f6be7b; }
 .galaxy-size { display: block; width: calc(var(--star-size) * var(--star-scale, 1)); aspect-ratio: 1.32; }
 .galaxy-label {
   display: block;
@@ -181,8 +183,8 @@ html:not(.immersive) .home-artwork { display: none; }
   pointer-events: auto;
 }
 .immersive .galaxy-label::before { content: ""; position: absolute; inset: -.35rem -.4rem; }
-.immersive .galaxy-slot:first-child .galaxy-label { right: 52%; text-align: right; }
-.immersive .galaxy-slot:nth-child(n + 2) .galaxy-label { left: 42%; text-align: left; }
+.immersive .galaxy-slot:is(:first-child, :nth-child(4)) .galaxy-label { right: 52%; text-align: right; }
+.immersive .galaxy-slot:is(:nth-child(2), :nth-child(3)) .galaxy-label { left: 42%; text-align: left; }
 .galaxy-index { display: block; margin-top: .35rem; color: #a2b3c9; font-size: .73em; letter-spacing: .08em; }
 .galaxy-label::after {
   position: absolute;
@@ -193,7 +195,7 @@ html:not(.immersive) .home-artwork { display: none; }
   transform: scaleX(0);
   transform-origin: left;
 }
-.galaxy-slot:first-child .galaxy-label::after { transform-origin: right; }
+.galaxy-slot:is(:first-child, :nth-child(4)) .galaxy-label::after { transform-origin: right; }
 .galaxy-label:is(:hover, :focus-visible, :active), .galaxy-slot.is-hovered .galaxy-label { color: var(--signal); }
 .galaxy-label:is(:hover, :focus-visible)::after, .galaxy-slot.is-hovered .galaxy-label::after { transform: scaleX(1); }
 .immersive[data-flight]:not([data-flight-landing]) .home-scene { opacity: 0; transition: none; }
@@ -254,14 +256,19 @@ html:not(.immersive) .home-artwork { display: none; }
 
 @media (max-width: 700px) {
   .immersive[data-level="universe"] .atlas-main { margin-top: .5rem; }
+}
+@media (max-width: 719px), (max-aspect-ratio: 94 / 100) {
   .immersive .home-scene {
     --stage-height: clamp(25rem, calc(100svh - 12.5rem), 46rem);
-    --orbit-x: min(30vw, 164px);
-    --orbit-y: max(calc(var(--globe-diameter) / 2 + 66px), clamp(115.2px, 22svh, 200px));
-    --star-scale: .76;
+    --globe-diameter: min(480px, 60vw, calc(var(--stage-height) * .67));
+    --orbit-x: min(27vw, 230px);
+    --orbit-y: max(calc(var(--globe-diameter) / 2 + 45px), clamp(116px, 21svh, 200px));
+    --star-scale: .88;
   }
+  .immersive .galaxy-size { width: min(calc(var(--star-size) * var(--star-scale)), 22vw); }
   .galaxy-label { letter-spacing: .1em; }
-  .galaxy-slot:nth-child(3) { --dy: 1.02; --dx: .94; }
+  .galaxy-slot:first-child { --dy: 1; }
+  .galaxy-slot:nth-child(3) { --dy: .99; --dx: .94; }
   .immersive .galaxy-slot:nth-child(n) .galaxy-label {
     right: auto;
     left: 50%;
@@ -291,39 +298,10 @@ html:not(.immersive) .home-artwork { display: none; }
   .language-switch { --language-cell: 1.45rem; }
 }
 @media (max-width: 24em) {
-  .immersive .home-scene {
-    --stage-height: calc(60vw + 9rem);
-    --star-scale: .46;
-    height: auto;
-  }
-  .home-artwork { position: relative; height: var(--stage-height); }
+  .immersive .home-scene { --star-scale: .50; }
+  .galaxy-slot:first-child { --dy: 1.08; }
+  .galaxy-slot:nth-child(2) { --dy: 1.13; }
   .globe-hint { top: calc(50% + var(--globe-diameter) / 2 + .65rem); inset-inline: 7%; line-height: 1.45; }
-  .immersive #sector-markers {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr));
-    gap: .5rem;
-    margin: 0 min(7.5vw, 2rem) 1.2rem;
-  }
-  .immersive .galaxy-slot {
-    position: relative;
-    inset: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    gap: .6rem;
-    padding: .55rem .5rem;
-    border-bottom: 1px solid var(--line);
-    transform: none;
-  }
-  .immersive .galaxy-slot:nth-child(n) .galaxy-label {
-    position: static;
-    width: auto;
-    max-width: none;
-    white-space: normal;
-    text-align: start;
-    translate: none;
-    overflow-wrap: anywhere;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .language-switch::before { transition: translate .26s cubic-bezier(.22,.72,.24,1); }

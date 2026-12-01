@@ -72,6 +72,23 @@ test("the content editor loads, saves bilingual changes and card operations, and
   await page.getByRole("button", { name: /Save & regenerate/ }).click();
   await preview.filter({ hasText: "Synced English" }).waitFor();
   assert.deepEqual((await history()).pendingEnglish, [`${path}.2.title`]);
+  const lab = sectors.find(sector => sector.id === "agent-lab");
+  const labPanel = page.locator('[data-group="sectors.agent-lab"]');
+  await labPanel.locator(":scope > summary").click();
+  for (const body of lab.bodies) {
+    const bodyPanel = labPanel.locator(`[data-group="sectors.agent-lab.bodies.${body.id}"]`);
+    await bodyPanel.locator(":scope > summary").click();
+    assert.equal(await bodyPanel.getByRole("textbox", { name: "text (zh)" }).inputValue(), body.cards[0].text.zh);
+    assert.equal(await bodyPanel.getByRole("textbox", { name: "text (en)" }).inputValue(), body.cards[0].text.en);
+  }
+  await page.locator("#page").selectOption("/agent-lab/?focus=skill-hub");
+  const skillPreview = page.frameLocator("#preview").locator("#skill-hub .body-card");
+  await skillPreview.filter({ hasText: lab.bodies[0].cards[0].text.en }).waitFor();
+  await labPanel.locator('[data-field="sectors.agent-lab.bodies.skill-hub.cards.0.text"]')
+    .getByRole("textbox", { name: "text (en)" }).fill("Edited Skill Hub placeholder");
+  await page.getByRole("button", { name: /Save & regenerate/ }).click();
+  await skillPreview.filter({ hasText: "Edited Skill Hub placeholder" }).waitFor();
+  assert.match(await readFile(join(root, "agent-lab/index.html"), "utf8"), /Edited Skill Hub placeholder/);
   const forbidden = await fetch(`${base}/_editor/content`, {
     method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json" }, body: "{}",
   });

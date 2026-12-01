@@ -9,6 +9,8 @@ import { BODY, PARTICLES } from "../assets/globe-shaders.js";
 import { masks } from "../assets/spherical-masks.js";
 
 let server, browser, base;
+const allBodies = sectors.flatMap(sector => sector.bodies);
+const agentLab = sectors.find(sector => sector.id === "agent-lab");
 
 before(async () => {
   if (process.env.TEST_BASE) base = process.env.TEST_BASE.replace(/\/$/, "");
@@ -98,7 +100,7 @@ test("the Earth and body titles are centered on their planets in uppercase mono 
   }
 });
 
-test("all nine hero bodies sit left of vertical glass cards; phones can scroll below the scene", async t => {
+test("hero bodies sit left of vertical glass cards; phones can scroll below the scene", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
   for (const sector of sectors) for (const body of sector.bodies) {
@@ -149,7 +151,7 @@ test("cards never intersect the projected hero and halo at desktop, ultrawide, t
   }
 });
 
-test("direct loads and refresh cover the universe, three galaxies and all nine bodies", async t => {
+test("direct loads and refresh cover the universe, four galaxies and all twelve bodies", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
   await load(page, "/", "universe");
@@ -174,7 +176,76 @@ test("direct loads and refresh cover the universe, three galaxies and all nine b
     }
   }
   await page.reload();
-  await expectRoute(page, "/beyond-research/?focus=photography", "body", "beyond-research", "photography");
+  await expectRoute(page, "/agent-lab/?focus=model-notes", "body", "agent-lab", "model-notes");
+});
+
+test("the Earth is framed by four small, labeled galaxies at wide, tablet, and phone sizes", async t => {
+  const { page } = await open(t, { reducedMotion: "reduce" });
+  await exposeScene(page);
+  await load(page, "/", "universe");
+  const labels = page.getByRole("navigation", { name: "Portfolio sectors" }).getByRole("link");
+  assert.equal(await labels.count(), 4);
+  for (const [width, height] of [
+    [1280, 720], [1440, 900], [1920, 1080], [3440, 1440], [820, 1180], [768, 1024], [393, 852], [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await rendered(page);
+    const earth = await projected(page, "earth");
+    const quadrants = new Set();
+    assert.ok(Math.abs(earth.x - width / 2) < 1);
+    for (const [i, sector] of sectors.entries()) {
+      const { x, y, r, visible } = await projected(page, sector.id);
+      quadrants.add(`${Math.sign(x - earth.x)},${Math.sign(y - earth.y)}`);
+      const label = await labels.nth(i).boundingBox();
+      const labelGap = Math.hypot(earth.x - Math.max(label.x, Math.min(earth.x, label.x + label.width)),
+        earth.y - Math.max(label.y, Math.min(earth.y, label.y + label.height)));
+      const location = `${sector.id} at ${width}×${height}`;
+      assert.ok(visible && r < earth.r * .4 && Math.hypot(x - earth.x, y - earth.y) > earth.r + r, location);
+      assert.ok(label.x >= 0 && label.x + label.width <= width && label.y >= 0 && label.y + label.height <= height &&
+        labelGap > earth.r, `${location}: label must clear the globe and viewport edges`);
+    }
+    assert.equal(quadrants.size, 4);
+  }
+  await page.getByRole("button", { name: "Star map" }).click();
+  const chart = page.getByRole("navigation", { name: "Star map" }).locator(".compass-chart");
+  assert.deepEqual(await chart.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("aria-label"))),
+    ["Universe", "Research", "Trajectory", "Beyond Research", "Agent Lab"]);
+  await compass(page, "Agent Lab").click();
+  await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
+});
+
+test("Agent Lab supports galaxy arrows, body-disc switches, Chinese deep links and language changes", async t => {
+  const { page } = await open(t);
+  await load(page, "/beyond-research/", "galaxy", "beyond-research");
+  await page.getByRole("button", { name: "Pause rotation" }).click();
+  await page.keyboard.press("ArrowRight");
+  await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
+  await settled(page);
+  await page.keyboard.press("ArrowRight");
+  await expectRoute(page, "/research/", "galaxy", "research");
+  await settled(page);
+  await page.keyboard.press("ArrowLeft");
+  await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
+  await settled(page);
+  await page.getByRole("link", { name: "Skill Hub", exact: true }).click();
+  await settled(page);
+  await expectRoute(page, "/agent-lab/?focus=skill-hub", "body", "agent-lab", "skill-hub");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator("html").getAttribute("data-body-switch"), "");
+  await settled(page);
+  await expectRoute(page, "/agent-lab/?focus=agent-workflows", "body", "agent-lab", "agent-workflows");
+  await checkCards(page, agentLab.bodies[1]);
+  await page.locator(".compass-bodies:visible").getByRole("link", { name: "Model Notes" }).click();
+  await expectRoute(page, "/agent-lab/?focus=model-notes", "body", "agent-lab", "model-notes");
+  await settled(page);
+  await checkCards(page, agentLab.bodies[2]);
+
+  await load(page, "/zh/agent-lab/?focus=skill-hub", "body", "agent-lab", "skill-hub");
+  assert.equal(await page.title(), "技能库 — 傅迦南");
+  await checkCards(page, agentLab.bodies[0], "zh");
+  await page.getByRole("link", { name: "切换至英文" }).click();
+  await expectRoute(page, "/zh/agent-lab/?focus=skill-hub&lang=en", "body", "agent-lab", "skill-hub");
+  await checkCards(page, agentLab.bodies[0]);
 });
 
 test("legacy URL and hash links focus the equivalent Trajectory body", async t => {
@@ -342,7 +413,7 @@ test("WebGL disabled and JavaScript disabled keep the full portfolio legible", a
   await page.goto(base + "/trajectory/?focus=51world");
   await page.waitForSelector('html[data-renderer="static"]', { state: "attached" });
   assert.equal(await page.locator("canvas").isVisible(), false);
-  assert.equal(await page.locator("main article:visible").count(), 9);
+  assert.equal(await page.locator("main article:visible").count(), allBodies.length);
   assert.match(await page.locator("main").textContent(), /dynamic scene reconstruction and vehicle relighting/);
   assert.equal(await page.locator('[id="51world"]').getAttribute("data-selected"), "true");
   for (const sector of sectors) for (const body of sector.bodies) await checkCards(page, body);
@@ -353,16 +424,24 @@ test("WebGL disabled and JavaScript disabled keep the full portfolio legible", a
   const { page: noScripts } = await open(t, { javaScriptEnabled: false });
   await noScripts.goto(base + "/trajectory/?focus=shu");
   for (const body of sectors[1].bodies) await checkCards(noScripts, body);
-  await noScripts.goto(base + "/beyond-research/");
-  assert.equal(await noScripts.locator("main article:visible").count(), 9);
+  await noScripts.goto(base + "/agent-lab/");
+  assert.equal(await noScripts.locator("main article:visible").count(), allBodies.length);
+  assert.equal(await noScripts.locator("#agent-lab").evaluate(section => getComputedStyle(section).order), "-1");
+  for (const body of agentLab.bodies) await checkCards(noScripts, body);
   await noScripts.getByRole("link", { name: "Switch to Chinese" }).click();
-  await noScripts.waitForURL(base + "/zh/beyond-research/");
+  await noScripts.waitForURL(base + "/zh/agent-lab/");
   assert.equal(await noScripts.locator("html").getAttribute("lang"), "zh-CN");
-  assert.equal(await noScripts.getByRole("heading", { name: "摄影" }).isVisible(), true);
-  await checkCards(noScripts, sectors[2].bodies[2], "zh");
+  assert.equal(await noScripts.getByRole("heading", { name: "智能体实验室", level: 1 }).isVisible(), true);
+  for (const body of agentLab.bodies) await checkCards(noScripts, body, "zh");
   await noScripts.goto(base + "/experience/");
   await noScripts.waitForURL(base + "/trajectory/#51world");
   assert.equal(await noScripts.locator('[id="51world"]').isVisible(), true);
+});
+
+test("canonical sitemap lists the English and Chinese Agent Lab routes", async () => {
+  const sitemap = await fetch(base + "/sitemap.xml");
+  assert.equal(sitemap.status, 200);
+  assert.match(await sitemap.text(), /<loc>https:\/\/sparklingpumpkin\.github\.io\/agent-lab\/<\/loc>[\s\S]+<loc>https:\/\/sparklingpumpkin\.github\.io\/zh\/agent-lab\/<\/loc>/);
 });
 
 test("language switches in place, localizes the whole view, and persists with query overrides", async t => {
@@ -751,6 +830,10 @@ test("mobile swipes navigate only from empty sky; object swipes rotate and taps 
   await expectRoute(page, "/trajectory/", "galaxy", "trajectory");
   await emptySwipe(1);
   await expectRoute(page, "/research/", "galaxy", "research");
+  await emptySwipe(1);
+  await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
+  await emptySwipe(-1);
+  await expectRoute(page, "/research/", "galaxy", "research");
   const marker = page.locator('[data-marker="msr-3d"]');
   await marker.tap();
   await expectRoute(page, "/research/?focus=msr-3d", "body", "research", "msr-3d");
@@ -778,8 +861,8 @@ test("the intro can be skipped and is absent with reduced motion", async t => {
   assert.equal(await skip.isVisible(), true);
   await skip.click();
   assert.equal(await page.locator("html").getAttribute("data-intro"), null);
-  await page.getByRole("link", { name: /Research 01/ }).click();
-  await expectRoute(page, "/research/", "galaxy", "research");
+  await page.getByRole("link", { name: /Agent Lab 04/ }).click();
+  await expectRoute(page, "/agent-lab/", "galaxy", "agent-lab");
 
   const { page: reduced } = await open(t, { reducedMotion: "reduce" });
   await load(reduced, "/", "universe");
@@ -1132,12 +1215,12 @@ test("the enlarged body spins at 35–50% speed and eases between rates during c
   transitioned(ratios(exit, 1), slow, normal);
 });
 
-test("the nine masks sample distinct, deterministic patterns on nested Fibonacci lattices", () => {
+test("all masks sample distinct, deterministic patterns on nested Fibonacci lattices", () => {
   const radians = Math.PI / 180;
   for (const [compact, count] of [[false, 20480], [true, 9600]]) {
     const masks = new Set();
     const tiers = new Map();
-    for (const { id } of sectors.flatMap(sector => sector.bodies)) {
+    for (const { id } of allBodies) {
       const { data, ends } = bodyLattice(id, compact);
       assert.deepEqual({ data, ends }, bodyLattice(id, compact));
       const marks = [];
@@ -1156,7 +1239,7 @@ test("the nine masks sample distinct, deterministic patterns on nested Fibonacci
       assert.ok(marks.length >= 8, `${id} must retain high-contrast marks in its home tier`);
       masks.add(marks.join(","));
     }
-    assert.equal(masks.size, 9);
+    assert.equal(masks.size, allBodies.length);
   }
 });
 
@@ -1167,7 +1250,7 @@ test("the visible motifs cover both poles and every seam without mirrored hemisp
     const [lon, lat] = fibonacciAngles(i, 76).map(angle => angle * Math.PI / 180);
     directions.push([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]);
   }
-  for (const { id } of sectors.flatMap(sector => sector.bodies)) {
+  for (const { id } of allBodies) {
     const mask = masks[id];
     for (const fold of [
       ([x, y, z]) => [-x, y, -z], // old front/back mapping
@@ -1202,11 +1285,11 @@ test("the visible motifs cover both poles and every seam without mirrored hemisp
   }
 });
 
-test("all nine bodies share Earth's dotted-globe shaders with soft, size-based LOD", async t => {
+test("all bodies share Earth's dotted-globe shaders with soft, size-based LOD", async t => {
   const { page } = await open(t, { reducedMotion: "reduce" });
   await exposeScene(page);
   await load(page, "/", "universe");
-  const ids = sectors.flatMap(sector => sector.bodies.map(body => body.id));
+  const ids = allBodies.map(body => body.id);
   const materials = await page.evaluate(ids => ids.map(id => testAtlas.material(id)), ids);
   const glowContrast = () => page.evaluate(async () => {
     const lit = await testAtlas.light("msr-3d", false);
@@ -1214,7 +1297,7 @@ test("all nine bodies share Earth's dotted-globe shaders with soft, size-based L
     const increase = lit.map((value, i) => value - dark[i]);
     return { peak: Math.max(...increase), soft: increase.filter(value => value >= 3 && value < 32).length };
   });
-  assert.equal(new Set(materials.map(material => material.tint.join(","))).size, 9);
+  assert.equal(new Set(materials.map(material => material.tint.join(","))).size, allBodies.length);
   assert.ok(PARTICLES[0].includes(DOT_LIGHTING) && PARTICLES[1].includes(DOT_PROFILE) && BODY[1].includes(GLOBE_SURFACE));
   for (const material of materials) {
     assert.equal(material.name, "Luminous point cloud");

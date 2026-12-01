@@ -87,7 +87,9 @@
 
 html:not(.immersive)[data-entry="research"] #research,
 html:not(.immersive)[data-entry="trajectory"] #trajectory,
-html:not(.immersive)[data-entry="beyond-research"] #beyond-research { order: -1; }
+html:not(.immersive)[data-entry="beyond-research"] #beyond-research,
+html:not(.immersive)[data-entry="agent-lab"] #agent-lab { order: -1; }
+html:not(.immersive) #agent-lab, html:not(.immersive)[data-entry="agent-lab"] .atlas-main { --sector-color: #f6be7b; }
 html:not(.immersive) .atlas-main { display: flex; flex-direction: column; }
 html:not(.immersive) .atlas-heading { order: -3; }
 html:not(.immersive) #sector-markers { order: -2; }
@@ -315,6 +317,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 .compass [data-compass="research"] { --x: 25%; --y: 35.625%; --chart-star: #79f6dc; }
 .compass [data-compass="trajectory"] { --x: 70%; --y: 23.125%; --chart-star: #a9b9ff; }
 .compass [data-compass="beyond-research"] { --x: 78.75%; --y: 59.375%; --chart-star: #f1b6df; }
+.compass [data-compass="agent-lab"] { --x: 15.625%; --y: 52.5%; --chart-star: #f6be7b; }
 .compass a:is(:hover, :focus-visible, [aria-current]) .chart-dot::before { opacity: .82; }
 .compass.has-bodies [data-compass][aria-current]:not(:is(:hover, :focus-visible)) .chart-dot::before { opacity: .28; }
 .compass-bodies { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }

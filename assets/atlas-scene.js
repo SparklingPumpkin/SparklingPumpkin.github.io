@@ -1,8 +1,8 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
-import { sectors } from "./content.mjs?v=2";
+import { sectors } from "./content.mjs?v=3";
 import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=10";
-import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=2";
+import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=3";
 import { advanceBrush, brushState } from "./dotted-globe.js";
 
 const tau = Math.PI * 2;
@@ -11,17 +11,20 @@ const localY = v(0, 1, 0), discNormal = v(0, 0, 1);
 const uniform = value => ({ value });
 const { clamp, lerp, degToRad, smoothstep } = T.MathUtils;
 const tint = hex => v((hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
-const layouts = [
-  { speed: -.18, color: 0x80f5dd, incline: 57, azimuth: -9, hue: 0, bodies: [
+const layouts = {
+  research: { depth: -23, speed: -.18, color: 0x80f5dd, incline: 57, azimuth: -9, hue: 0, bodies: [
     [.95, 0x61d8b5], [.76, 0xa57ae7], [.88, 0xf3a175],
   ] },
-  { speed: .17, color: 0xa4c4ff, incline: 63, azimuth: 18, hue: 15, bodies: [
+  trajectory: { depth: -29, speed: .17, color: 0xa4c4ff, incline: 63, azimuth: 18, hue: 15, bodies: [
     [.85, 0x899eff, true], [.91, 0x73c1ec], [.73, 0xf6cc83],
   ] },
-  { speed: -.16, color: 0xe2acf5, incline: 59, azimuth: -22, hue: 72, bodies: [
+  "beyond-research": { depth: -26, speed: -.16, color: 0xe2acf5, incline: 59, azimuth: -22, hue: 72, bodies: [
     [.84, 0xee95d5], [.95, 0xa48af5], [.71, 0x80d3cf, true],
   ] },
-];
+  "agent-lab": { depth: -27, speed: .16, color: 0xf6be7b, incline: 61, azimuth: 12, hue: 0, tintWhorl: .86, bodies: [
+    [.94, 0xffc06c], [.83, 0xf98066], [.88, 0xffde9c, true],
+  ] },
+};
 const formation = [[3.48, Math.PI + .20, .165], [2.28, 1.38, .102], [4.42, -.28, .136]];
 const galaxyRadius = 4.65;
 const wheelRadius = 1.23;
@@ -64,7 +67,8 @@ const artVertex = `
 const whorlFragment = `
   varying vec2 vUV;
   uniform sampler2D uMap;
-  uniform float uHue, uOpacity;
+  uniform float uHue, uOpacity, uTintMix;
+  uniform vec3 uTint;
   void main() {
     vec4 texel = texture2D(uMap, vUV);
     float c = cos(uHue), s = sin(uHue);
@@ -74,6 +78,10 @@ const whorlFragment = `
       dot(rgb, vec3(.213 - .213*c + .143*s, .715 + .285*c + .140*s, .072 - .072*c - .283*s)),
       dot(rgb, vec3(.213 - .213*c - .787*s, .715 - .715*c + .715*s, .072 + .928*c + .072*s))
     );
+    if (uTintMix > 0.) {
+      vec3 warm = mix(uTint, vec3(1.), smoothstep(.18, .8, dot(rgb, vec3(.213, .715, .072)))) * max(max(rgb.r, rgb.g), rgb.b);
+      rgb = mix(rgb, warm, uTintMix);
+    }
     gl_FragColor = vec4(clamp(rgb * 1.30, 0., 1.), texel.a * uOpacity);
   }
 `;
@@ -116,6 +124,7 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
   const previewFade = uniform(1);
   const whorl = new T.Mesh(whorlPlane, shader(artVertex, whorlFragment, {
     uMap: state.texture, uHue: uniform(degToRad(layout.hue)), uOpacity: previewFade,
+    uTint: uniform(tint(layout.color)), uTintMix: uniform(layout.tintWhorl ?? 0),
   }, { transparent: true, depthWrite: false, side: T.DoubleSide }));
   whorl.position.z = -.04;
   whorl.renderOrder = -3;
@@ -193,7 +202,7 @@ export function createUniverse(canvas, gl, options) {
   const globe = createGlobePass(gl, compact);
   const earth = { kind: "earth", id: "earth", anchor: new T.Group(), size: 1, turn: turnState(), screen: {} };
   scene.add(earth.anchor);
-  const galaxies = sectors.map((sector, i) => addGalaxy(scene, sphere, corePlane, whorlPlane, layouts[i], sector, i, state));
+  const galaxies = sectors.map((sector, i) => addGalaxy(scene, sphere, corePlane, whorlPlane, layouts[sector.id], sector, i, state));
   const bodies = galaxies.flatMap(galaxy => galaxy.bodies);
   const objects = [earth, ...galaxies, ...bodies];
   const turnable = [earth, ...bodies];
@@ -256,7 +265,7 @@ export function createUniverse(canvas, gl, options) {
     homeMeasure.title = home.title;
     for (const galaxy of galaxies) {
       const box = home.galaxies[galaxy.index];
-      const scale = alignHome(box, [-23, -29, -26][galaxy.index], galaxy.anchor.position);
+      const scale = alignHome(box, galaxy.layout.depth, galaxy.anchor.position);
       galaxy.anchor.scale.setScalar(Math.max(.01, box.r * scale / galaxyRadius));
       galaxy.size = box.r * scale;
     }

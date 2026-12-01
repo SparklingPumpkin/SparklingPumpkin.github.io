@@ -75,11 +75,94 @@ const gridNorth = unit([.20, .97, .12]);
 const gridEast = unit(cross(gridNorth, [.1, -.2, 1]));
 const gridZero = cross(gridEast, gridNorth);
 
-function focus(direction, range, twist, phase) {
-  const axis = unit(direction);
+function tangentFrame(axis) {
   const east = unit(cross(Math.abs(axis[1]) > .85 ? [0, 0, 1] : [0, 1, 0], axis));
-  const north = cross(axis, east);
-  return { axis, east, north, range, twist, phase, limit: Math.cos(range) };
+  return { axis, east, north: cross(axis, east) };
+}
+
+const sockets = sites(38, .11).map((axis, i) => ({
+  ...tangentFrame(axis), lit: i % 7 === 0 || i % 11 === 4, radius: .174 + .014 * (i % 5),
+}));
+
+function skillSockets(p, aa) {
+  const q = warp(p, .048);
+  let closest, cosine = -1;
+  for (const socket of sockets) {
+    const facing = dot(q, socket.axis);
+    if (facing > cosine) {
+      closest = socket;
+      cosine = facing;
+    }
+  }
+  const { east, north, lit, radius } = closest;
+  const u = dot(q, east), v = dot(q, north);
+  const hex = Math.max(Math.abs(v), .866 * Math.abs(u) + .5 * Math.abs(v));
+  const rim = ink(hex - radius, .033, aa);
+  const inset = 1 - smooth(radius * .58, radius * .75 + aa, hex);
+  const pin = ink(v + .045, .031, aa) * (1 - smooth(.047, .10, Math.abs(u)));
+  return Math.max(rim * (lit ? .96 : .63), inset * (lit ? .87 : .23), inset * pin * .76);
+}
+
+const stages = [[-.82, -.19], [-.59, -.11], [-.34, .18], [-.32, -.43], [-.03, .14],
+  [.18, .48], [.20, -.25], [.43, .14], [.67, .27], [.71, -.40], [.88, .04]];
+const branches = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 6], [4, 5], [4, 6], [4, 7],
+  [5, 8], [6, 7], [6, 9], [7, 8], [8, 10], [9, 10]];
+const lanes = branches.map(([from, to]) => {
+  const [x, y] = stages[from];
+  const [dx, dy] = sub(stages[to], stages[from]);
+  const span = Math.hypot(dx, dy);
+  return [x, y, dx / span, dy / span, span];
+});
+
+function focus(direction, range, twist, phase) {
+  return { ...tangentFrame(unit(direction)), range, twist, phase, limit: Math.cos(range) };
+}
+
+const workflows = [
+  [[.11, .13, 1], -.20, .17], [[.92, -.17, -.11], .69, -.24], [[-.11, .18, -.97], -.58, .36],
+  [[-.92, -.12, .02], .41, -.15], [[-.10, .97, .15], .96, .31], [[.23, -.98, -.13], -.84, -.32],
+].map(([direction, twist, phase]) => {
+  const { axis, east, north } = tangentFrame(unit(direction));
+  const c = Math.cos(twist), s = Math.sin(twist);
+  return { axis, u: east.map((x, i) => x * c + north[i] * s), v: north.map((y, i) => y * c - east[i] * s), phase };
+});
+
+function workflowGraph(p, aa) {
+  let value = 0;
+  for (const { axis, u, v, phase } of workflows) {
+    const cosine = dot(p, axis);
+    if (cosine < .24) continue;
+    const x = dot(p, u), y = dot(p, v) + phase * (.20 + .37 * x) + .11 * Math.sin(x * 4 + phase);
+    let node = 0, edge = 0;
+    for (let i = 0; i < stages.length; i++) {
+      const [a, b] = stages[i];
+      const d = Math.max(Math.abs(a - x) * .85, Math.abs(b - y));
+      node = Math.max(node, 1 - smooth(.067 + (i % 3) * .015 - aa, .086 + (i % 3) * .015 + aa, d));
+    }
+    if (node < .98) for (const [a, b, dx, dy, span] of lanes) {
+      const along = (x - a) * dx + (y - b) * dy;
+      if (along < 0 || along > span) continue;
+      const across = Math.abs((x - a) * dy - (y - b) * dx);
+      const lane = ink(across, .037, aa) * .62;
+      const arrow = ink(along - span * .57 + across, .025, aa) * (1 - smooth(.047, .074, across));
+      edge = Math.max(edge, lane, arrow * .88);
+    }
+    value = Math.max(value, Math.max(node, edge) * smooth(.24, .52, cosine));
+  }
+  return value;
+}
+
+function tokenBands(p, aa) {
+  const [x, y, z] = warp(p, .065);
+  const u = x + .32 * z + .16 * y, v = y + .24 * x - .19 * z + .065 * Math.cos(u * 4);
+  const w = z + .16 * x + .10 * y;
+  const row = Math.round(v / .175), band = v - row * .175;
+  const offset = u + .10 * Math.sin(row * 2.4 + w * 2);
+  const slot = Math.round(offset / .29);
+  const extent = .068 + .049 * Math.sin(slot * 2.1 + row * .86 + w * 3.2) ** 2;
+  const token = ink(offset - slot * .29, extent, aa);
+  const attention = .48 + .48 * smooth(.05, .80, Math.cos(slot * .80 - row * .62 + w * 3.6));
+  return Math.max(token * ink(band, .046, aa) * attention, ink(band - .073, .012, aa) * .22);
 }
 
 // Each field is measured in a local geodesic frame; overlapping caps fade before their antipodes.
@@ -218,4 +301,7 @@ export const masks = {
   },
   painting: strokes,
   photography: irises,
+  "skill-hub": skillSockets,
+  "agent-workflows": workflowGraph,
+  "model-notes": tokenBands,
 };

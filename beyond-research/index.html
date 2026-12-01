@@ -18,9 +18,9 @@
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=8">
-  <link rel="stylesheet" href="/assets/atlas-home.css?v=7">
-  <script type="module" src="/assets/atlas.js?v=13" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/atlas.css?v=9">
+  <link rel="stylesheet" href="/assets/atlas-home.css?v=8">
+  <script type="module" src="/assets/atlas.js?v=14" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <title>Beyond Research — Jianan Fu</title>
 </head>
 <body>
@@ -73,6 +73,13 @@
             <span class="galaxy-index" data-l10n="beyond-research.index">03 / Creative interests</span>
           </a>
         </div>
+        <div class="galaxy-slot" data-system="agent-lab">
+          <span class="galaxy-size" aria-hidden="true"></span>
+          <a class="galaxy-label" data-marker="agent-lab" href="/agent-lab/" data-destination="agent-lab">
+            <span class="label-text" data-l10n="agent-lab.name">Agent Lab</span>
+            <span class="galaxy-index" data-l10n="agent-lab.index">04 / LLMs &amp; agents</span>
+          </a>
+        </div>
       </nav>
     </div>
     <div class="atlas-heading">
@@ -87,13 +94,14 @@
         <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
           <g class="chart-rings"><circle cx="80" cy="75" r="24"/><circle cx="80" cy="75" r="44"/><circle cx="80" cy="75" r="64"/></g>
           <path class="chart-axis" d="M80 5v140M10 75h140"/>
-          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95"/>
+          <path class="chart-arcs" d="M40 57Q59 52 80 75Q88 50 112 37M80 75Q99 82 126 95M25 84Q53 96 80 75"/>
           <path class="chart-arcs chart-body-orbit" d="M40 111Q50 142 98 137"/>
         </svg>
         <a href="/" data-destination="home" data-compass="home" aria-label="Universe" data-l10n-label="universe"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="earth">Earth</span></a>
         <a href="/research/" data-destination="research" data-compass="research" aria-label="Research" data-l10n-label="research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="research.name">Research</span></a>
         <a href="/trajectory/" data-destination="trajectory" data-compass="trajectory" aria-label="Trajectory" data-l10n-label="trajectory.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="trajectory.name">Trajectory</span></a>
         <a href="/beyond-research/" data-destination="beyond-research" data-compass="beyond-research" aria-label="Beyond Research" data-l10n-label="beyond-research.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="beyond-research.name">Beyond Research</span></a>
+        <a href="/agent-lab/" data-destination="agent-lab" data-compass="agent-lab" aria-label="Agent Lab" data-l10n-label="agent-lab.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-lab.name">Agent Lab</span></a>
       </div>
       <ul class="compass-bodies" hidden data-compass-sector="research" aria-label="Research bodies" data-l10n-label="research.list">
         <li><a href="/research/#msr-3d" data-destination="research/msr-3d" data-compass-body="msr-3d" aria-label="MSR-3D" data-l10n-label="msr-3d.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="msr-3d.short">MSR-3D</span></a></li>
@@ -109,6 +117,11 @@
         <li><a href="/beyond-research/#music" data-destination="beyond-research/music" data-compass-body="music" aria-label="Music" data-l10n-label="music.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="music.short">Music</span></a></li>
         <li><a href="/beyond-research/#painting" data-destination="beyond-research/painting" data-compass-body="painting" aria-label="Painting" data-l10n-label="painting.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="painting.short">Painting</span></a></li>
         <li><a href="/beyond-research/#photography" data-destination="beyond-research/photography" data-compass-body="photography" aria-label="Photography" data-l10n-label="photography.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="photography.short">Photography</span></a></li>
+      </ul>
+      <ul class="compass-bodies" hidden data-compass-sector="agent-lab" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list">
+        <li><a href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" data-compass-body="skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="skill-hub.short">Skill Hub</span></a></li>
+        <li><a href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" data-compass-body="agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="agent-workflows.short">Agent Workflows</span></a></li>
+        <li><a href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" data-compass-body="model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name"><span class="chart-dot" aria-hidden="true"></span><span class="compass-name" data-l10n="model-notes.short">Model Notes</span></a></li>
       </ul>
       <p class="compass-title" aria-hidden="true"><span data-l10n="starMap">Star map</span> <span id="compass-position">00</span></p>
     </nav>
@@ -365,6 +378,77 @@
                   <section class="body-card">
                     <h4 data-l10n="photography.0.title">Coming soon</h4>
                     <p data-l10n="photography.0.text">A space for photography. Nothing has been published here yet.</p>
+                  </section>
+                </div>
+              </div>
+            </article>
+          </li>
+        </ol>
+      </section>
+      <section class="atlas-sector" id="agent-lab" aria-labelledby="heading-agent-lab">
+        <h2 class="fallback-heading" id="heading-agent-lab" data-l10n="agent-lab.name">Agent Lab</h2>
+        <ol class="body-list" aria-label="Agent Lab bodies" data-l10n-label="agent-lab.list">
+          <li data-object="skill-hub">
+            <a class="marker body-marker" data-marker="skill-hub" href="/agent-lab/#skill-hub" data-destination="agent-lab/skill-hub" aria-label="Skill Hub" data-l10n-label="skill-hub.name">
+              <span class="marker-name" data-l10n="skill-hub.short">Skill Hub</span>
+              <span class="marker-code" aria-hidden="true" data-l10n="skill-hub.index">04.01 / Skills</span>
+            </a>
+            <article class="body-detail" id="skill-hub" tabindex="-1" aria-labelledby="title-skill-hub">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-skill-hub" data-l10n="skill-hub.name">Skill Hub</h3>
+              </div>
+              <div class="body-panel">
+                <header class="body-notes">
+                  <p class="detail-id" data-l10n="skill-hub.index">04.01 / Skills</p>
+                </header>
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                  <section class="body-card">
+                    <h4 data-l10n="skill-hub.0.title">Coming soon</h4>
+                    <p data-l10n="skill-hub.0.text">This space is for reusable skills, tools, and prompts for agents built with large language models. Nothing has been published here yet.</p>
+                  </section>
+                </div>
+              </div>
+            </article>
+          </li>
+          <li data-object="agent-workflows">
+            <a class="marker body-marker" data-marker="agent-workflows" href="/agent-lab/#agent-workflows" data-destination="agent-lab/agent-workflows" aria-label="Agent Workflows" data-l10n-label="agent-workflows.name">
+              <span class="marker-name" data-l10n="agent-workflows.short">Agent Workflows</span>
+              <span class="marker-code" aria-hidden="true" data-l10n="agent-workflows.index">04.02 / Orchestration</span>
+            </a>
+            <article class="body-detail" id="agent-workflows" tabindex="-1" aria-labelledby="title-agent-workflows">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-agent-workflows" data-l10n="agent-workflows.name">Agent Workflows</h3>
+              </div>
+              <div class="body-panel">
+                <header class="body-notes">
+                  <p class="detail-id" data-l10n="agent-workflows.index">04.02 / Orchestration</p>
+                </header>
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                  <section class="body-card">
+                    <h4 data-l10n="agent-workflows.0.title">Coming soon</h4>
+                    <p data-l10n="agent-workflows.0.text">A place for experiments in multi-agent orchestration and automation: how agents divide work, hand it off, and bring the results together.</p>
+                  </section>
+                </div>
+              </div>
+            </article>
+          </li>
+          <li data-object="model-notes">
+            <a class="marker body-marker" data-marker="model-notes" href="/agent-lab/#model-notes" data-destination="agent-lab/model-notes" aria-label="Model Notes" data-l10n-label="model-notes.name">
+              <span class="marker-name" data-l10n="model-notes.short">Model Notes</span>
+              <span class="marker-code" aria-hidden="true" data-l10n="model-notes.index">04.03 / Reading</span>
+            </a>
+            <article class="body-detail" id="model-notes" tabindex="-1" aria-labelledby="title-model-notes">
+              <div class="planet-title">
+                <h3 class="hero-title" id="title-model-notes" data-l10n="model-notes.name">Model Notes</h3>
+              </div>
+              <div class="body-panel">
+                <header class="body-notes">
+                  <p class="detail-id" data-l10n="model-notes.index">04.03 / Reading</p>
+                </header>
+                <div class="body-cards" role="region" aria-label="Field notes" data-l10n-label="contents">
+                  <section class="body-card">
+                    <h4 data-l10n="model-notes.0.title">Coming soon</h4>
+                    <p data-l10n="model-notes.0.text">Reading notes on large language models and world models will go here, along with questions worth revisiting.</p>
                   </section>
                 </div>
               </div>

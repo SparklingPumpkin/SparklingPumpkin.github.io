@@ -1,4 +1,4 @@
-import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=2";
+import { sectors, destination, bodyNumber, pageCopy, pageMetadata } from "./content.mjs?v=3";
 
 const root = document.documentElement;
 const canvas = document.querySelector(".universe-canvas");
@@ -264,7 +264,8 @@ function reflectRoute(focusHeading) {
   root.dataset.route = page;
   root.dataset.level = body ? "body" : sector ? "galaxy" : "universe";
   root.dataset.focus = body?.id ?? "";
-  main.style.setProperty("--sector-color", { research: "#79f6dc", trajectory: "#a9b9ff", "beyond-research": "#f1b6df" }[page] ?? "var(--cyan)");
+  main.style.setProperty("--sector-color",
+    { research: "#79f6dc", trajectory: "#a9b9ff", "beyond-research": "#f1b6df", "agent-lab": "#f6be7b" }[page] ?? "var(--cyan)");
   reflectCopy();
   syncLinks();
   earthControl.hidden = Boolean(sector);
@@ -436,12 +437,17 @@ function stepBody(direction) {
   move({ sector, body: sector.bodies[index] });
 }
 
-function swipe(delta) {
-  if (route.body) { stepBody(delta < 0 ? 1 : -1); return; }
+function stepGalaxy(direction) {
   const index = sectors.indexOf(route.sector);
-  const next = index < 0 ? (delta < 0 ? 0 : sectors.length - 1) :
-    (index + (delta < 0 ? 1 : -1) + sectors.length) % sectors.length;
+  const next = index < 0 ? (direction > 0 ? 0 : sectors.length - 1) :
+    (index + direction + sectors.length) % sectors.length;
   move({ sector: sectors[next] });
+}
+
+function swipe(delta) {
+  const direction = delta < 0 ? 1 : -1;
+  if (route.body) stepBody(direction);
+  else stepGalaxy(direction);
 }
 
 function onClick(event) {
@@ -476,9 +482,11 @@ function onKeydown(event) {
     } else if (route.sector) stepOut();
     else return;
     event.preventDefault();
-  } else if (route.body && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+  } else if (route.sector && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
-    stepBody(event.key === "ArrowRight" ? 1 : -1);
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    if (route.body) stepBody(direction);
+    else stepGalaxy(direction);
   } else if (event.target === earthControl || (route.body && event.target === document.getElementById(route.body.id))) {
     const delta = { ArrowLeft: [-17, 0], ArrowRight: [17, 0], ArrowUp: [0, -17], ArrowDown: [0, 17] }[event.key];
     if (!delta) return;
@@ -677,7 +685,7 @@ async function boot() {
   });
   if (!context) { showFallback(); return; }
   try {
-    const { createUniverse } = await import("./atlas-scene.js?v=13");
+    const { createUniverse } = await import("./atlas-scene.js?v=14");
     renderer = createUniverse(canvas, context, {
       compact: innerWidth <= 700 || touch.matches, measureHome,
       onFrame: drawHUD, onFlightStart: startFlight, onFlightEnd: endFlight,
