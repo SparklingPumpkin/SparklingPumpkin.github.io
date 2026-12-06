@@ -13,14 +13,18 @@ html.locked { overflow: hidden; }
 html.locked .site-header { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
 
 body.darkroom {
+  position: relative;
   min-height: 100svh;
-  background: radial-gradient(ellipse 90% 70% at 50% 0%, #1b140f, var(--wall) 70%) fixed var(--wall);
+  background: radial-gradient(ellipse 90% 40% at 50% 0%, #1b140f, var(--wall) 100%) no-repeat var(--wall);
 }
 
-/* Soft vignette over the wall. */
+/* The site-wide fixed grain ends at the viewport edge in full-page captures; span the whole wall instead. */
+body.darkroom::after { position: absolute; inset: 0; animation: none; }
+
+/* Soft vignette over the wall; it spans the whole document so no layer ends mid-scroll. */
 body.darkroom::before {
   content: "";
-  position: fixed;
+  position: absolute;
   z-index: 5;
   inset: 0;
   background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 38%, rgba(0, 0, 0, .62) 100%);
@@ -162,7 +166,10 @@ main { position: relative; z-index: 2; }
 }
 .album-link:is(:hover, :focus-visible, .fanned) .plaque-name { background-size: 100% 1px; }
 .plaque-sub { font-size: .82rem; color: var(--ivory-dim); }
-.plaque-meta { margin-top: .25rem; font: 500 .64rem/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: rgba(236, 228, 211, .46); }
+.plaque-meta { margin-top: .25rem; font: 500 .64rem/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: rgba(236, 228, 211, .46); text-wrap: balance; }
+/* Smaller plaques may be wider than their print so titles and meta stay on one line. */
+.album:not(.feature) .album-link { display: grid; justify-items: center; }
+.album:not(.feature) .plaque { width: max-content; min-width: max(100%, 14rem); max-width: min(20rem, calc(100vw - 2rem)); margin-inline: 0; }
 .plaque-open { justify-self: end; margin-top: .45rem; font: 500 .66rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); opacity: .8; transition: opacity .3s, translate .3s; }
 .album-link:is(:hover, :focus-visible, .fanned) .plaque-open { opacity: 1; translate: 3px 0; }
 
