@@ -71,7 +71,7 @@ ${links?.length ? `                <div class="body-links">
 ${links.map(({ url }, i) => url.startsWith("/")
     ? `                  <a class="body-link" href="${lang === "zh" ? "/zh" : ""}${escape(url)}">${span(`${id}.links.${i}`)}<span aria-hidden="true">→</span></a>`
     : `                  <a class="body-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${span(`${id}.links.${i}`)}<span aria-hidden="true">↗</span></a>`).join("\n")}
-                </div>\n` : ""}${id === "photography" ? photoPreview(lang) : ""}                <div class="body-cards" role="region" ${label("contents")}>
+                </div>\n` : ""}${id === "photography" ? photoPreview(lang) : ""}${id === "msr-3d" ? msrVideo(lang) : ""}                <div class="body-cards" role="region" ${label("contents")}>
 ${cards.map((_, i) => `                  <section class="body-card">
                     <h4 ${text(`${id}.${i}.title`)}>${value(`${id}.${i}.title`)}</h4>
                     <p ${text(`${id}.${i}.text`)}>${value(`${id}.${i}.text`)}</p>
@@ -109,6 +109,8 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="stylesheet" href="/assets/photo-preview.css?v=2">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <script type="module" src="/assets/photo-preview.js?v=4"></script>
+  <link rel="stylesheet" href="/assets/msr-video.css?v=2">
+  <script type="module" src="/assets/msr-video.js?v=1"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>
@@ -206,6 +208,16 @@ function creditsFor(lang) {
 </html>
 `;
 }
+
+// The video lives in the MSR-3D project repo and is served from the same origin.
+const msrVideoFiles = { src: "/MSR-3D/assets/video/msr3d-overview.mp4", poster: "/MSR-3D/assets/video/msr3d-overview.jpg", duration: "4:33" };
+const msrVideo = lang => `                <div class="msr-video" data-msr-video data-src="${msrVideoFiles.src}" data-poster="${msrVideoFiles.poster}">
+                  <button type="button" class="mv-play" data-l10n-label="playOverview" data-field-aria-label="ui.playOverview" aria-label="${escape(pageCopy(lang).playOverview)}">
+                    <img class="mv-poster" src="${msrVideoFiles.poster}" alt="" width="1280" height="720" loading="lazy" decoding="async">
+                    <span class="mv-icon" aria-hidden="true"></span>
+                    <span class="mv-label"><span data-l10n="watchOverview" data-field="ui.watchOverview">${escape(pageCopy(lang).watchOverview)}</span> · <time class="mv-time">${msrVideoFiles.duration}</time></span>
+                  </button>
+                </div>\n`;
 
 const photoPreviewText = {
   en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames" },

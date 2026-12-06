@@ -16,6 +16,11 @@ export function staticHandler(root = ROOT, cache = "max-age=600", transformHTML 
   return async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
+      if (url.pathname.startsWith("/MSR-3D/")) {
+        // The MSR-3D project page is a separate repo on the same production origin.
+        response.writeHead(302, { Location: "https://sparklingpumpkin.github.io" + url.pathname }).end();
+        return;
+      }
       let path = normalize(join(root, decodeURIComponent(url.pathname)));
       const local = path.slice(root.length + 1).replaceAll("\\", "/");
       if ((path !== root && !path.startsWith(root + sep)) ||

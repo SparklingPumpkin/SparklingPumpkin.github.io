@@ -41,6 +41,8 @@ export const ui = {
   bodies: { en: "3 bodies", zh: "3 颗天体" },
   contents: { en: "Field notes", zh: "详情" },
   project: { en: "Project page", zh: "项目主页" },
+  watchOverview: { en: "Watch overview", zh: "观看概览视频" },
+  playOverview: { en: "Play the MSR-3D overview video", zh: "播放 MSR-3D 概览视频" },
   accepted: { en: "Accepted", zh: "已录用" },
   underReview: { en: "Under review", zh: "投递中" },
 };
