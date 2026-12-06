@@ -199,6 +199,7 @@ function syncDust() {
   if (!run) dustRunning = false;
 }
 let wallVisible = true;
+const developed = new Set();
 
 // ---------- Album view ----------
 
@@ -207,7 +208,10 @@ function layoutSlots(view, album) {
   const slots = [...grid.children];
   const width = grid.clientWidth;
   const small = innerWidth < 700;
-  const gap = small ? 10 : 16;
+  const gap = 14;
+  const mat = small ? 5 : 6;
+  grid.style.setProperty("--mat", `${mat}px`);
+  const pad = mat * 2;
   const place = (slot, x, y, w, h) => Object.assign(slot.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   const sizes = [];
   if (small) {
@@ -216,7 +220,7 @@ function layoutSlots(view, album) {
     slots.forEach((slot, i) => {
       const photo = album.photos[i];
       const c = heights[0] <= heights[1] ? 0 : 1;
-      const h = col * photo.h / photo.w;
+      const h = (col - pad) * photo.h / photo.w + pad;
       place(slot, c * (col + gap), heights[c], col, h);
       heights[c] += h + gap;
       sizes.push(col);
@@ -226,26 +230,27 @@ function layoutSlots(view, album) {
     const target = Math.max(220, Math.min(innerHeight * .38, 440));
     let row = [];
     let y = 0;
+    const ratioOf = i => album.photos[i].w / album.photos[i].h;
     const flush = justify => {
-      const ratios = row.reduce((sum, i) => sum + album.photos[i].w / album.photos[i].h, 0);
-      const free = width - gap * (row.length - 1);
+      const ratios = row.reduce((sum, i) => sum + ratioOf(i), 0);
+      const free = width - gap * (row.length - 1) - pad * row.length;
       const h = justify ? free / ratios : target;
-      let x = justify ? 0 : (width - (ratios * h + gap * (row.length - 1))) / 2;
+      let x = 0;
       for (const i of row) {
-        const w = h * album.photos[i].w / album.photos[i].h;
-        place(slots[i], x, y, w, h);
+        const w = h * ratioOf(i) + pad;
+        place(slots[i], x, y, w, h + pad);
         sizes.push(w);
         x += w + gap;
       }
-      y += h + gap;
+      y += h + pad + gap;
       row = [];
     };
+    const natural = () => row.reduce((sum, j) => sum + ratioOf(j), 0) * target + (gap + pad) * row.length - gap;
     album.photos.forEach((photo, i) => {
       row.push(i);
-      const natural = row.reduce((sum, j) => sum + album.photos[j].w / album.photos[j].h, 0) * target + gap * (row.length - 1);
-      if (natural >= width) flush(true);
+      if (natural() >= width) flush(true);
     });
-    if (row.length) flush(false);
+    if (row.length) flush(natural() >= width * .7);
     grid.style.height = `${y - gap}px`;
   }
   return sizes;
@@ -274,7 +279,7 @@ function buildView(album) {
   const grid = el("div", "av-grid shell");
   album.photos.forEach((photo, index) => {
     const slot = el("button", "slot", { type: "button", "data-index": index });
-    slot.append(photoBox(album, photo, { sizes: "50vw", maxEdge: 1600, eager: index < 12 }), el("span", "dev", { "aria-hidden": "true" }));
+    slot.append(photoBox(album, photo, { sizes: "50vw", maxEdge: 1600, eager: index < 12 }));
     slot.addEventListener("click", () => openLightbox(index));
     grid.append(slot);
   });
@@ -337,9 +342,15 @@ async function openAlbum(id) {
     const delay = i * 40;
     slot.animate([{ transform: flightFrame(state, slot, i), opacity: 1 }, { transform: "none", opacity: 1 }], { ...base, delay });
     slot.style.zIndex = slots.length - i;
-    slot.querySelector(".dev").animate([{ opacity: .85 }, { opacity: .85, offset: .55 }, { opacity: 0 }],
-      { duration: 1300, delay: delay + 100, easing: "ease-out", fill: "backwards" });
+    if (!developed.has(album.id)) {
+      slot.querySelector(".ph").animate([
+        { filter: "brightness(.07) contrast(.45) saturate(.25) sepia(1) hue-rotate(-42deg)" },
+        { filter: "brightness(.5) contrast(.62) saturate(.4) sepia(.85) hue-rotate(-42deg)", offset: .5 },
+        { filter: "brightness(1) contrast(1) saturate(1) sepia(0) hue-rotate(0deg)" }],
+      { duration: 900, delay: delay + 360, easing: "ease-in-out", fill: "backwards" });
+    }
   });
+  developed.add(album.id);
   state.close.focus({ preventScroll: true });
   await wait(840 + slots.length * 40);
   slots.forEach(slot => { slot.style.zIndex = ""; });
@@ -381,7 +392,7 @@ async function closeAlbum() {
 
 function fitRect(photo) {
   const small = innerWidth < 700;
-  const padX = small ? 10 : 84, padTop = small ? 52 : 60, padBottom = small ? 64 : 60;
+  const padX = small ? 10 : 84, padTop = small ? 56 : 56, padBottom = small ? 108 : 84;
   const boxW = innerWidth - padX * 2, boxH = innerHeight - padTop - padBottom;
   const scale = Math.min(boxW / photo.w, boxH / photo.h);
   const w = photo.w * scale, h = photo.h * scale;
@@ -424,9 +435,10 @@ function openLightbox(index) {
   root.append(backdrop, stage, count, prev, next, close);
   document.body.append(root);
   viewEl.inert = true;
+  viewEl.classList.add("under-lb");
 
   const lb = lightbox = { root, stage, count, index, item: null, slot: null, busy: false, opener: document.activeElement };
-  const setCount = () => { count.textContent = `${lb.index + 1} ${T.of} ${state.album.photos.length}`; };
+  const setCount = () => { count.textContent = `${state.album.title} · ${lb.index + 1} / ${state.album.photos.length}`; };
   const slotOf = i => state.grid.children[i];
 
   const first = lightboxItem(state.album, index);
@@ -522,6 +534,7 @@ async function closeLightbox(quick = false) {
   const lb = lightbox;
   if (!lb || lb.closing) return;
   lb.closing = true;
+  viewEl.classList.remove("under-lb");
   lb.dispose();
   const state = current;
   const to = lb.slot.getBoundingClientRect();
