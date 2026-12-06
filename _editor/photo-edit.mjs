@@ -18,9 +18,18 @@ const h = (tag, attrs = {}, ...children) => {
   node.append(...children);
   return node;
 };
+const icon = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  star: icon('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z"/>'),
+  left: icon('<path d="M15 5l-7 7 7 7"/>'),
+  right: icon('<path d="M9 5l7 7-7 7"/>'),
+  alt: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15l3-4 2.5 3 2-2L18 15"/>'),
+  trash: icon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+};
 const button = (text, label = text, attrs = {}) => h("button", { type: "button", "aria-label": label, ...attrs }, text);
 const tool = (text, label, onClick, attrs = {}) => {
-  const node = h("span", { class: "pe-tool", role: "button", tabindex: "0", "aria-label": label, title: label, ...attrs }, text);
+  const node = h("span", { class: "pe-tool", role: "button", tabindex: "0", "aria-label": label, title: label, ...attrs }, text.startsWith("<svg") ? "" : text);
+  if (text.startsWith("<svg")) node.innerHTML = text;
   const run = event => { event.preventDefault(); event.stopPropagation(); onClick(event); };
   node.addEventListener("click", run);
   node.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") run(event); else event.stopPropagation(); });
@@ -260,17 +269,17 @@ function decorateView(state) {
     const isCover = album.cover === photo.file;
     slot.classList.toggle("pe-cover", isCover);
     const tools = h("span", { class: "pe-slot-tools", "data-nodrag": "" },
-      tool("★", isCover ? "This is the cover" : "Set as cover", () => {
+      tool(ICONS.star, isCover ? "This is the cover" : "Set as cover", () => {
         if (album.cover === photo.file) return;
         album.cover = photo.file; touch(); window.photoWall.render(draft); window.photoWall.rerenderView();
         const item = wall?.querySelector(`[data-album="${album.id}"]`);
         if (item && !window.photoWall.reduced()) { item.classList.add("pe-swap"); setTimeout(() => item.classList.remove("pe-swap"), 900); }
         notify("Cover changed. Save to keep it.");
       }, { "aria-pressed": isCover ? "true" : "false" }),
-      tool("‹", "Move earlier", () => movePhoto(album, index, index - 1)),
-      tool("›", "Move later", () => movePhoto(album, index, index + 1)),
-      tool("Alt", "Edit alt text", () => editAlt(album, photo)),
-      tool("×", "Delete photo", () => {
+      tool(ICONS.left, "Move earlier", () => movePhoto(album, index, index - 1)),
+      tool(ICONS.right, "Move later", () => movePhoto(album, index, index + 1)),
+      tool(ICONS.alt, "Edit alt text", () => editAlt(album, photo)),
+      tool(ICONS.trash, "Delete photo", () => {
         album.photos.splice(index, 1);
         if (album.cover === photo.file) album.cover = album.photos[0]?.file ?? "";
         touch();

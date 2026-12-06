@@ -196,8 +196,13 @@
 .pe-badge { color: #ffe4a8; background: #312719; border-color: #e6bc694d; cursor: default; }
 .album[data-edit].pe-over { outline: 2px dashed #9af9eb; outline-offset: 10px; }
 .pe-dragging { opacity: .45; }
-.pe-slot-tools { position: absolute; inset: 4px 4px auto auto; z-index: 6; display: flex; gap: 3px; opacity: 0; transition: opacity .15s; }
+.pe-slot-tools { position: absolute; inset: 8px 8px auto auto; z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #050d14ee; border: 1px solid #9af9eb55; box-shadow: 0 4px 14px #000a; opacity: 0; transition: opacity .15s; }
 .slot:is(:hover, :focus-within) .pe-slot-tools { opacity: 1; }
+.pe-slot-tools .pe-tool { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #d8eef5; }
+.pe-slot-tools .pe-tool:hover, .pe-slot-tools .pe-tool:focus-visible { background: #9af9eb26; color: #fff; }
+.pe-slot-tools .pe-tool[aria-pressed="true"] { color: #ffd98a; }
+.pe-slot-tools .pe-tool[aria-pressed="true"] svg { fill: currentColor; }
+.pe-slot-tools .pe-danger:hover { background: #ff8a6a30; color: #ffc1af; }
 .slot.pe-over { outline: 2px dashed #9af9eb; outline-offset: 4px; }
 .slot.pe-cover { outline: 1px solid #f2c88a99; outline-offset: 3px; }
 @keyframes pe-swap { from { translate: 0 38%; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
@@ -254,7 +259,9 @@
   .pe-text > strong { display: none; }
   .pe-text > span { margin-top: .4rem; color: #a6c2d4; }
   .pe-album-tools { position: static; justify-content: center; margin-top: .6rem; }
-  .pe-slot-tools { gap: 2px; }
+  .pe-slot-tools { gap: 0; inset: 6px 6px auto auto; max-width: calc(100% - 12px); }
+  .pe-slot-tools .pe-tool { width: 1.65rem; height: 1.85rem; }
+  .pe-slot-tools .pe-tool svg { width: 15px; height: 15px; }
   .pe-tool { padding: .35rem .5rem; }
   .pe-uploads { inset-block-end: calc(5.6rem + env(safe-area-inset-bottom)); }
 }
