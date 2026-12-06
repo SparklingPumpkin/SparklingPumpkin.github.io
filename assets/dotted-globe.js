@@ -6,7 +6,10 @@ export const GLOBE_COLORS = `
 const vec3 CYAN = vec3(0.435, 0.953, 0.902);
 const vec3 ICE = vec3(0.541, 0.706, 1.0);
 const vec3 VIOLET = vec3(0.706, 0.549, 1.0);
-const vec3 LIGHT = vec3(-0.69, 0.45, 0.54);`;
+const vec3 LIGHT = vec3(-0.69, 0.45, 0.54);
+#define HOT_COLOR vec3(0.92, 1.0, 0.99)
+#define OCEAN_DEEP vec3(0.012, 0.018, 0.04)
+#define OCEAN_LIT vec3(0.03, 0.07, 0.11)`;
 
 export const DOT_LIGHTING = `
 float dustBrush(inout vec2 screen, vec3 pointer) {
@@ -40,7 +43,7 @@ float globePoint(vec3 n, float depth, vec4 info, float push, float shimmer,
   float grain = 0.62 + 0.76 * pow(fract(seed * 17.13), 1.6);
   brightness = strength * (0.5 + 0.9 * light) * grain * shimmer * (0.34 + 0.66 * smoothstep(0.0, 0.6, depth)) + push * 0.9;
   float hot = smoothstep(0.55, 1.0, brightness) * (0.5 + 0.5 * coast);
-  color = mix(tint * 0.86, vec3(0.92, 1.0, 0.99), hot * 0.7);
+  color = mix(tint * 0.86, HOT_COLOR, hot * 0.7);
   color = mix(color, ice * 0.85, dark * 0.7);
   color += violet * pow(fresnel, 3.0) * dark * 0.5;
   color *= brightness * 1.3;
@@ -65,7 +68,7 @@ float globeDot(vec2 c, float flare) {
 export const GLOBE_SURFACE = `
 vec3 globeSurface(vec3 n, vec3 tint, vec3 ice, vec3 violet, float body, float atmosphere) {
   float diffuse = dot(n, normalize(LIGHT));
-  vec3 ocean = mix(vec3(0.012, 0.018, 0.04), vec3(0.03, 0.07, 0.11), smoothstep(-0.25, 1.0, diffuse));
+  vec3 ocean = mix(OCEAN_DEEP, OCEAN_LIT, smoothstep(-0.25, 1.0, diffuse));
   float fresnel = pow(1.0 - n.z, 2.6);
   vec3 rim = tint * fresnel * smoothstep(-0.35, 0.8, diffuse) * 0.38 +
              mix(ice, violet, 0.55) * fresnel * (1.0 - smoothstep(-0.6, 0.25, diffuse)) * 0.4;

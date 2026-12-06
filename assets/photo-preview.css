@@ -24,7 +24,7 @@
   text-transform: uppercase;
   text-decoration: none;
 }
-.pp-meta:focus-visible { outline: 2px solid #f2c890; outline-offset: 3px; border-radius: 3px; }
+.pp-meta:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 3px; border-radius: 3px; }
 
 .pp-rows {
   --rows-max: max(15rem, calc(100vh - 27rem));
@@ -54,13 +54,13 @@
   color: inherit;
   text-decoration: none;
   background: linear-gradient(176deg, #1a1410cc, #0c0907cc);
-  border: 1px solid #f2c8902a;
+  border: 1px solid color-mix(in srgb, var(--sector-color) 16%, transparent);
   border-radius: 12px;
   box-shadow: inset 0 1px #ffe9cc10;
   transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
 }
-.pp-row:focus-visible { outline: 2px solid #f2c890; outline-offset: 2px; }
-html[data-focus="photography"] .pp-row { border-color: #f2c89040; }
+.pp-row:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 2px; }
+html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--sector-color) 25%, transparent); }
 
 .pp-label {
   display: flex;
@@ -114,7 +114,7 @@ html[data-focus="photography"] .pp-row { border-color: #f2c89040; }
   inset-inline: 0;
   height: 5px;
   z-index: 1;
-  background: repeating-linear-gradient(90deg, #cbb89c70 0 5px, transparent 5px 12px);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--sector-color) 46%, transparent) 0 5px, transparent 5px 12px);
   pointer-events: none;
 }
 .pp-film::before { top: 4px; }
@@ -151,7 +151,7 @@ html[data-focus="photography"] .pp-row { border-color: #f2c89040; }
 .pp-row:hover .pp-sub, .pp-row:focus-visible .pp-sub { color: #bda987; }
 
 @media (hover: hover) and (pointer: fine) {
-  .pp-row:hover { border-color: #f2c89066; background: linear-gradient(176deg, #2a1d12dd, #120e0add); box-shadow: inset 0 1px #ffe9cc1c, 0 0 0 1px #f2c8901f; }
+  .pp-row:hover { border-color: color-mix(in srgb, var(--sector-color) 40%, transparent); background: linear-gradient(176deg, #2a1d12dd, #120e0add); box-shadow: inset 0 1px #ffe9cc1c, 0 0 0 1px color-mix(in srgb, var(--sector-color) 12%, transparent); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pp-film[data-long] { cursor: pointer; }

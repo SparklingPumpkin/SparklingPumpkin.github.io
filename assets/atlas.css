@@ -46,6 +46,10 @@
 [data-object="msr-3d"] { --body-accent: #6ce3c2; }
 [data-object="surface"] { --body-accent: #b18cf5; }
 [data-object="simulation"] { --body-accent: #f2a374; }
+/* Photography carries the darkroom amber of the photo wall: planet glow, rolls, labels and cards. */
+[data-object="photography"] { --sector-color: #f2c88a; --body-accent: #f2b060; }
+[data-object="photography"] .body-link { color: #fbefd8; }
+[data-object="photography"] .body-card h4 { color: color-mix(in srgb, var(--sector-color) 80%, #fff4e0); }
 .venue-tag {
   --venue-accent: var(--body-accent, var(--sector-color));
   position: relative;
@@ -498,6 +502,7 @@ html:not(.immersive) #sector-markers { order: -2; }
 .compass-bodies li:nth-child(2) { --x: 41.25%; --y: 82.5%; }
 .compass-bodies li:nth-child(3) { --x: 61.25%; --y: 85.625%; }
 .compass-bodies .chart-dot { width: 4px; height: 4px; }
+.compass [data-compass-body="photography"] { --chart-star: #f2b060; }
 
 #view-instructions {
   position: absolute;

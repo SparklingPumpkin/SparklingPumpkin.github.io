@@ -104,10 +104,10 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=14">
+  <link rel="stylesheet" href="/assets/atlas.css?v=15">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-  <link rel="stylesheet" href="/assets/photo-preview.css?v=4">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=5">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=20" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   <script type="module" src="/assets/photo-preview.js?v=6"></script>
   <link rel="stylesheet" href="/assets/msr-video.css?v=2">
   <script type="module" src="/assets/msr-video.js?v=1"></script>

@@ -217,6 +217,23 @@ const irises = currents((r, a, phase, aa) => {
   [[.10, .99, -.17], 1.31, .9, .25], [[.15, -.96, -.22], 1.36, .4, 1.85],
 ]);
 
+const lens = tangentFrame(unit([-.1, .12, 1]));
+
+// An aperture iris on the lens hemisphere, faint concentric lens rings, and film grain elsewhere.
+function darkroomLens(p, aa) {
+  const r = Math.acos(Math.max(-1, Math.min(1, dot(p, lens.axis))));
+  const a = Math.atan2(dot(p, lens.north), dot(p, lens.east));
+  const near = 1 - smooth(1.2, 1.5, r);
+  const iris = .42 + .03 * Math.cos(a * 7 + 1);
+  const blade = repeat(a + r * 1.25, tau / 7) * r * .8;
+  const aperture = Math.max(ink(r - iris, .026, aa),
+    smooth(iris, iris + .05 + aa, r) * (1 - smooth(.92, 1.04, r)) * smooth(.012, .075 + aa, blade) * (.62 + .3 * Math.cos((blade - .09) * 11)));
+  const rings = Math.max(ink(r - 1.1, .022, aa) * .66, ink(r - 1.3, .016, aa) * .5, ink(r - 1.46, .012, aa) * .34);
+  const h = fract(Math.sin(dot(p, [127.1, 311.7, 74.7]) * 43.7) * 43758.5453);
+  const grain = h > .8 ? (.14 + .5 * h) * (.5 + .5 * (1 - near)) : 0;
+  return Math.max(near * aperture, near * rings, grain);
+}
+
 export const masks = {
   "msr-3d": (p, aa) => {
     const q = warp(p, .061);
@@ -300,7 +317,7 @@ export const masks = {
       ink(repeat(carrier + .19, .57), .040, aa) * .99);
   },
   painting: strokes,
-  photography: irises,
+  photography: darkroomLens,
   "skill-hub": skillSockets,
   "agent-workflows": workflowGraph,
   "model-notes": tokenBands,

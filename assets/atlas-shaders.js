@@ -1,12 +1,20 @@
 import { GATHER } from "./gather-shader.js?v=1";
-import { DOT_LIGHTING, DOT_PROFILE, GLOBE_COLORS, GLOBE_SURFACE } from "./dotted-globe.js";
+import { DOT_LIGHTING, DOT_PROFILE, GLOBE_COLORS, GLOBE_SURFACE } from "./dotted-globe.js?v=2";
 import { LOD_RADII } from "./body-patterns.js?v=2";
 
 const palette = `
   uniform vec3 uTint;
+  uniform float uWarm;
   ${GLOBE_COLORS}
-  vec3 ice() { return mix(ICE, uTint, .54); }
-  vec3 violet() { return mix(VIOLET, uTint, .57); }
+  // uWarm moves a body from the cool ice/violet scheme to the darkroom amber one.
+  #undef HOT_COLOR
+  #undef OCEAN_DEEP
+  #undef OCEAN_LIT
+  #define HOT_COLOR mix(vec3(.92, 1., .99), vec3(1., .88, .62), uWarm)
+  #define OCEAN_DEEP mix(vec3(.012, .018, .04), vec3(.034, .016, .006), uWarm)
+  #define OCEAN_LIT mix(vec3(.03, .07, .11), vec3(.11, .052, .018), uWarm)
+  vec3 ice() { return mix(mix(ICE, uTint, .54), vec3(1., .78, .46), uWarm); }
+  vec3 violet() { return mix(mix(VIOLET, uTint, .57), vec3(.88, .40, .17), uWarm); }
 `;
 
 export const surfaceVertex = `
@@ -141,3 +149,69 @@ export const ringsFragment = `
 `;
 
 export const ringVertex = surfaceVertex.replace("vLocal = normalize(position);", "vLocal = position;");
+
+// Film ribbons orbiting the Photography planet. Geometry is a grid: uv.x runs around the orbit, uv.y across the film.
+export const filmVertex = `
+  uniform float uTime, uRadius, uWidth, uPhase;
+  varying vec2 vUv;
+  varying float vFront;
+  void main() {
+    float th = uv.x * 6.2831853;
+    float w = (uv.y - .5) * uWidth;
+    float lean = 1.08 + .26 * sin(th * 3. + uTime * .7 + uPhase) + .09 * sin(th * 5. - uTime * .5 + uPhase * 2.);
+    vec3 radial = vec3(cos(th), 0., sin(th));
+    vec3 across = vec3(0., cos(lean), 0.) + radial * sin(lean);
+    float ripple = .035 * sin(th * 7. + uTime * 1.3 + uPhase) + .018 * sin(th * 13. - uTime * 1.9);
+    vec3 p = radial * (uRadius + ripple * .6) + across * w + vec3(0., ripple, 0.);
+    vec4 world = modelMatrix * vec4(p, 1.);
+    vec3 center = modelMatrix[3].xyz;
+    vFront = dot(world.xyz - center, normalize(cameraPosition - center)) / (uRadius * length(modelMatrix[0].xyz));
+    vUv = uv;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+export const filmFragment = `
+  varying vec2 vUv;
+  varying float vFront;
+  uniform sampler2D uMap;
+  uniform float uHasMap, uOpacity, uScroll, uCount, uOffset, uGlint, uLength, uWidth;
+  const vec3 AMBER = vec3(1., .70, .34);
+  const vec3 DEEP = vec3(.20, .095, .035);
+  float box(vec2 p, vec2 h, float r) {
+    vec2 d = abs(p) - h + r;
+    return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r;
+  }
+  void main() {
+    float f = vUv.x * uCount + uScroll;
+    float cell = floor(f), fx = fract(f);
+    float y = vUv.y, edge = min(y, 1. - y);
+    float front = smoothstep(-.15, .85, vFront);
+    // Sprocket holes: three per frame along both edges, see-through.
+    vec2 hole = vec2((fract(f * 3.) - .5) * uLength / (uCount * 3.), (edge - .085) * uWidth);
+    float holeEdge = box(hole, vec2(.034, .0105), .007);
+    float aa = fwidth(holeEdge) + .0015;
+    float open = 1. - smoothstep(-aa, aa, holeEdge);
+    // Frame window.
+    vec2 fp = vec2((fx - .5) * uLength / uCount, (y - .5) * uWidth);
+    float window = box(fp, vec2(.5 * .88 * uLength / uCount, .3 * uWidth), .008);
+    float inside = 1. - smoothstep(-aa, aa, window);
+    float idx = mod(cell + uOffset, 8.);
+    vec2 tile = vec2(mod(idx, 4.), floor(idx / 4.));
+    vec2 t = vec2(1. - (fx - .06) / .88, (y - .2) / .6);
+    vec2 uv = vec2((tile.x + clamp(t.x, 0., 1.)) / 4., 1. - (tile.y + 1.) / 2. + clamp(t.y, 0., 1.) / 2.);
+    float lum = uHasMap > .5 ? dot(texture2D(uMap, uv).rgb, vec3(.30, .59, .11))
+      : .22 + .22 * fract(sin(cell * 12.9898) * 43758.5);
+    vec3 picture = mix(DEEP * .9, AMBER * .86, smoothstep(.02, .85, lum)) + vec3(.22, .16, .08) * pow(lum, 3.);
+    vec3 base = DEEP * (.3 + .4 * smoothstep(.0, .2, edge)) + AMBER * .035 * smoothstep(.12, .0, abs(edge - .17));
+    vec3 color = mix(base, picture, inside);
+    // Rim light along the edges where the film crosses in front of the planet, plus a travelling glint.
+    float rim = (1. - smoothstep(0., .09, edge)) * front * front;
+    float g = abs(fract(vUv.x - uGlint + .5) - .5);
+    float glint = exp(-g * g * 2600.) * front * front;
+    color += AMBER * rim * .42 + vec3(1., .86, .56) * glint * (.3 + .5 * (1. - inside * .5));
+    color *= mix(.5, 1., smoothstep(-.85, .4, vFront));
+    float alpha = (1. - open) * mix(.40, .96, smoothstep(-.8, .35, vFront)) * uOpacity;
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
