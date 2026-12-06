@@ -63,7 +63,7 @@
   text-shadow: 0 1px 6px #02050bcc;
 }
 .mv-time { color: var(--sector-color); font-variant-numeric: tabular-nums; }
-.msr-video video { display: block; background: #000; object-fit: contain; }
+.msr-video video { display: block; background: #000; object-fit: contain; border-radius: 13px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .mv-icon, .mv-poster { transition: scale .2s ease, box-shadow .2s ease, filter .2s ease; }
   .mv-play:hover .mv-icon, .mv-play:focus-visible .mv-icon { scale: 1.08; }
