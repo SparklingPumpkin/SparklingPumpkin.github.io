@@ -76,6 +76,7 @@ main { position: relative; z-index: 2; }
 }
 .album.feature { --h: min(68vh, 120vw); }
 @media (min-width: 701px) {
+  .album.feature { --w: min(calc(var(--h) * var(--ar) / (.9 + .1 * var(--ar))), 41vw); }
   .album.feature .plaque { padding: 1.1rem 1.4rem 1rem; }
   .album.feature .plaque-name { font-size: clamp(1.7rem, 2.5vw, 2.4rem); }
   .album.feature .plaque-sub { font-size: 1rem; }
