@@ -39,3 +39,14 @@ test("generated photos carry no EXIF/GPS and stay within the size budget", async
   }
   assert.ok(total < 25 * 1024 * 1024, `assets are ${(total / 1048576).toFixed(1)} MB`);
 });
+
+test("normalizeAlbums tolerates old/new alt schemas and malformed data", async () => {
+  const { normalizeAlbums, pick } = await import("../assets/photo-data.js");
+  assert.deepEqual(normalizeAlbums(undefined), []);
+  assert.deepEqual(normalizeAlbums({ albums: "x" }), []);
+  const good = { file: "a", w: 2, h: 1, sizes: [480], alt: "plain" };
+  const out = normalizeAlbums({ albums: [null, { photos: [good] }, { id: "old", photos: [good, null, { file: "b" }, { ...good, alt: { en: "E", zh: "" } }] }, { id: "none" }] });
+  assert.deepEqual(out.map((a) => [a.id, a.photos.length]), [["old", 2], ["none", 0]]);
+  assert.equal(pick(out[0].photos[0].alt, "zh"), "plain");
+  assert.equal(pick(out[0].photos[1].alt, "zh"), "E");
+});

@@ -1,5 +1,5 @@
 // Hydrates the Beyond Research photography preview from photos/albums.json.
-import { coverOf, hasFormat, loadAlbums, pick, totals } from "./photo-data.js";
+import { coverOf, hasFormat, loadAlbums, pick, totals } from "./photo-data.js?v=4";
 
 const root = document.querySelector("[data-photo-preview]");
 
@@ -20,9 +20,16 @@ function image(album, photo, { alt = "", eager = false } = {}) {
   return picture;
 }
 
+function showFallback() {
+  const zh = (root.dataset.prefix || "").startsWith("/zh");
+  root.dataset.fallback = "";
+  root.querySelector(".pp-count").textContent = zh ? "进入暗房" : "Enter the darkroom";
+  root.querySelector(".pp-strip").replaceChildren();
+}
+
 async function hydrate() {
   const albums = (await loadAlbums()).filter(album => album.photos?.length);
-  if (!albums.length) { root.dataset.failed = ""; return; }
+  if (!albums.length) { showFallback(); return; }
   const prefix = root.dataset.prefix || "";
   const hashFor = album => `${prefix}/photography/#photography/${album.id}`;
   const featured = albums[0];
@@ -65,4 +72,4 @@ async function hydrate() {
   root.dataset.ready = "";
 }
 
-if (root) hydrate().catch(error => { root.dataset.failed = ""; console.error(error); });
+if (root) hydrate().catch(error => { showFallback(); console.error(error); });

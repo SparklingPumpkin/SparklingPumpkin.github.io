@@ -8,10 +8,26 @@ export function pick(value, lang = langOf()) {
   return value[lang] || value[lang === "zh" ? "en" : "zh"] || "";
 }
 
+// Bump with any albums.json schema change so browsers never pair a cached old file with new code.
+export const DATA_VERSION = "4";
+export const ALBUMS_URL = `/photos/albums.json?v=${DATA_VERSION}`;
+
+const isPhoto = photo => photo && typeof photo.file === "string" && photo.file
+  && photo.w > 0 && photo.h > 0 && Array.isArray(photo.sizes) && photo.sizes.length;
+
+// Tolerates old and new schemas: drops malformed albums/photos instead of throwing.
+export function normalizeAlbums(data) {
+  const list = Array.isArray(data?.albums) ? data.albums : [];
+  return list.filter(album => album && typeof album.id === "string" && album.id).map(album => ({
+    ...album,
+    photos: (Array.isArray(album.photos) ? album.photos : []).filter(isPhoto),
+  }));
+}
+
 export async function loadAlbums() {
-  const response = await fetch("/photos/albums.json", { cache: "no-cache" });
+  const response = await fetch(ALBUMS_URL, { cache: "no-cache" });
   if (!response.ok) throw new Error(`albums.json: ${response.status}`);
-  return (await response.json()).albums;
+  return normalizeAlbums(await response.json());
 }
 
 export const widthAt = (photo, edge) => Math.round(photo.w * edge / Math.max(photo.w, photo.h));

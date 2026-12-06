@@ -1,5 +1,5 @@
 // Darkroom gallery wall: albums hang as stacks of matted prints; opening one lays the prints out on the wall.
-import { JPEG_EDGES, hasFormat, pick, srcset } from "./photo-data.js";
+import { JPEG_EDGES, hasFormat, loadAlbums, pick, srcset } from "./photo-data.js?v=4";
 
 const main = document.querySelector("main");
 const T = JSON.parse(main.dataset.i18n);
@@ -40,7 +40,7 @@ function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = pi
   for (const [ext, type] of [["avif", "image/avif"], ["webp", "image/webp"]]) {
     if (hasFormat(photo, ext)) picture.append(el("source", "", { type, srcset: srcset(album, photo, ext, maxEdge), sizes }));
   }
-  const fallbackEdge = photo.sizes.filter(edge => JPEG_EDGES.includes(edge) && edge <= 960).pop();
+  const fallbackEdge = photo.sizes.filter(edge => JPEG_EDGES.includes(edge) && edge <= 960).pop() ?? photo.sizes[0];
   const img = el("img", "", {
     src: `/assets/photos/${album.id}/${photo.file}-${fallbackEdge}.jpg`,
     srcset: srcset(album, photo, "jpg", maxEdge), sizes, alt, width: photo.w, height: photo.h,
@@ -632,8 +632,7 @@ function renderWall(list) {
 // ---------- Boot ----------
 
 async function boot() {
-  const response = await fetch("/photos/albums.json");
-  albums = (await response.json()).albums;
+  albums = await loadAlbums();
   albums = editing ? albums : albums.filter(album => album.photos?.length);
   hang.replaceChildren(...albums.map(buildAlbum));
   hang.dataset.count = wall.dataset.count = albums.length;

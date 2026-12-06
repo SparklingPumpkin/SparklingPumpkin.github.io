@@ -106,9 +106,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="stylesheet" href="/assets/site.css?v=19">
   <link rel="stylesheet" href="/assets/atlas.css?v=14">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-  <link rel="stylesheet" href="/assets/photo-preview.css?v=1">
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=2">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <script type="module" src="/assets/photo-preview.js?v=1"></script>
+  <script type="module" src="/assets/photo-preview.js?v=4"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>
@@ -252,10 +252,10 @@ function photographyFor(lang) {
   <link rel="icon" href="data:,">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/photos/albums.json" as="fetch" crossorigin>
+  <link rel="preload" href="/photos/albums.json?v=4" as="fetch" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/photography.css?v=3">
-  <script type="module" src="/assets/photography.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/photography.css?v=6">
+  <script type="module" src="/assets/photography.js?v=4"></script>
   <title>${escape(t.title)}</title>
 </head>
 <body class="darkroom">

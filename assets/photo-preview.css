@@ -20,7 +20,10 @@
   box-shadow: inset 0 1px #ffe9cc14, 0 9px 28px #02050b58;
   transition: border-color .3s ease, box-shadow .3s ease;
 }
-.photo-preview:empty, .photo-preview[data-failed] { display: none; }
+.photo-preview:empty { display: none; }
+.photo-preview[data-fallback] .pp-strip { display: none; }
+.photo-preview[data-fallback] .pp-stack { pointer-events: auto; }
+.photo-preview[data-fallback] .pp-print { background: #1d1711; box-shadow: inset 0 0 0 1px #f2c89033, 0 6px 14px #0009; }
 .pp-pool, .pp-beam { position: absolute; pointer-events: none; z-index: -1; }
 .pp-beam {
   top: 0; left: 0; width: 8.9rem; height: 100%;
