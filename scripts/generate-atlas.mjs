@@ -106,9 +106,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="stylesheet" href="/assets/site.css?v=19">
   <link rel="stylesheet" href="/assets/atlas.css?v=14">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-  <link rel="stylesheet" href="/assets/photo-preview.css?v=2">
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=3">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <script type="module" src="/assets/photo-preview.js?v=4"></script>
+  <script type="module" src="/assets/photo-preview.js?v=5"></script>
   <link rel="stylesheet" href="/assets/msr-video.css?v=2">
   <script type="module" src="/assets/msr-video.js?v=1"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
@@ -220,20 +220,15 @@ const msrVideo = lang => `                <div class="msr-video" data-msr-video 
                 </div>\n`;
 
 const photoPreviewText = {
-  en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames" },
-  zh: { cta: "摄影：走进暗房", fmt: "{a} 本相册 · {f} 张", one: "{a} 本相册 · {f} 张" },
+  en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames", frames: "{f} frames" },
+  zh: { cta: "摄影：走进暗房", fmt: "{a} 本相册 · {f} 张", one: "{a} 本相册 · {f} 张", frames: "{f} 张" },
 };
 const photoPreview = lang => {
   const t = photoPreviewText[lang];
   const prefix = lang === "zh" ? "/zh" : "";
-  return `                <div class="photo-preview" data-photo-preview data-prefix="${prefix}" data-fmt="${escape(t.fmt)}" data-fmt-one="${escape(t.one)}">
-                  <span class="pp-pool" aria-hidden="true"></span>
-                  <span class="pp-beam" aria-hidden="true"></span>
-                  <a class="pp-stack" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-print pp-u2"></span><span class="pp-print pp-u1"></span><span class="pp-print pp-top"></span></a>
-                  <div class="pp-side">
-                    <a class="pp-meta" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-count">&nbsp;</span></a>
-                    <div class="pp-strip" aria-hidden="false"></div>
-                  </div>
+  return `                <div class="photo-preview" data-photo-preview data-prefix="${prefix}" data-fmt="${escape(t.fmt)}" data-fmt-one="${escape(t.one)}" data-fmt-frames="${escape(t.frames)}">
+                  <a class="pp-meta" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-count">&nbsp;</span></a>
+                  <div class="pp-rows"></div>
                 </div>\n`;
 };
 
