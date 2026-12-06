@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=7";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=11";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=12";
 import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=4";
 import { advanceBrush, brushState } from "./dotted-globe.js?v=2";
 import { coverOf, loadAlbums } from "./photo-data.js?v=4";
@@ -118,12 +118,12 @@ function pointCloud(data, uniforms) {
 }
 
 const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
-const filmFrames = 18, filmWidth = .38;
-// Two ribbons on tilted orbital planes that scroll in opposite directions.
+const filmWidth = .22;
+// Two ribbons hugging the planet on tilted orbital planes, scrolling in opposite directions.
 const filmRolls = [
-  { radius: 1.62, tilt: 18, lean: .5, wobble: 10, phase: 0, speed: .30, dir: 1, offset: 0, seed: .4 },
-  { radius: 1.88, tilt: -24, lean: .56, wobble: 12, phase: Math.PI, speed: .24, dir: -1, offset: 4, seed: 2.1 },
-];
+  { radius: 1.22, tilt: 18, lean: .62, wobble: 10, phase: 0, speed: .22, dir: 1, offset: 0, seed: .4 },
+  { radius: 1.32, tilt: -24, lean: .68, wobble: 12, phase: Math.PI, speed: .18, dir: -1, offset: 4, seed: 2.1 },
+].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .27) }));
 
 function addFilm(grab, opacity) {
   const holder = new T.Group();
@@ -132,7 +132,7 @@ function addFilm(grab, opacity) {
   const rolls = filmRolls.map(roll => {
     const uniforms = {
       uTime: uniform(0), uRadius: uniform(roll.radius), uWidth: uniform(filmWidth), uPhase: uniform(roll.seed),
-      uMap: map, uHasMap: hasMap, uOpacity: opacity, uScroll: uniform(roll.seed * 5), uCount: uniform(filmFrames),
+      uMap: map, uHasMap: hasMap, uOpacity: opacity, uScroll: uniform(roll.seed * 5), uCount: uniform(roll.count),
       uOffset: uniform(roll.offset), uGlint: uniform(0), uLength: uniform(tau * roll.radius),
     };
     const mesh = new T.Mesh(filmPlane, shader(filmVertex, filmFragment, uniforms,
@@ -372,7 +372,7 @@ export function createUniverse(canvas, gl, options) {
       roll.mesh.rotation.set(roll.lean + wobble * .6, 0, degToRad(roll.tilt) + wobble);
       roll.uniforms.uTime.value = film.time;
       roll.uniforms.uScroll.value = roll.scroll;
-      roll.uniforms.uGlint.value = film.time * .07 * roll.dir + roll.seed;
+      roll.uniforms.uGlint.value = film.time * .16 * roll.dir + roll.seed;
     }
   }
 
@@ -417,8 +417,9 @@ export function createUniverse(canvas, gl, options) {
       })));
       if (disposed) return;
       const texture = new T.CanvasTexture(sheet);
-      texture.generateMipmaps = false;
-      texture.minFilter = T.LinearFilter;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.generateMipmaps = true;
+      texture.minFilter = T.LinearMipmapLinearFilter;
       for (const body of bodies) if (body.film) {
         body.film.map.value = texture;
         body.film.hasMap.value = 1;
