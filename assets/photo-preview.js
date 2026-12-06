@@ -3,7 +3,7 @@
 import { hasFormat, loadAlbums, pick, coverOf } from "./photo-data.js?v=4";
 
 const root = document.querySelector("[data-photo-preview]");
-const MAX_FRAMES = 8;
+const MAX_FRAMES = 10;
 
 const make = (tag, cls, attrs = {}) => {
   const node = document.createElement(tag);
@@ -36,7 +36,7 @@ function row(album, prefix, fmtFrames) {
   const cover = coverOf(album);
   const photos = [cover, ...album.photos.filter(photo => photo !== cover)].slice(0, MAX_FRAMES);
   const title = pick(album.title) || album.id;
-  const meta = [pick(album.date), fmtFrames(album.photos.length)].filter(Boolean).join(" · ");
+  const meta = [pick(album.date).replace(/^(Photographed|拍摄于)\s*/i, ""), fmtFrames(album.photos.length)].filter(Boolean).join(" · ");
   const link = make("a", "pp-row", { href: `${prefix}/photography/#photography/${album.id}`, "aria-label": `${title}, ${meta}` });
   link.style.setProperty("--first", (cover.w / cover.h).toFixed(4));
   const label = make("span", "pp-label");
@@ -49,6 +49,21 @@ function row(album, prefix, fmtFrames) {
   film.append(track);
   link.append(label, film);
   return link;
+}
+
+// Slide on hover only when frames overflow the strip, so short albums never reveal blank film.
+const watchOverflow = film => {
+  const sync = () => film.toggleAttribute("data-long", film.scrollWidth > film.clientWidth + 1);
+  new ResizeObserver(sync).observe(film);
+  sync();
+};
+
+// Soft bottom fade only while more rows are scrolled out of view.
+function watchScroll(rows) {
+  const sync = () => rows.toggleAttribute("data-more", rows.scrollHeight - rows.scrollTop - rows.clientHeight > 4);
+  rows.addEventListener("scroll", sync, { passive: true });
+  new ResizeObserver(sync).observe(rows);
+  sync();
 }
 
 function showFallback() {
@@ -69,7 +84,10 @@ async function hydrate() {
   if (!albums.length) { showFallback(); return; }
   const prefix = root.dataset.prefix || "";
   const fmtFrames = n => (root.dataset.fmtFrames || "{f} frames").replace("{f}", n);
-  root.querySelector(".pp-rows").replaceChildren(...albums.map(album => row(album, prefix, fmtFrames)));
+  const rows = root.querySelector(".pp-rows");
+  rows.replaceChildren(...albums.map(album => row(album, prefix, fmtFrames)));
+  rows.querySelectorAll(".pp-film").forEach(watchOverflow);
+  watchScroll(rows);
   const frames = albums.reduce((sum, album) => sum + album.photos.length, 0);
   const fmt = albums.length === 1 ? root.dataset.fmtOne : root.dataset.fmt;
   root.querySelector(".pp-count").textContent = fmt.replace("{a}", albums.length).replace("{f}", frames);

@@ -1,29 +1,20 @@
-/* Darkroom preview inside the Beyond Research photography card: one film strip per album. */
+/* Darkroom preview inside the Beyond Research photography card: one film-strip card per album. */
 @property --f1 { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
 @property --f2 { syntax: "<percentage>"; inherits: true; initial-value: 48%; }
 @property --f3 { syntax: "<percentage>"; inherits: true; initial-value: 76%; }
 
 .photo-preview {
-  --fh: 4.1rem;
-  --fr: 3.1rem;
+  --fh: 4.7rem;
+  --fr: 3.6rem;
   --gap: 5px;
+  --row-h: calc(var(--fh) + 2.55rem);
   position: relative;
   display: grid;
-  gap: .55rem;
-  margin-top: 1.05rem;
-  padding: .8rem .9rem .9rem;
-  overflow: hidden;
+  gap: .5rem;
+  margin-top: .9rem;
   isolation: isolate;
-  background:
-    radial-gradient(120% 70% at 12% 0%, #3a2616 0%, transparent 58%),
-    linear-gradient(176deg, #1a1410, #0c0907 82%);
-  border: 1px solid #f2c8902a;
-  border-radius: 18px;
-  box-shadow: inset 0 1px #ffe9cc14, 0 9px 28px #02050b58;
-  transition: border-color .3s ease, box-shadow .3s ease;
 }
 .photo-preview:empty { display: none; }
-html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-shadow: inset 0 1px #ffe9cc14, 0 0 0 1px #f2c8901f, 0 9px 28px #02050b58; }
 
 .pp-meta {
   justify-self: start;
@@ -33,54 +24,69 @@ html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-sha
   text-transform: uppercase;
   text-decoration: none;
 }
-.pp-meta:focus-visible { outline: 2px solid #f2c890; outline-offset: 3px; }
+.pp-meta:focus-visible { outline: 2px solid #f2c890; outline-offset: 3px; border-radius: 3px; }
 
 .pp-rows {
+  --rows-max: max(15rem, calc(100vh - 27rem));
   display: grid;
-  gap: .5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .4rem;
   min-width: 0;
-  min-height: calc(5 * (var(--fh) + 1.15rem) + 4 * .5rem);
+  min-height: min(calc(5 * var(--row-h) + 4 * .4rem), var(--rows-max));
+  max-height: var(--rows-max);
+  overflow-y: auto;
   align-content: start;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
 }
+.pp-rows::-webkit-scrollbar { display: none; }
+.pp-rows[data-more] {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.6rem), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 2.6rem), transparent);
+}
+
 .pp-row {
-  --lift: 0;
   display: grid;
-  gap: .22rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
   min-width: 0;
+  padding: .45rem .55rem .5rem;
   color: inherit;
   text-decoration: none;
-  border-radius: 4px;
+  background: linear-gradient(176deg, #1a1410cc, #0c0907cc);
+  border: 1px solid #f2c8902a;
+  border-radius: 12px;
+  box-shadow: inset 0 1px #ffe9cc10;
+  transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
 }
-.pp-row:focus-visible { outline: 2px solid #f2c890; outline-offset: 3px; }
+.pp-row:focus-visible { outline: 2px solid #f2c890; outline-offset: 2px; }
+html[data-focus="photography"] .pp-row { border-color: #f2c89040; }
 
 .pp-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: .6rem;
+  column-gap: .6rem;
   min-width: 0;
   padding-inline: 2px;
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: .08em;
-  white-space: nowrap;
 }
 .pp-title {
-  flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: #e4d2b4;
   font-size: .64rem;
   font-weight: 600;
+  line-height: 1.35;
   transition: color .3s ease;
 }
 .pp-sub {
-  flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: #8f8068;
   font-size: .56rem;
+  line-height: 1.35;
+  white-space: nowrap;
   transition: color .3s ease;
 }
 .pp-sub:empty { display: none; }
@@ -90,6 +96,9 @@ html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-sha
   position: relative;
   display: flex;
   align-items: center;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
   height: var(--fh);
   overflow: hidden;
   background: #070605;
@@ -110,12 +119,12 @@ html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-sha
 }
 .pp-film::before { top: 4px; }
 .pp-film::after { bottom: 4px; }
-.pp-row-empty .pp-film { background: linear-gradient(90deg, #14100c, #070605); }
+.pp-row-empty .pp-film { width: 100%; background: linear-gradient(90deg, #14100c, #070605); }
 
 .pp-track {
   display: flex;
   gap: var(--gap);
-  padding-inline: 8px;
+  padding-inline: 8px 12px;
   transition: transform 1.1s cubic-bezier(.22, .7, .3, 1);
 }
 .pp-frame {
@@ -141,9 +150,12 @@ html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-sha
 .pp-row:hover .pp-title, .pp-row:focus-visible .pp-title { color: #fff1d9; }
 .pp-row:hover .pp-sub, .pp-row:focus-visible .pp-sub { color: #bda987; }
 
+@media (hover: hover) and (pointer: fine) {
+  .pp-row:hover { border-color: #f2c89066; background: linear-gradient(176deg, #2a1d12dd, #120e0add); box-shadow: inset 0 1px #ffe9cc1c, 0 0 0 1px #f2c8901f; }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .photo-preview:hover { border-color: #f2c89055; }
-  .pp-row:hover .pp-track { transform: translateX(calc(-1 * (var(--fr) * var(--first, 1.5) + var(--gap)))); }
+  .pp-film[data-long] { cursor: pointer; }
+  .pp-row:hover .pp-film[data-long] .pp-track { transform: translateX(calc(-1 * (var(--fr) * var(--first, 1.5) + var(--gap)))); }
   .pp-row:hover .pp-film { --f1: 28%; --f2: 56%; --f3: 84%; }
 }
 
@@ -153,8 +165,9 @@ html[data-focus="photography"] .photo-preview { border-color: #f2c89066; box-sha
 @keyframes pp-frame { from { opacity: 0; translate: 10px 0; } to { opacity: 1; translate: 0 0; } }
 
 @media (max-width: 700px) {
-  .photo-preview { --fh: 3.4rem; --fr: 2.5rem; margin-top: .75rem; padding: .7rem .75rem .8rem; gap: .5rem; }
-  .pp-rows { gap: .42rem; min-height: calc(5 * (var(--fh) + 1.1rem) + 4 * .42rem); }
+  .photo-preview { --fh: 3.7rem; --fr: 2.8rem; margin-top: .75rem; gap: .45rem; }
+  .pp-rows { --rows-max: none; gap: .4rem; min-height: calc(5 * var(--row-h) + 4 * .4rem); }
+  .pp-row { padding: .4rem .5rem .45rem; }
   .pp-film { --f1: 24%; --f2: 52%; --f3: 78%; }
   .pp-film::before { top: 3px; }
   .pp-film::after { bottom: 3px; }
