@@ -71,7 +71,7 @@ ${links?.length ? `                <div class="body-links">
 ${links.map(({ url }, i) => url.startsWith("/")
     ? `                  <a class="body-link" href="${lang === "zh" ? "/zh" : ""}${escape(url)}">${span(`${id}.links.${i}`)}<span aria-hidden="true">→</span></a>`
     : `                  <a class="body-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${span(`${id}.links.${i}`)}<span aria-hidden="true">↗</span></a>`).join("\n")}
-                </div>\n` : ""}                <div class="body-cards" role="region" ${label("contents")}>
+                </div>\n` : ""}${id === "photography" ? photoPreview(lang) : ""}                <div class="body-cards" role="region" ${label("contents")}>
 ${cards.map((_, i) => `                  <section class="body-card">
                     <h4 ${text(`${id}.${i}.title`)}>${value(`${id}.${i}.title`)}</h4>
                     <p ${text(`${id}.${i}.text`)}>${value(`${id}.${i}.text`)}</p>
@@ -106,7 +106,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="stylesheet" href="/assets/site.css?v=19">
   <link rel="stylesheet" href="/assets/atlas.css?v=14">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=1">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=19" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <script type="module" src="/assets/photo-preview.js?v=1"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
 </head>
 <body>
@@ -205,6 +207,24 @@ function creditsFor(lang) {
 `;
 }
 
+const photoPreviewText = {
+  en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames" },
+  zh: { cta: "摄影：走进暗房", fmt: "{a} 本相册 · {f} 张", one: "{a} 本相册 · {f} 张" },
+};
+const photoPreview = lang => {
+  const t = photoPreviewText[lang];
+  const prefix = lang === "zh" ? "/zh" : "";
+  return `                <div class="photo-preview" data-photo-preview data-prefix="${prefix}" data-fmt="${escape(t.fmt)}" data-fmt-one="${escape(t.one)}">
+                  <span class="pp-pool" aria-hidden="true"></span>
+                  <span class="pp-beam" aria-hidden="true"></span>
+                  <a class="pp-stack" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-print pp-u2"></span><span class="pp-print pp-u1"></span><span class="pp-print pp-top"></span></a>
+                  <div class="pp-side">
+                    <a class="pp-meta" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-count">&nbsp;</span></a>
+                    <div class="pp-strip" aria-hidden="false"></div>
+                  </div>
+                </div>\n`;
+};
+
 const photographyText = {
   en: { title: "Photography — Jianan Fu", description: "Albums of prints hung on a darkroom wall.", eyebrow: "03.03 / Light", heading: "Photography", lede: "Albums hang as stacks of prints under their own light. Open one to lay it out on the wall.", back: "Beyond Research", all: "All albums", wall: "Photography albums", open: "Open", close: "Close", prev: "Previous photo", next: "Next photo", frames: "frames", of: "/", album: "Album", viewer: "Photo viewer", noscript: "The photography wall needs JavaScript." },
   zh: { title: "摄影 — 傅迦南", description: "挂在暗房墙上的摄影相册。", eyebrow: "03.03 / 光影", heading: "摄影", lede: "相册是一叠叠挂在聚光灯下的照片。打开一本，让照片铺满墙面。", back: "科研之外", all: "全部相册", wall: "摄影相册", open: "打开", close: "关闭", prev: "上一张", next: "下一张", frames: "张", of: "/", album: "相册", viewer: "照片查看器", noscript: "摄影墙需要启用 JavaScript。" },
@@ -234,8 +254,8 @@ function photographyFor(lang) {
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/photos/albums.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/photography.css?v=1">
-  <script type="module" src="/assets/photography.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/photography.css?v=2">
+  <script type="module" src="/assets/photography.js?v=2"></script>
   <title>${escape(t.title)}</title>
 </head>
 <body class="darkroom">

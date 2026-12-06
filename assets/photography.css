@@ -220,6 +220,10 @@ main { position: relative; z-index: 2; }
 .slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 7px; }
 .slot .ph { width: 100%; height: 100%; aspect-ratio: auto !important; }
 .slot:hover { cursor: zoom-in; }
+.ph.blank { aspect-ratio: 3 / 2; background: repeating-linear-gradient(135deg, #cfc4ab 0 8px, #c6bba2 8px 16px); }
+.ph.blank::before { display: none; }
+.album.empty .print.top { opacity: .7; }
+.hang.instant .print { animation: none !important; }
 
 /* ---------- Lightbox ---------- */
 .lb { position: fixed; z-index: 40; inset: 0; }

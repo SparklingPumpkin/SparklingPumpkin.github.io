@@ -12,6 +12,7 @@ const { albums } = JSON.parse(readFileSync(resolve(root, "photos/albums.json"), 
 test("every album photo has all generated variants, alt text and dimensions", () => {
   assert.ok(albums.length > 0);
   for (const album of albums) {
+    if (!album.photos.length) continue;
     assert.ok(album.photos.some((p) => p.file === album.cover), `${album.id}: cover is in photos[]`);
     for (const photo of album.photos) {
       assert.ok(photo.alt && photo.alt.length > 4, `${photo.file}: alt`);

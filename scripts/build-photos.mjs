@@ -16,8 +16,11 @@ export const FORMATS = { avif: { quality: 70, effort: 5 }, webp: { quality: 78, 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const MANIFEST = join(ROOT, "photos", "albums.json");
 
+// Photos processed in the browser (edit mode) list the formats they actually have in `formats`.
 export const variantFiles = (album, photo) => EDGES.flatMap(edge => photo.sizes.includes(edge)
-  ? Object.keys(FORMATS).filter(ext => ext !== "jpg" || JPEG_EDGES.includes(edge)).map(ext => `assets/photos/${album}/${photo.file}-${edge}.${ext}`)
+  ? Object.keys(FORMATS)
+    .filter(ext => (ext !== "jpg" || JPEG_EDGES.includes(edge)) && (!photo.formats || photo.formats.includes(ext)))
+    .map(ext => `assets/photos/${album}/${photo.file}-${edge}.${ext}`)
   : []);
 
 function parseArgs(argv) {

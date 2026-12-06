@@ -1,4 +1,6 @@
 // Darkroom gallery wall: albums hang as stacks of matted prints; opening one lays the prints out on the wall.
+import { JPEG_EDGES, hasFormat, pick, srcset } from "./photo-data.js";
+
 const main = document.querySelector("main");
 const T = JSON.parse(main.dataset.i18n);
 const wall = document.getElementById("wall");
@@ -8,9 +10,10 @@ const dust = wall.querySelector(".dust");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const fine = matchMedia("(hover: hover) and (pointer: fine)");
 const EASE = "cubic-bezier(.22, .9, .28, 1)";
-const JPEG_EDGES = [480, 960, 1600];
 const HASH = /^#photography\/([\w-]+)$/;
 const UNDER_POSE = [{ x: -3, y: 1.5, r: -3.6 }, { x: 3.2, y: .6, r: 3.2 }, { x: -1.4, y: -1.2, r: -1.8 }];
+// Edit mode is only ever offered by the local editor server, which also serves /_editor/photo-edit.mjs.
+const editing = new URLSearchParams(location.search).has("edit");
 
 let albums = [];
 let current = null;
@@ -26,13 +29,6 @@ const el = (tag, cls, attrs = {}) => {
 };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frames = n => `${n} ${T.frames}`;
-const widthAt = (photo, edge) => Math.round(photo.w * edge / Math.max(photo.w, photo.h));
-
-function srcset(album, photo, ext, maxEdge) {
-  return photo.sizes
-    .filter(edge => edge <= maxEdge && (ext !== "jpg" || JPEG_EDGES.includes(edge)))
-    .map(edge => `/assets/photos/${album.id}/${photo.file}-${edge}.${ext} ${widthAt(photo, edge)}w`).join(", ");
-}
 
 // A matted-print image: LQIP blur underneath, AVIF/WebP/JPEG picture on top, fixed aspect so nothing shifts.
 function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = photo.alt }) {
@@ -42,7 +38,7 @@ function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = ph
   box.style.backgroundColor = photo.color;
   const picture = el("picture");
   for (const [ext, type] of [["avif", "image/avif"], ["webp", "image/webp"]]) {
-    picture.append(el("source", "", { type, srcset: srcset(album, photo, ext, maxEdge), sizes }));
+    if (hasFormat(photo, ext)) picture.append(el("source", "", { type, srcset: srcset(album, photo, ext, maxEdge), sizes }));
   }
   const fallbackEdge = photo.sizes.filter(edge => JPEG_EDGES.includes(edge) && edge <= 960).pop();
   const img = el("img", "", {
@@ -63,21 +59,23 @@ function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = ph
 function buildAlbum(album, index) {
   const cover = album.photos.find(photo => photo.file === album.cover) || album.photos[0];
   const unders = album.photos.filter(photo => photo !== cover).slice(0, 3);
-  const item = el("li", `album${index === 0 ? " feature" : ""}`);
+  const name = pick(album.title) || album.id;
+  const item = el("li", `album${index === 0 ? " feature" : ""}${cover ? "" : " empty"}`);
   item.dataset.album = album.id;
-  item.style.setProperty("--ar", (cover.w / cover.h).toFixed(4));
+  item.style.setProperty("--ar", (cover ? cover.w / cover.h : 1.5).toFixed(4));
   item.style.setProperty("--i", index);
 
   const link = el("a", "album-link", {
     href: `#photography/${album.id}`,
-    "aria-label": `${T.album}: ${album.title}, ${frames(album.photos.length)}. ${T.open}`,
+    "aria-label": `${T.album}: ${name}, ${frames(album.photos.length)}. ${T.open}`,
   });
   const stack = el("span", "stack");
   const tilt = el("span", "tilt");
   const printFor = (photo, cls, n) => {
     const print = el("span", `print ${cls}`);
     print.style.setProperty("--n", n);
-    print.append(photoBox(album, photo, { sizes: "(max-width: 700px) 80vw, 36vw", maxEdge: 960, eager: n === 0 }));
+    if (photo) print.append(photoBox(album, photo, { sizes: "(max-width: 700px) 80vw, 36vw", maxEdge: 960, eager: n === 0 }));
+    else print.append(el("span", "ph blank"));
     return print;
   };
   unders.slice().reverse().forEach((photo, k, all) => {
@@ -91,11 +89,11 @@ function buildAlbum(album, index) {
   const plaque = el("span", "plaque");
   const title = el("span", "plaque-title");
   title.append(el("span", "plaque-name"));
-  title.firstChild.textContent = album.title;
+  title.firstChild.textContent = name;
   const sub = el("span", "plaque-sub");
-  sub.textContent = album.subtitle;
+  sub.textContent = pick(album.subtitle);
   const meta = el("span", "plaque-meta");
-  meta.textContent = `${album.date} · ${frames(album.photos.length)}`;
+  meta.textContent = [pick(album.date), frames(album.photos.length)].filter(Boolean).join(" · ");
   const open = el("span", "plaque-open", { "aria-hidden": "true" });
   open.textContent = `${T.open} →`;
   plaque.append(title, sub, meta, open);
@@ -225,7 +223,7 @@ function layoutSlots(view, album) {
       heights[c] += h + gap;
       sizes.push(col);
     });
-    grid.style.height = `${Math.max(...heights) - gap}px`;
+    grid.style.height = `${Math.max(0, Math.max(...heights) - gap)}px`;
   } else {
     const target = Math.max(220, Math.min(innerHeight * .38, 440));
     let row = [];
@@ -251,7 +249,7 @@ function layoutSlots(view, album) {
       if (natural() >= width) flush(true);
     });
     if (row.length) flush(natural() >= width * .7);
-    grid.style.height = `${y - gap}px`;
+    grid.style.height = `${Math.max(0, y - gap)}px`;
   }
   return sizes;
 }
@@ -264,11 +262,11 @@ function buildView(album) {
   const close = el("button", "av-close", { type: "button" });
   close.innerHTML = `<span aria-hidden="true">←</span> ${T.all}`;
   const kicker = el("p", "av-kicker");
-  kicker.textContent = [album.location, album.date].filter(Boolean).join(" · ");
+  kicker.textContent = [pick(album.location), pick(album.date)].filter(Boolean).join(" · ");
   const title = el("h2", "av-title", { id: "av-title" });
-  title.textContent = album.title;
+  title.textContent = pick(album.title) || album.id;
   const sub = el("p", "av-sub");
-  sub.textContent = `${album.subtitle} · ${frames(album.photos.length)}`;
+  sub.textContent = [pick(album.subtitle), frames(album.photos.length)].filter(Boolean).join(" · ");
   head.append(close, kicker, title, sub);
   if (album.placeholder) {
     const note = el("p", "av-note");
@@ -324,6 +322,7 @@ async function openAlbum(id) {
   wall.inert = true;
   document.querySelector(".site-header").inert = true;
   refreshSizes(state);
+  announceView();
   wall.classList.add("dim");
   const slots = [...state.grid.children];
 
@@ -383,6 +382,7 @@ async function closeAlbum() {
   wall.classList.remove("dim");
   document.documentElement.classList.remove("locked");
   current = null;
+  if (editing) document.dispatchEvent(new CustomEvent("photowall:close"));
   item.querySelector(".album-link").focus({ preventScroll: true });
   setTimeout(() => item.classList.remove("settle"), 400);
   syncDust();
@@ -438,7 +438,7 @@ function openLightbox(index) {
   viewEl.classList.add("under-lb");
 
   const lb = lightbox = { root, stage, count, index, item: null, slot: null, busy: false, opener: document.activeElement };
-  const setCount = () => { count.textContent = `${state.album.title} · ${lb.index + 1} / ${state.album.photos.length}`; };
+  const setCount = () => { count.textContent = `${pick(state.album.title) || state.album.id} · ${lb.index + 1} / ${state.album.photos.length}`; };
   const slotOf = i => state.grid.children[i];
 
   const first = lightboxItem(state.album, index);
@@ -598,11 +598,42 @@ addEventListener("resize", () => {
 document.addEventListener("visibilitychange", syncDust);
 reduced.addEventListener("change", syncDust);
 
+function announceView() {
+  if (editing && current) document.dispatchEvent(new CustomEvent("photowall:view", { detail: current }));
+}
+
+// Rebuilds the open album's grid in place (no flight animation); used after edit-mode changes.
+function rerenderView() {
+  if (!current) return;
+  const scrollTop = current.scroller.scrollTop;
+  const parts = buildView(current.album);
+  Object.assign(current, parts);
+  refreshSizes(current);
+  current.scroller.scrollTop = scrollTop;
+  announceView();
+}
+
+function renderWall(list) {
+  albums = editing ? list : list.filter(album => album.photos?.length);
+  hang.replaceChildren(...albums.map(buildAlbum));
+  hang.dataset.count = wall.dataset.count = albums.length;
+  hang.classList.add("instant");
+  hang.querySelectorAll(".album").forEach(node => node.classList.add("lit"));
+  if (current) {
+    current.album = albums.find(album => album.id === current.album.id) || current.album;
+    current.item = hang.querySelector(`[data-album="${current.album.id}"]`);
+    current.item?.classList.add("open");
+  }
+  layoutDust();
+  if (editing) document.dispatchEvent(new CustomEvent("photowall:wall", { detail: { albums, hang } }));
+}
+
 // ---------- Boot ----------
 
 async function boot() {
   const response = await fetch("/photos/albums.json");
-  albums = (await response.json()).albums.filter(album => album.photos?.length);
+  albums = (await response.json()).albums;
+  albums = editing ? albums : albums.filter(album => album.photos?.length);
   hang.replaceChildren(...albums.map(buildAlbum));
   hang.dataset.count = wall.dataset.count = albums.length;
   observeEntry();
@@ -611,6 +642,17 @@ async function boot() {
   layoutDust();
   new ResizeObserver(() => layoutDust()).observe(hang);
   syncDust();
+  if (editing) {
+    window.photoWall = {
+      get albums() { return albums; },
+      get current() { return current; },
+      render: renderWall,
+      rerenderView,
+      open: id => { location.hash = `photography/${id}`; },
+      reduced: () => reduced.matches,
+    };
+    document.dispatchEvent(new CustomEvent("photowall:wall", { detail: { albums, hang } }));
+  }
   sync();
   document.documentElement.classList.add("ready");
 }
