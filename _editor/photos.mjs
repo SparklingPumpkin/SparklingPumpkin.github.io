@@ -13,13 +13,13 @@ const FORMATS = ["avif", "webp", "jpg"];
 export const revisionOf = source => createHash("sha256").update(source).digest("hex");
 export const isId = value => typeof value === "string" && ID.test(value);
 
-const text = (value, where) => {
+const text = (value, where, max = 200) => {
   const pair = typeof value === "string" ? { en: value, zh: "" } : value;
   if (!pair || typeof pair !== "object" || typeof (pair.en ?? "") !== "string" || typeof (pair.zh ?? "") !== "string") {
     throw new Error(`${where}: expected text or { en, zh }.`);
   }
   const clean = { en: (pair.en ?? "").trim(), zh: (pair.zh ?? "").trim() };
-  if (clean.en.length > 200 || clean.zh.length > 200) throw new Error(`${where}: text is too long.`);
+  if (clean.en.length > max || clean.zh.length > max) throw new Error(`${where}: text is too long.`);
   return clean;
 };
 
@@ -39,11 +39,11 @@ export async function normalizeManifest(input, root) {
       if (typeof photo?.file !== "string" || !FILE.test(photo.file) || files.has(photo.file)) throw new Error(`${where}: invalid or duplicate file name.`);
       files.add(photo.file);
       if (!Number.isInteger(photo.w) || !Number.isInteger(photo.h) || photo.w < 1 || photo.h < 1 || photo.w > 30000 || photo.h > 30000) throw new Error(`${where}: invalid size.`);
-      if (typeof (photo.alt ?? "") !== "string" || (photo.alt ?? "").length > 300) throw new Error(`${where}: invalid alt text.`);
+      const alt = text(photo.alt ?? "", `${where} alt`, 300);
       if (!Array.isArray(photo.sizes) || !photo.sizes.length || !photo.sizes.every(edge => EDGES.includes(edge))) throw new Error(`${where}: invalid sizes.`);
       if (!/^#[0-9a-f]{6}$/i.test(photo.color)) throw new Error(`${where}: invalid color.`);
       if (typeof photo.lqip !== "string" || photo.lqip.length > 4000 || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(photo.lqip)) throw new Error(`${where}: invalid LQIP.`);
-      const entry = { file: photo.file, w: photo.w, h: photo.h, alt: (photo.alt ?? "").trim(), sizes: [...new Set(photo.sizes)].sort((a, b) => a - b), color: photo.color.toLowerCase(), lqip: photo.lqip };
+      const entry = { file: photo.file, w: photo.w, h: photo.h, alt, sizes: [...new Set(photo.sizes)].sort((a, b) => a - b), color: photo.color.toLowerCase(), lqip: photo.lqip };
       if (photo.formats) {
         if (!Array.isArray(photo.formats) || !photo.formats.every(f => FORMATS.includes(f)) || !photo.formats.includes("webp") || !photo.formats.includes("jpg")) throw new Error(`${where}: formats must include webp and jpg.`);
         entry.formats = FORMATS.filter(f => photo.formats.includes(f));

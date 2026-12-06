@@ -7,6 +7,7 @@ const MAX_BYTES = 40 * 1024 * 1024;
 const FIELDS = [["title", "Title"], ["subtitle", "Subtitle"], ["date", "Date"], ["location", "Location"]];
 const side = () => document.documentElement.lang.startsWith("zh") ? "zh" : "en";
 const other = lang => lang === "zh" ? "en" : "zh";
+const hasAlt = photo => typeof photo.alt === "string" ? Boolean(photo.alt) : Boolean(photo.alt?.en || photo.alt?.zh);
 
 const h = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -246,13 +247,18 @@ function movePhoto(album, from, to) {
 }
 
 async function editAlt(album, photo) {
-  const field = h("textarea", { rows: "3", maxlength: "300", "aria-label": "Alt text" });
-  field.value = photo.alt;
-  const body = h("div", {}, h("p", {}, "Describe the photo for people who can’t see it."), field);
+  const alt = typeof photo.alt === "string" ? { en: photo.alt, zh: "" } : photo.alt ?? {};
+  const fields = {};
+  const body = h("div", {}, h("p", {}, "Describe the photo for people who can’t see it, in both languages."));
+  for (const lang of ["en", "zh"]) {
+    fields[lang] = h("textarea", { rows: "3", maxlength: "300", "aria-label": `Alt text (${lang === "en" ? "English" : "中文"})`, lang: lang === "zh" ? "zh-CN" : "en" });
+    fields[lang].value = alt[lang] ?? "";
+    body.append(h("label", { class: "pe-field" }, h("span", {}, lang === "en" ? "English" : "中文"), fields[lang]));
+  }
   const done = dialog("Alt text", body);
-  field.focus();
+  fields.en.focus();
   if (!await done) return;
-  photo.alt = field.value.trim();
+  photo.alt = { en: fields.en.value.trim(), zh: fields.zh.value.trim() };
   touch();
   window.photoWall.rerenderView();
 }
@@ -289,7 +295,7 @@ function decorateView(state) {
       }, { class: "pe-tool pe-danger" }));
     slot.append(tools);
     if (isCover) slot.append(h("span", { class: "pe-flag" }, "Cover"));
-    if (!photo.alt) slot.append(h("span", { class: "pe-flag pe-warn" }, "No alt"));
+    if (!hasAlt(photo)) slot.append(h("span", { class: "pe-flag pe-warn" }, "No alt"));
     slot.addEventListener("dragstart", event => {
       if (event.target.closest("[data-nodrag]")) return event.preventDefault();
       event.dataTransfer.setData("application/x-photo", String(index));
@@ -446,7 +452,7 @@ async function addFiles(album, files) {
         await post(`/_editor/photo-file?album=${encodeURIComponent(album.id)}&name=${encodeURIComponent(`${name}-${edge}.${ext}`)}`, blob, "application/octet-stream");
         row.set(60 + (++sent / result.variants.length) * 40, `Uploading ${sent} / ${result.variants.length}`);
       }
-      const photo = { file: name, w: result.w, h: result.h, alt: "", sizes: result.sizes, color: result.color, lqip: result.lqip, formats: result.formats };
+      const photo = { file: name, w: result.w, h: result.h, alt: { en: "", zh: "" }, sizes: result.sizes, color: result.color, lqip: result.lqip, formats: result.formats };
       album.photos.push(photo);
       if (!album.cover) album.cover = photo.file;
       added.push(photo);
@@ -476,7 +482,7 @@ async function load() {
 }
 
 async function doSave() {
-  const noAlt = draft.reduce((n, album) => n + album.photos.filter(photo => !photo.alt).length, 0);
+  const noAlt = draft.reduce((n, album) => n + album.photos.filter(photo => !hasAlt(photo)).length, 0);
   save.disabled = true;
   notify("Saving…");
   try {

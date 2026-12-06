@@ -31,7 +31,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frames = n => `${n} ${T.frames}`;
 
 // A matted-print image: LQIP blur underneath, AVIF/WebP/JPEG picture on top, fixed aspect so nothing shifts.
-function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = photo.alt }) {
+function photoBox(album, photo, { sizes, maxEdge = 1600, eager = false, alt = pick(photo.alt) }) {
   const box = el("span", "ph");
   box.style.aspectRatio = `${photo.w} / ${photo.h}`;
   box.style.setProperty("--lqip", `url("${photo.lqip}")`);
@@ -413,7 +413,8 @@ function preloadNeighbors(album, index) {
     const photo = album.photos[(index + d + album.photos.length) % album.photos.length];
     const rect = fitRect(photo);
     if (document.querySelector(`link[data-preload="${photo.file}"]`)) continue;
-    const link = el("link", "", { rel: "preload", as: "image", type: "image/avif", imagesrcset: srcset(album, photo, "avif", 2400), imagesizes: `${Math.ceil(rect.w)}px` });
+    const ext = hasFormat(photo, "avif") ? "avif" : "webp";
+    const link = el("link", "", { rel: "preload", as: "image", type: `image/${ext}`, imagesrcset: srcset(album, photo, ext, 2400), imagesizes: `${Math.ceil(rect.w)}px` });
     link.dataset.preload = photo.file;
     document.head.append(link);
   }

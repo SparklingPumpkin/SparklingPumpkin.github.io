@@ -65,7 +65,7 @@ async function build(source, id, args) {
     const { dominant } = await image.clone().resize(64, 64, { fit: "inside" }).stats();
     const color = `#${[dominant.r, dominant.g, dominant.b].map(v => v.toString(16).padStart(2, "0")).join("")}`;
     const old = previous.get(file) || {};
-    fresh.push({ file, w, h, alt: old.alt || "", sizes, color, lqip: `data:image/webp;base64,${tiny.toString("base64")}` });
+    fresh.push({ file, w, h, alt: old.alt || { en: "", zh: "" }, sizes, color, lqip: `data:image/webp;base64,${tiny.toString("base64")}` });
     console.log(`${name}: ${w}x${h} -> ${sizes.join("/")}`);
   }
 
@@ -74,7 +74,7 @@ async function build(source, id, args) {
   album.photos = fresh.sort((a, b) => rank(a.file) - rank(b.file));
   if (args.cover) album.cover = args.cover;
   if (!album.cover) album.cover = album.photos[0].file;
-  album.photos.filter(photo => !photo.alt).forEach(photo => console.warn(`Missing alt text: ${photo.file}`));
+  album.photos.filter(photo => !photo.alt?.en || !photo.alt?.zh).forEach(photo => console.warn(`Missing alt text: ${photo.file}`));
   await mkdir(join(ROOT, "photos"), { recursive: true });
   await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 }

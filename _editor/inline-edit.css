@@ -251,6 +251,8 @@
   font: inherit;
 }
 .pe-note { margin-top: .7rem; color: #a6c2d4; }
+.pe-field { display: grid; gap: .25rem; margin-top: .5rem; }
+.pe-field > span { color: #a6c2d4; font-size: .8em; }
 .pe-actions { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .9rem; }
 .pe-actions .pe-ok { color: #b7fff5; border-color: #94f4e3a8; }
 @media (hover: none) { .pe-slot-tools { opacity: 1; } }

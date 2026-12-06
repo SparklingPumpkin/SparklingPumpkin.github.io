@@ -1,5 +1,5 @@
 // Hydrates the Beyond Research photography preview from photos/albums.json.
-import { coverOf, hasFormat, loadAlbums, totals } from "./photo-data.js";
+import { coverOf, hasFormat, loadAlbums, pick, totals } from "./photo-data.js";
 
 const root = document.querySelector("[data-photo-preview]");
 
@@ -50,7 +50,7 @@ async function hydrate() {
   }
   const track = make("div", "pp-track");
   picks.forEach(({ album, photo }, k) => {
-    const thumb = make("a", "pp-thumb", { href: hashFor(album), "aria-label": photo.alt || album.id });
+    const thumb = make("a", "pp-thumb", { href: hashFor(album), "aria-label": pick(photo.alt) || album.id });
     thumb.style.setProperty("--ar", (photo.w / photo.h).toFixed(4));
     thumb.style.setProperty("--c", photo.color);
     thumb.style.setProperty("--k", k);

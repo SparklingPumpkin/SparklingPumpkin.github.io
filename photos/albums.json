@@ -2,17 +2,49 @@
   "albums": [
     {
       "id": "sft-graduation",
-      "title": { "en": "Graduation, in Seven Frames", "zh": "" },
-      "subtitle": { "en": "", "zh": "上海大学未来技术学院毕业典礼" },
-      "date": { "en": "Photographed June–July 2026", "zh": "" },
-      "location": { "en": "Shanghai University · Shanghai, China", "zh": "" },
-      "cover": "MEITU_20260702_201131756",
+      "title": {
+        "en": "Graduation, in Seven Frames",
+        "zh": "毕业，七帧"
+      },
+      "subtitle": {
+        "en": "Commencement, School of Future Technology, Shanghai University",
+        "zh": "上海大学未来技术学院毕业典礼"
+      },
+      "date": {
+        "en": "Photographed June–July 2026",
+        "zh": "拍摄于 2026 年 6–7 月"
+      },
+      "location": {
+        "en": "Shanghai University · Shanghai, China",
+        "zh": "上海 · 上海大学"
+      },
+      "cover": "MEITU_20260628_182141030",
       "photos": [
+        {
+          "file": "MEITU_20260628_182141030",
+          "w": 4000,
+          "h": 2666,
+          "alt": {
+            "en": "Singing into a microphone against a blue backdrop",
+            "zh": "对着麦克风歌唱，身后是蓝色背景"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#0818d8",
+          "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQAgCdASoQAAsAA4BaJbACdAYt9LxV/n1nUgAA/u8YnYK2M2ndx6Eo0rVi4i0IzQ1YfXjYEI7DeJnhQd0ODCrKHfmYSXLb+Ll7IthX/x25cSfa47LZhKG6a4fj+7NTPz/+DVmrfPe7IZLKxANAAA=="
+        },
         {
           "file": "MEITU_20260702_201131756",
           "w": 3712,
           "h": 5568,
-          "alt": "A graduate holding an orange bouquet in front of the School of Future Technology and Institute of Artificial Intelligence signs",
+          "alt": {
+            "en": "A graduate holding an orange bouquet in front of the School of Future Technology and Institute of Artificial Intelligence signs",
+            "zh": "毕业生手捧橙色花束，站在未来技术学院与人工智能研究院的标牌前"
+          },
           "sizes": [
             480,
             960,
@@ -26,7 +58,10 @@
           "file": "MEITU_20260628_172524344",
           "w": 2779,
           "h": 3706,
-          "alt": "Speaking at the blue podium with a microphone, a monitor behind",
+          "alt": {
+            "en": "Speaking at the blue podium with a microphone, a monitor behind",
+            "zh": "站在蓝色讲台前拿着麦克风发言，身后有一台显示器"
+          },
           "sizes": [
             480,
             960,
@@ -40,7 +75,10 @@
           "file": "MEITU_20260628_173018328",
           "w": 4731,
           "h": 3154,
-          "alt": "Posing on stage with both hands pointing at the camera, in front of a blue banner",
+          "alt": {
+            "en": "Posing on stage with both hands pointing at the camera, in front of a blue banner",
+            "zh": "在蓝色横幅前的舞台上，双手指向镜头"
+          },
           "sizes": [
             480,
             960,
@@ -51,24 +89,13 @@
           "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAQCdASoQAAsAA4BaJbACdAD0NKAKoSgA/t1xJNLtmmUN+I9IQURwby1gv0kw5EjlL8t8IDAVFFYxtbvAcq42V90sNYp5rXsLysvOfg1Fz5I1Xg7uwf6llzEtXaKr/JvyXY6AAbinS/GOsdSgAA=="
         },
         {
-          "file": "MEITU_20260628_182141030",
-          "w": 4000,
-          "h": 2666,
-          "alt": "Singing into a microphone against a blue backdrop",
-          "sizes": [
-            480,
-            960,
-            1600,
-            2400
-          ],
-          "color": "#0818d8",
-          "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQAgCdASoQAAsAA4BaJbACdAYt9LxV/n1nUgAA/u8YnYK2M2ndx6Eo0rVi4i0IzQ1YfXjYEI7DeJnhQd0ODCrKHfmYSXLb+Ll7IthX/x25cSfa47LZhKG6a4fj+7NTPz/+DVmrfPe7IZLKxANAAA=="
-        },
-        {
           "file": "MEITU_20260701_230322216",
           "w": 4949,
           "h": 3712,
-          "alt": "Placing a pale plush bird on a blue plush shark beside a vase of flowers",
+          "alt": {
+            "en": "Placing a pale plush bird on a blue plush shark beside a vase of flowers",
+            "zh": "把一只浅色毛绒小鸟放在蓝色毛绒鲨鱼上，旁边是一瓶花"
+          },
           "sizes": [
             480,
             960,
@@ -82,7 +109,10 @@
           "file": "IMG_20260701_230842-2",
           "w": 3712,
           "h": 5568,
-          "alt": "Portrait with a blue plush shark held to the face and a plush bird on the head",
+          "alt": {
+            "en": "Portrait with a blue plush shark held to the face and a plush bird on the head",
+            "zh": "脸边抱着蓝色毛绒鲨鱼、头顶一只毛绒小鸟的肖像"
+          },
           "sizes": [
             480,
             960,
@@ -96,7 +126,10 @@
           "file": "MEITU_20260702_203102562",
           "w": 4091,
           "h": 5455,
-          "alt": "Two window-light portraits in a bright, airy corridor",
+          "alt": {
+            "en": "Two window-light portraits in a bright, airy corridor",
+            "zh": "明亮通透的走廊里两张窗光人像"
+          },
           "sizes": [
             480,
             960,
@@ -105,6 +138,640 @@
           ],
           "color": "#d8d8e8",
           "lqip": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMABAAA4BaJZwAAly1YedKKyAA/vHgyQmkq4PXztdwQfhLtJRJkPqe+RZTgGY7YzH7voKEAcyRRU1OCu1dK1qU9DwrAAAA"
+        }
+      ]
+    },
+    {
+      "id": "long-museum",
+      "title": {
+        "en": "Light at the Long Museum",
+        "zh": "龙美术馆"
+      },
+      "subtitle": {
+        "en": "Photographed by Eric",
+        "zh": "摄影师 Eric"
+      },
+      "date": {
+        "en": "Photographed October 2025",
+        "zh": "拍摄于 2025 年 10 月"
+      },
+      "location": {
+        "en": "Long Museum · Shanghai, China",
+        "zh": "上海 · 龙美术馆"
+      },
+      "cover": "weixin-image-20261207012807-266-78",
+      "photos": [
+        {
+          "file": "long-museum-01",
+          "w": 3703,
+          "h": 4937,
+          "alt": {
+            "en": "Jianan in a white shirt resting on a sunlit wooden floor, looking up at the camera",
+            "zh": "穿白衬衫的 Jianan 躺在洒满阳光的木地板上，抬眼望向镜头"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#53443e",
+          "lqip": "data:image/webp;base64,UklGRmACAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggcgAAADACAJ0BKgwAEAADgFolAE6AxYzKwtu9aMIAAP70oQT9Fn4hNojvZJq+DzMFhdHGJHc8R+3s7Wf3lfJrhdblinPzamLS1qwR3e+rZmlyApK9aAkdX05//AIAlvl/jk095xWJvP3fEy85wORUSiooDIAAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "img-20251017-203729",
+          "w": 7790,
+          "h": 5843,
+          "alt": {
+            "en": "Jianan lying on a wooden floor with one hand over his face, light falling across a white shirt",
+            "zh": "Jianan 躺在木地板上，一只手遮着脸，光影斜落在白衬衫上"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#403531",
+          "lqip": "data:image/webp;base64,UklGRlwCAABXRUJQVlA4WAoAAAAgAAAADwAACwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggbgAAAPABAJ0BKhAADAADgFoliALsBi3zUXYmoAD++I4WT0JlRwfdx5I3H3EDRih9tb407/Nj/u67ziPrEfm3zPVGcDQlL/sebUnoVPbyn71zcCvk8hAnjK3QIFK2rrCEUXeoiefayJESDHklFl9HAgAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "img-20251021-182416",
+          "w": 2194,
+          "h": 3291,
+          "alt": {
+            "en": "Profile of Jianan with pale blond hair resting against warm wooden boards",
+            "zh": "Jianan 的侧脸与浅金色头发，枕在暖色木地板上"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#5f4c44",
+          "lqip": "data:image/webp;base64,UklGRl4CAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggcAAAAJACAJ0BKgsAEAADgFolmAJ0Bi3PZevvIF7y0ZY4AP7zZVDU2izkmJ9NJ9AsyBy0iJg2W7+0lk6biSVWT47VJIAWzmZaq7Ss+L7vV62m6NUHfTJ1cFTuGqG2HvHqVFeI3A2fzT4Tuy+AS2+bpSsiAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "img-20251111-190716",
+          "w": 3546,
+          "h": 4728,
+          "alt": {
+            "en": "Jianan glancing back at the camera in front of a tree-shadowed wall",
+            "zh": "Jianan 回头望向镜头，身后是树影斑驳的墙"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#757171",
+          "lqip": "data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggdgAAAFACAJ0BKgwAEAADgFolnAAPi6+q+Nrkf08CMAD+T6shW/ykyhInx/q/FbHQzPhgbxumbo7I7jzo6hLzkUWzcWv4uIJgL0Rn9lNMJUziMnJLbjSwpL3ZQ+hIM6S2nIRM/PxefjNxbYifEvy8FU/ZnLs1Qd4jgAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20251023-160206154",
+          "w": 5924,
+          "h": 7898,
+          "alt": {
+            "en": "Jianan with a hand on an iced drink, a pair of glasses on the table",
+            "zh": "Jianan 手扶冰饮杯，侧脸靠近杯子，桌上放着一副眼镜"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#808280",
+          "lqip": "data:image/webp;base64,UklGRlACAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggYgAAADACAJ0BKgwAEAADgFollAJ0Bi7lmlSLJcAAAM3v/xrTjYwzhvtTrdRQP1wN67pEA5/85guDYDO7qdekW1w+4MCAGgjZN4NY5DwhyqBBH2wp3ni2EAiCeROwXxiAVS7sAAAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20251026-192517118",
+          "w": 7898,
+          "h": 5923,
+          "alt": {
+            "en": "Jianan at a round white table sipping an iced drink, head resting on his hand",
+            "zh": "Jianan 趴在白色圆桌旁，手托着头，吸管含在嘴边"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#727570",
+          "lqip": "data:image/webp;base64,UklGRlICAABXRUJQVlA4WAoAAAAgAAAADwAACwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggZAAAAHACAJ0BKhAADAADgFollALsBinX0k1aaHbxrAAA/qjOH19o8WizSov8W243SKBIjLKpk2rXqmxikT4/dIMfuiFcA3jpaifxAEIoU+XSDh8SU+JNI/uPfiK9aaURK7RnBCyewAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20251026-195640278",
+          "w": 7898,
+          "h": 5924,
+          "alt": {
+            "en": "Jianan lying across the table with his head on his arm, iced coffee and glasses beside him",
+            "zh": "Jianan 把头枕在手臂上趴在桌边，旁边是冰咖啡和眼镜"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#696d67",
+          "lqip": "data:image/webp;base64,UklGRlICAABXRUJQVlA4WAoAAAAgAAAADwAACwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggZAAAABACAJ0BKhAADAADgFollAAPi6yH7R75ZAAA/sFlAmFzXPU9z7Fyr0UzYZ/3P3foA1lalvhMHwvyW+/KeY7TB+KMlQeCKjGXaCdSoZ6tGK942vP6jq+M3rA0nvHeMRgMbORAAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20251110-224648879",
+          "w": 4445,
+          "h": 6667,
+          "alt": {
+            "en": "Jianan standing in a dim colonnade with one hand in his hair, shirt open",
+            "zh": "Jianan 一手撩起额发，白衬衫敞开，站在昏暗的柱廊里"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#464240",
+          "lqip": "data:image/webp;base64,UklGRmACAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggcgAAADACAJ0BKgsAEAADgFolnAAPjQ8ANXpVSioAAP7s4SlwFDsmy6YgX9cAsm9rrrmtYRtZeWvprCjzKzK+DVc5Cd3k3vZV4mZzEgZozAvye5clNlP7SE5CN3wA9xXweko+KmsWHv/ardjacQU+PrPm5+gAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "weixin-image-20261207012807-266-78",
+          "w": 2412,
+          "h": 3618,
+          "alt": {
+            "en": "Jianan leaning on a column in a long corridor, white shirt and black trousers",
+            "zh": "Jianan 靠在柱廊的立柱边，白衬衫与黑色长裤，身后是长长的走廊"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#2e2d2d",
+          "lqip": "data:image/webp;base64,UklGRk4CAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggYAAAABACAJ0BKgsAEAADgFolpAADE6Bc1zUjqkgA/u+WEX5EYDz4Wc1Ds29hvz/5HZcbbNHVWN26o/wvXmo53je5uUt2afINsNEEuAq/zF6V+ON0kothAcLdYtnMhV5EDxAAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antique-garden",
+      "title": {
+        "en": "Lamplight, Antique Garden",
+        "zh": "古董花园"
+      },
+      "subtitle": {
+        "en": "Under amber lamps",
+        "zh": "琥珀色的灯下"
+      },
+      "date": {
+        "en": "Photographed March 2026",
+        "zh": "拍摄于 2026 年 3 月"
+      },
+      "location": {
+        "en": "Antique Garden · Shanghai, China",
+        "zh": "上海 · 古董花园"
+      },
+      "cover": "meitu-20260309-164520364",
+      "photos": [
+        {
+          "file": "img-20260310-125914",
+          "w": 1745,
+          "h": 2619,
+          "alt": {
+            "en": "Jianan in black, reclining in a red armchair and looking out of the window",
+            "zh": "Jianan 身穿黑衣，靠在红色扶手椅里，望向窗外"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#393433",
+          "lqip": "data:image/webp;base64,UklGRlQCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggZgAAAFACAJ0BKgsAEAADgFolnAAPiQ1VgL/wHEEiAAD+z32pguzTXwXTfaMM/mmR45eTLnuT8TBj3B2dJzyp5IF1Pv5oPGs+tYiv7MjWls+YIuJDkBIdLWZ6joMSCEW4G0L18akYAkhgAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-142230708",
+          "w": 2624,
+          "h": 3936,
+          "alt": {
+            "en": "Profile of Jianan beside a glowing warm table lamp",
+            "zh": "Jianan 的侧影，旁边是一盏暖光台灯"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#38332f",
+          "lqip": "data:image/webp;base64,UklGRl4CAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggcAAAAFACAJ0BKgsAEAADgFollALsBipeSmhvLERlAAD+rHcY9sP3LHXZpu97w3FkZTWmnsn++O3WpHjR6unSsVMzVvBarf7GIMfy/KAn8iduC8qbNZ1rlu6CroPi8raKW9dT6gfj5RvRq0ToFJSCP1yzAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-143105288",
+          "w": 2624,
+          "h": 3936,
+          "alt": {
+            "en": "Jianan's face seen through a metal birdcage, a bare bulb glowing beside it",
+            "zh": "透过金属鸟笼望见 Jianan 的脸，旁边亮着一颗灯泡"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#302924",
+          "lqip": "data:image/webp;base64,UklGRkoCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggXAAAAFACAJ0BKgsAEAADgFollAAWAEXaW//I0L/IwAD+9KVq6le135dNeONOmtA5cqI559ihfT7jempJrBf5ORcUMFKZcbhck/xouJzhuOXYgeeqyk9TPFzKzjX5YAAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-150423482",
+          "w": 2624,
+          "h": 3936,
+          "alt": {
+            "en": "Jianan on a patterned sofa, looking up toward a frosted glass window",
+            "zh": "Jianan 坐在花纹靠垫的沙发上，抬头望向磨砂玻璃窗"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#343132",
+          "lqip": "data:image/webp;base64,UklGRloCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggbAAAAHACAJ0BKgsAEAADgFolnAAPhZQgFc0p0/akzQAA/u+sDv82uuQr/2mAj4qVdsqrfBYY6gD3gI1s5McIIDx5zTEvGML4er/XvFxmGf/UpoozZ0R0MmQd8ulD2q0d1kBfvsrv6dQ4YbUtTtwaAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-155219558",
+          "w": 2624,
+          "h": 3936,
+          "alt": {
+            "en": "Jianan looking down at his hands, a glass of beer and a stained-glass lamp in front of him",
+            "zh": "Jianan 低头看着手，面前是一杯啤酒和一盏彩色玻璃灯"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#221f1c",
+          "lqip": "data:image/webp;base64,UklGRkYCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggWAAAANABAJ0BKgsAEAADgFolnAAPjG+9s4cgAP713OYaOtlhjp2A93RTZFw38WQi73WyvDxkLcGqo/Qz7u/IEsHo0P63m92XVq0yTKf3t5wJdCq1vpAGm6g4AAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-164520364",
+          "w": 3936,
+          "h": 2624,
+          "alt": {
+            "en": "Jianan leaning over a table beside a Tiffany-style stained-glass lamp",
+            "zh": "Jianan 倚在桌边，靠近一盏蒂凡尼风格的彩色玻璃灯"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#2d271e",
+          "lqip": "data:image/webp;base64,UklGRkQCAABXRUJQVlA4WAoAAAAgAAAADwAACgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggVgAAANABAJ0BKhAACwADgFolAFh2HsNCfL2AAP5EKm1wrswMFl9LFUCqW3WrynIlKgIDX/KKciEuTckLdlziXb8PkbyGN2N4Kz5JpRG3nAU6RqBwUto/4AAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260309-164852660",
+          "w": 3072,
+          "h": 4096,
+          "alt": {
+            "en": "Close portrait of Jianan in side light, gazing into the distance",
+            "zh": "Jianan 的脸部特写，侧向光线，目光望向远处"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#2c2f2a",
+          "lqip": "data:image/webp;base64,UklGRkwCAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggXgAAALABAJ0BKgwAEAADgFolnAACWg9KowAA/uyV+BhWt/NCVpf8Zu5f2B3syNSmZnF/7SABRtcmjpn7QbfsTps3a4ZB2r1QBMgoJAEGYEw6n8aIux577r/hWlBptEoQAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20260310-125605023",
+          "w": 2624,
+          "h": 1476,
+          "alt": {
+            "en": "Jianan in profile beside a birdcage with a glowing bulb inside",
+            "zh": "Jianan 的侧脸与鸟笼，笼中亮着一颗灯泡"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#29221c",
+          "lqip": "data:image/webp;base64,UklGRkICAABXRUJQVlA4WAoAAAAgAAAADwAACAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggVAAAABACAJ0BKhAACQADgFoljAAPipDEsZR+fWAA/vh+UuLL6hWuydj3JM7/29IUzf3VMV8f8GI0oiTTSI8JZswusBGnvu1Ap1H7qBqxtZ/3LJWY0fNAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-cafe",
+      "title": {
+        "en": "Afternoon with Cats",
+        "zh": "猫咖"
+      },
+      "subtitle": {
+        "en": "Photographed by Sherry",
+        "zh": "摄影师 Sherry"
+      },
+      "date": {
+        "en": "Photographed May 2025",
+        "zh": "拍摄于 2025 年 5 月"
+      },
+      "location": {
+        "en": "Cat café",
+        "zh": "猫咖"
+      },
+      "cover": "meitu-20250809-182253517",
+      "photos": [
+        {
+          "file": "meitu-20250809-182253517",
+          "w": 3120,
+          "h": 4160,
+          "alt": {
+            "en": "Jianan sitting cross-legged on the floor holding a black-and-white cat",
+            "zh": "Jianan 盘腿坐在地板上，怀里抱着一只黑白相间的猫"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#786a5b",
+          "lqip": "data:image/webp;base64,UklGRoYCAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggmAAAALACAJ0BKgwAEAADgFolAE6CuAEqYYwV8qi0sBulQAD+4pEw6tlBso+NYrzyBD5nKJ4fnwF8l+CZ8m/MIlugmSD6SQYWWD+cJjC2P0Ud0pWOPiqBWZTmJ+anM63K9WJgAWa/H86Pz+7M6BPzJvBa0+hwVsY6h6gpaf7W8wIzBVTemymcA7KksLxxYabxjlGrYWbyDrAHMgAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250710-180616768",
+          "w": 3319,
+          "h": 3319,
+          "alt": {
+            "en": "Jianan lying on his side holding a ginger-and-white kitten",
+            "zh": "Jianan 侧躺着，怀里抱着一只橘白相间的小猫"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#766151",
+          "lqip": "data:image/webp;base64,UklGRnwCAABXRUJQVlA4WAoAAAAgAAAADwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggjgAAAFACAJ0BKhAAEAADgFolkAJ0BiquSuf6rv0gAAD+9JEfETnARNWF5tXjzeekTO6LJzeQ4tj5qEwSBfJHmua9r55cTTMsNQMMDlhLDW8/USGRLbhz/F42a7UjTFbX51vrK6rzufYW8i4a8q0uvxGHQADtSrcEul0lqTJgdJng1e8DNXmOU0SFVHv8igdgAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250617-225917570",
+          "w": 2666,
+          "h": 2666,
+          "alt": {
+            "en": "Jianan face to face with a grey long-haired cat",
+            "zh": "Jianan 与一只灰色长毛猫面对面凑得很近"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#635758",
+          "lqip": "data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAgAAAADwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggdgAAAFACAJ0BKhAAEAADgFolAFYAxWTO+cVBcwcUAAD+73kqGW9eT9NCUZGw4/pz96G/nz6m5YQZ+nyrvdObKVYfaWUmCCUJTDRdlyU31g5O93c0xZZ8Xqv2bUOzX7ojZzV7XEnDv63GMFRNmGelDjQquhQZuad6AAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250813-180211706",
+          "w": 6240,
+          "h": 4160,
+          "alt": {
+            "en": "Jianan lying on a wooden floor beside a grey tabby cat",
+            "zh": "Jianan 躺在木地板上，身旁是一只灰色虎斑猫"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#877a6e",
+          "lqip": "data:image/webp;base64,UklGRmYCAABXRUJQVlA4WAoAAAAgAAAADwAACgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggeAAAADADAJ0BKhAACwADgFolsAJ0Bp2ubP8A/WY6gmhFsfaXNsAA/k8iyyVOGeidm5CA71vfizse0FCcNoTkP+iIi3YKJJUyk8+cfowac1RxZilTbVEyunRwAg9TsPPPFzqNcZPwrTAXo4xNewH8qpxaoSsKT2MuXJdAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250813-180510516",
+          "w": 2729,
+          "h": 3694,
+          "alt": {
+            "en": "Jianan lying on a wooden floor with a grey long-haired cat curled against him",
+            "zh": "Jianan 躺在木地板上，一只灰色长毛猫依偎在身旁"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#917965",
+          "lqip": "data:image/webp;base64,UklGRmwCAABXRUJQVlA4WAoAAAAgAAAACwAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggfgAAAFACAJ0BKgwAEAADgFoloAJ0Bisls8K+WFh0MAD44PeEIxOmZZ2B7oOS27dMRTDBQ6t9my02t2Qd6pwFqs7H6b0+75xlYpAtiovq9BKQr+6gj6wYDFKPff9IJIdzAeLULfV9hNOGALFbK9w2nsDhpG9AvtjeI2uMN4VL+/KAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chengdu",
+      "title": {
+        "en": "Chengdu, on Stage",
+        "zh": "成都"
+      },
+      "subtitle": {
+        "en": "A night of songs",
+        "zh": "一晚的歌"
+      },
+      "date": {
+        "en": "Photographed August 2025",
+        "zh": "拍摄于 2025 年 8 月"
+      },
+      "location": {
+        "en": "Chengdu, China",
+        "zh": "中国 · 成都"
+      },
+      "cover": "meitu-20250805-194940808",
+      "photos": [
+        {
+          "file": "meitu-20250805-194940808",
+          "w": 2011,
+          "h": 3016,
+          "alt": {
+            "en": "Jianan in glasses singing into a microphone on stage",
+            "zh": "Jianan 戴着眼镜，手握话筒在舞台上歌唱"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#81748f",
+          "lqip": "data:image/webp;base64,UklGRm4CAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgggAAAAHACAJ0BKgsAEAADgFoloALDti9d0KdRtdDgRgAA/ukrA8zWaunBWPo/wdaTszrMboAS63k/FkJXEwhp8FS/OQkmrGy3x+JjAiEtTbbb8B1l/9+OTArOf70kiZ69mXHDN1Xgf/OFpeROm54PRD66JfGI8KRuo1rI4Dt67zXaOQAA",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250805-172451284",
+          "w": 2014,
+          "h": 3022,
+          "alt": {
+            "en": "Jianan in glasses singing on stage, the microphone close to his mouth",
+            "zh": "Jianan 戴着眼镜，在舞台上唱歌，话筒靠近嘴边"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#958a9e",
+          "lqip": "data:image/webp;base64,UklGRnACAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggggAAAHACAJ0BKgsAEAADgFoliAARBHxuxeT8iCz9TewA+xlZrnY4oKVBw4tyD/nOSewRUmD4tUq8A2DA6Qr398Eledj+xkx/L2H+gScFD7+cYOgVD/OYfzZuhHuDo6+L3d5eujcCuGUz/4tJvWWzCgFI/3hHdiYAeBvUAmvHkE/PG8jgAAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250805-181403231",
+          "w": 2596,
+          "h": 3854,
+          "alt": {
+            "en": "Jianan in a white shirt and dark tie standing with a bouquet of flowers",
+            "zh": "Jianan 穿白衬衫、系深色领带，手捧一束花站着"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#826d6d",
+          "lqip": "data:image/webp;base64,UklGRmwCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggfgAAAHACAJ0BKgsAEAADgFolsAJ0Bi1/NXljlBcEAAAA/vGjbFO4q4XKaIIIteGtPPrVVF/qIFvZ74tMZOK7+4/C0z4nRlRSflic4UwGeJlu28nEwj9iUL+99COs3RSWYYwbzdmioSPlvKjtSKyRY3KEJC8FNJTRQbRYJxsHNAAAAA==",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
+        },
+        {
+          "file": "meitu-20250805-182125416",
+          "w": 2101,
+          "h": 3151,
+          "alt": {
+            "en": "Jianan in a white shirt and dark tie holding a bouquet, looking at the camera",
+            "zh": "Jianan 穿白衬衫、系深色领带，手里握着花束，看向镜头"
+          },
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#927a81",
+          "lqip": "data:image/webp;base64,UklGRmoCAABXRUJQVlA4WAoAAAAgAAAACgAADwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggfAAAAFACAJ0BKgsAEAADgFoloAJ0BizefTHKuqyBAAD+8Z3BltHvvmskoOwhVef60gJL9HJ+6FDtygmgw+b3tRR8YAtiarAAUZSyIkEv8cGsDnuzLcjnEOPMvxxKjx+XCea/TTMyjc/6xJ1t5Brn6+7HxLH6DZwlvtcM5SswYAA=",
+          "formats": [
+            "webp",
+            "jpg"
+          ]
         }
       ]
     }

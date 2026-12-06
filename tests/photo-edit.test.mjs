@@ -71,7 +71,8 @@ test("photo wall edit mode: add album, upload, icon toolbar, cover, reorder, sav
     await slots.nth(0).locator('[aria-label="Move later"]').click();
     await page.locator("#album-view .slot").nth(0).hover();
     await page.locator("#album-view .slot").nth(0).locator('[aria-label="Edit alt text"]').click();
-    await page.locator("dialog[open] textarea").fill("A red test card");
+    await page.locator('dialog[open] textarea[lang="en"]').fill("A red test card");
+    await page.locator('dialog[open] textarea[lang="zh-CN"]').fill("一张红色测试卡");
     await page.locator("dialog[open]").getByRole("button", { name: "Apply" }).click();
     await save(page);
 
@@ -79,7 +80,7 @@ test("photo wall edit mode: add album, upload, icon toolbar, cover, reorder, sav
     assert.equal(saved.photos.length, 3);
     assert.equal(saved.cover, first[2].file, "chosen cover persists");
     assert.equal(saved.photos[1].file, first[0].file, "reorder persists");
-    assert.equal(saved.photos[0].alt, "A red test card");
+    assert.deepEqual(saved.photos[0].alt, { en: "A red test card", zh: "一张红色测试卡" });
     for (const p of saved.photos) {
       assert.ok(existsSync(`assets/photos/${ALBUM_ID}/${p.file}-480.webp`) && existsSync(`assets/photos/${ALBUM_ID}/${p.file}-960.jpg`), p.file);
     }
