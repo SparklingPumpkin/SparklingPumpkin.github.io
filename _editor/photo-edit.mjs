@@ -260,7 +260,13 @@ function decorateView(state) {
     const isCover = album.cover === photo.file;
     slot.classList.toggle("pe-cover", isCover);
     const tools = h("span", { class: "pe-slot-tools", "data-nodrag": "" },
-      tool("★", isCover ? "This is the cover" : "Make cover", () => { album.cover = photo.file; touch(); window.photoWall.render(draft); window.photoWall.rerenderView(); }, { "aria-pressed": isCover ? "true" : "false" }),
+      tool("★", isCover ? "This is the cover" : "Set as cover", () => {
+        if (album.cover === photo.file) return;
+        album.cover = photo.file; touch(); window.photoWall.render(draft); window.photoWall.rerenderView();
+        const item = wall?.querySelector(`[data-album="${album.id}"]`);
+        if (item && !window.photoWall.reduced()) { item.classList.add("pe-swap"); setTimeout(() => item.classList.remove("pe-swap"), 900); }
+        notify("Cover changed. Save to keep it.");
+      }, { "aria-pressed": isCover ? "true" : "false" }),
       tool("‹", "Move earlier", () => movePhoto(album, index, index - 1)),
       tool("›", "Move later", () => movePhoto(album, index, index + 1)),
       tool("Alt", "Edit alt text", () => editAlt(album, photo)),

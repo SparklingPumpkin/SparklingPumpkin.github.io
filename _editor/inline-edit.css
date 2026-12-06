@@ -200,6 +200,8 @@
 .slot:is(:hover, :focus-within) .pe-slot-tools { opacity: 1; }
 .slot.pe-over { outline: 2px dashed #9af9eb; outline-offset: 4px; }
 .slot.pe-cover { outline: 1px solid #f2c88a99; outline-offset: 3px; }
+@keyframes pe-swap { from { translate: 0 38%; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+.hang .album.pe-swap .print.top { animation: pe-swap .8s cubic-bezier(.2, .8, .2, 1) both !important; }
 .slot[draggable="true"] { cursor: grab; }
 .pe-flag { position: absolute; inset: auto auto 4px 4px; z-index: 6; padding: .12rem .4rem; cursor: default; pointer-events: none; color: #ffe4a8; background: #312719e6; }
 .pe-flag + .pe-flag { inset: auto auto 4px 3.6rem; }
