@@ -2,12 +2,10 @@
   "albums": [
     {
       "id": "sft-graduation",
-      "placeholder": true,
-      "placeholderNote": "Placeholder copy; final title, subtitle, date and location will come from fjn.",
-      "title": "SFT Graduation",
-      "subtitle": "未来技术学院毕业典礼",
-      "date": "June–July 2026",
-      "location": "Shanghai University",
+      "title": "Graduation, in Seven Frames",
+      "subtitle": "上海大学未来技术学院毕业典礼",
+      "date": "Photographed June–July 2026",
+      "location": "Shanghai University · Shanghai, China",
       "cover": "MEITU_20260702_201131756",
       "photos": [
         {
