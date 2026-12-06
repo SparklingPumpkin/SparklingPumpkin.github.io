@@ -212,9 +212,12 @@ export const sectors = [
       {
         id: "photography", name: { en: "Photography", zh: "摄影" }, type: { en: "Light", zh: "光影" },
         cards: [{
-          title: { en: "Coming soon", zh: "敬请期待" },
-          text: { en: "A space for photography. Nothing has been published here yet.", zh: "这里留给摄影，暂未发布内容。" },
+          title: { en: "The darkroom wall", zh: "暗房画廊墙" },
+          text: { en: "Each album hangs as a stack of matted prints under its own spotlight. Open one to watch the prints lay out and develop on the wall.", zh: "每本相册是一叠装裱的照片，悬在各自的聚光灯下。打开相册，照片会飞到墙上并逐渐显影。" },
         }],
+        links: [
+          { label: { en: "Enter the darkroom", zh: "走进暗房" }, url: "/photography/" },
+        ],
       },
     ],
   },

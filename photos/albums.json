@@ -1,0 +1,114 @@
+{
+  "albums": [
+    {
+      "id": "sft-graduation",
+      "placeholder": true,
+      "placeholderNote": "Placeholder copy; final title, subtitle, date and location will come from fjn.",
+      "title": "SFT Graduation",
+      "subtitle": "未来技术学院毕业典礼",
+      "date": "June–July 2026",
+      "location": "Shanghai University",
+      "cover": "MEITU_20260702_201131756",
+      "photos": [
+        {
+          "file": "MEITU_20260702_201131756",
+          "w": 3712,
+          "h": 5568,
+          "alt": "A graduate holding an orange bouquet in front of the School of Future Technology and Institute of Artificial Intelligence signs",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#082838",
+          "lqip": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoLABAAA4BaJQBOgCHXjHOgwAD+8tdLZb0hcvEBdUZDFV46rkrFJNSD2Z6b+Hy7/oDHH8Z3tG9H53i3hBFtPSAA"
+        },
+        {
+          "file": "MEITU_20260628_172524344",
+          "w": 2779,
+          "h": 3706,
+          "alt": "Speaking at the blue podium with a microphone, a monitor behind",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#f8f8f8",
+          "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQAgCdASoMABAAA4BaJbACdADdKD1L8LhgAP5EEmIERWcx0rho6AnGn8n3j1x3d9kF/O+KALv6n07X8pka56UhPF9SzzMfGYdthCm3PVlntDuHuIxH4zJuPtgiqXt1/ZRNI7NEzcUlTjKUPcUAAA=="
+        },
+        {
+          "file": "MEITU_20260628_173018328",
+          "w": 4731,
+          "h": 3154,
+          "alt": "Posing on stage with both hands pointing at the camera, in front of a blue banner",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#3868d8",
+          "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAQCdASoQAAsAA4BaJbACdAD0NKAKoSgA/t1xJNLtmmUN+I9IQURwby1gv0kw5EjlL8t8IDAVFFYxtbvAcq42V90sNYp5rXsLysvOfg1Fz5I1Xg7uwf6llzEtXaKr/JvyXY6AAbinS/GOsdSgAA=="
+        },
+        {
+          "file": "MEITU_20260628_182141030",
+          "w": 4000,
+          "h": 2666,
+          "alt": "Singing into a microphone against a blue backdrop",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#0818d8",
+          "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQAgCdASoQAAsAA4BaJbACdAYt9LxV/n1nUgAA/u8YnYK2M2ndx6Eo0rVi4i0IzQ1YfXjYEI7DeJnhQd0ODCrKHfmYSXLb+Ll7IthX/x25cSfa47LZhKG6a4fj+7NTPz/+DVmrfPe7IZLKxANAAA=="
+        },
+        {
+          "file": "MEITU_20260701_230322216",
+          "w": 4949,
+          "h": 3712,
+          "alt": "Placing a pale plush bird on a blue plush shark beside a vase of flowers",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#181818",
+          "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAQCdASoQAAwAA4BaJQBWAMWqimktc4AA9yZHc6alijpXbJY7Ii4/mWxOGPXPyOv8D4RzcXf5Bv5l/tvR3dHWE4I9f9eWXsTj2H92ScfKnUknri9ffzh+hxYY2E88jz0RIp6EYkkAAA=="
+        },
+        {
+          "file": "IMG_20260701_230842-2",
+          "w": 3712,
+          "h": 5568,
+          "alt": "Portrait with a blue plush shark held to the face and a plush bird on the head",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#181818",
+          "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoLABAAA4BaJYwCdADhAJV+phAA/dJPTvU/aH7MfoZzjMi13uWa9LoUbv1UlFPQqNr4gr34OKzmOeOZUzWV0h44Wpu0yuJ4k4pq1ySIiIAAAA=="
+        },
+        {
+          "file": "MEITU_20260702_203102562",
+          "w": 4091,
+          "h": 5455,
+          "alt": "Two window-light portraits in a bright, airy corridor",
+          "sizes": [
+            480,
+            960,
+            1600,
+            2400
+          ],
+          "color": "#d8d8e8",
+          "lqip": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMABAAA4BaJZwAAly1YedKKyAA/vHgyQmkq4PXztdwQfhLtJRJkPqe+RZTgGY7YzH7voKEAcyRRU1OCu1dK1qU9DwrAAAA"
+        }
+      ]
+    }
+  ]
+}

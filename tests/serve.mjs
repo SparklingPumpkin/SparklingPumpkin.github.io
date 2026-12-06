@@ -2,13 +2,13 @@
 // versioned assets may be, mirroring how GitHub Pages is used here.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".webp": "image/webp",
+  ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".avif": "image/avif", ".jpg": "image/jpeg",
   ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 };
 
@@ -17,9 +17,9 @@ export function staticHandler(root = ROOT, cache = "max-age=600", transformHTML 
     try {
       const url = new URL(request.url, "http://localhost");
       let path = normalize(join(root, decodeURIComponent(url.pathname)));
-      const local = path.slice(root.length + 1);
-      if ((path !== root && !path.startsWith(`${root}/`)) ||
-          !/^(?:$|index\.html$|sitemap\.xml$|(?:assets|research|trajectory|beyond-research|agent-lab|zh|education|experience)(?:\/|$)|[^/]+\.png$)/.test(local)) {
+      const local = path.slice(root.length + 1).replaceAll("\\", "/");
+      if ((path !== root && !path.startsWith(root + sep)) ||
+          !/^(?:$|index\.html$|sitemap\.xml$|(?:assets|research|trajectory|beyond-research|agent-lab|zh|education|experience|photography|photos)(?:\/|$)|[^/]+\.png$)/.test(local)) {
         response.writeHead(404).end("Not found");
         return;
       }
