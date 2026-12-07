@@ -182,8 +182,8 @@ export const filmFragment = `
     float pitch = uLength / uCount;
     // Sprocket holes: four per frame along both edges, see-through.
     vec2 hole = vec2((fract(f * 4.) - .5) * pitch / 4., (edge - .09) * uWidth);
-    float holeEdge = box(hole, vec2(.017, .0125), .005);
-    float aa = fwidth(holeEdge) + .0008;
+    float holeEdge = box(hole, vec2(.035, .026) * uWidth, .01 * uWidth);
+    float aa = fwidth(holeEdge) + .0006;
     float open = 1. - smoothstep(-aa, aa, holeEdge);
     // Clean frame window with a thin dark gap to the next frame.
     vec2 fp = vec2((fx - .5) * pitch, (y - .5) * uWidth);

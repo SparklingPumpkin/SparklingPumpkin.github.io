@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=7";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=13";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=14";
 import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=4";
 import { advanceBrush, brushState } from "./dotted-globe.js?v=2";
 import { coverOf, loadAlbums } from "./photo-data.js?v=4";
@@ -118,12 +118,12 @@ function pointCloud(data, uniforms) {
 }
 
 const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
-const filmWidth = .42;
+const filmWidth = .28;
 // Two ribbons hugging the planet on tilted orbital planes, scrolling in opposite directions.
 const filmRolls = [
-  { radius: 1.1, tilt: 18, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
-  { radius: 1.17, tilt: -24, lean: .68, wobble: 12, phase: Math.PI, speed: .09, dir: -1, offset: 4, seed: 2.1 },
-].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .42) }));
+  { radius: 1.26, tilt: -20, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
+  { radius: 1.37, tilt: 26, lean: .68, wobble: 12, phase: Math.PI, speed: .09, dir: -1, offset: 4, seed: 2.1 },
+].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .28) }));
 
 function addFilm(grab, opacity) {
   const holder = new T.Group();
