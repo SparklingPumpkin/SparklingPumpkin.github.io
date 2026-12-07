@@ -1,8 +1,4 @@
 /* Darkroom preview inside the Beyond Research photography card: one film-strip card per album. */
-@property --f1 { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
-@property --f2 { syntax: "<percentage>"; inherits: true; initial-value: 48%; }
-@property --f3 { syntax: "<percentage>"; inherits: true; initial-value: 76%; }
-
 .photo-preview {
   --fh: 4.7rem;
   --fr: 3.6rem;
@@ -18,7 +14,7 @@
 
 .pp-meta {
   justify-self: start;
-  color: #e9d7bb;
+  color: #dce4ee;
   font: 600 .66rem/1.35 var(--mono);
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -36,10 +32,16 @@
   max-height: var(--rows-max);
   overflow-y: auto;
   align-content: start;
-  scrollbar-width: none;
   overscroll-behavior: contain;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--sector-color) 30%, transparent) transparent;
 }
-.pp-rows::-webkit-scrollbar { display: none; }
+.pp-rows:hover { scrollbar-color: color-mix(in srgb, var(--sector-color) 55%, transparent) transparent; }
+.pp-rows::-webkit-scrollbar { width: 4px; }
+.pp-rows::-webkit-scrollbar-track { background: transparent; }
+.pp-rows::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--sector-color) 30%, transparent); border-radius: 4px; }
+.pp-rows::-webkit-scrollbar-thumb:hover, .pp-rows:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--sector-color) 55%, transparent); }
 .pp-rows[data-more] {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.6rem), transparent);
   mask-image: linear-gradient(180deg, #000 calc(100% - 2.6rem), transparent);
@@ -53,10 +55,10 @@
   padding: .45rem .55rem .5rem;
   color: inherit;
   text-decoration: none;
-  background: linear-gradient(176deg, #1a1410cc, #0c0907cc);
+  background: linear-gradient(176deg, #121720cc, #080a0ecc);
   border: 1px solid color-mix(in srgb, var(--sector-color) 16%, transparent);
   border-radius: 12px;
-  box-shadow: inset 0 1px #ffe9cc10;
+  box-shadow: inset 0 1px #ffffff10;
   transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
 }
 .pp-row:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 2px; }
@@ -75,7 +77,7 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
 }
 .pp-title {
   min-width: 0;
-  color: #e4d2b4;
+  color: #d9e1ea;
   font-size: .64rem;
   font-weight: 600;
   line-height: 1.35;
@@ -83,7 +85,7 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
 }
 .pp-sub {
   min-width: 0;
-  color: #8f8068;
+  color: #7f8a98;
   font-size: .56rem;
   line-height: 1.35;
   white-space: nowrap;
@@ -92,7 +94,6 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
 .pp-sub:empty { display: none; }
 
 .pp-film {
-  --f1: 20%; --f2: 48%; --f3: 76%;
   position: relative;
   display: flex;
   align-items: center;
@@ -101,12 +102,14 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
   max-width: 100%;
   height: var(--fh);
   overflow: hidden;
-  background: #070605;
+  background: #05070a;
   border-block: 1px solid #ffffff12;
   border-radius: 3px;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 var(--f1), rgb(0 0 0 / .55) var(--f2), rgb(0 0 0 / .18) var(--f3), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 var(--f1), rgb(0 0 0 / .55) var(--f2), rgb(0 0 0 / .18) var(--f3), transparent 100%);
-  transition: --f1 .9s ease, --f2 .9s ease, --f3 .9s ease;
+}
+/* Only a strip that overflows its card fades, and only over the last visible frame. */
+.pp-film[data-long] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 52px)), rgb(0 0 0 / .08) 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 52px)), rgb(0 0 0 / .08) 100%);
 }
 .pp-film::before, .pp-film::after {
   content: "";
@@ -119,7 +122,7 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
 }
 .pp-film::before { top: 4px; }
 .pp-film::after { bottom: 4px; }
-.pp-row-empty .pp-film { width: 100%; background: linear-gradient(90deg, #14100c, #070605); }
+.pp-row-empty .pp-film { width: 100%; background: linear-gradient(90deg, #0e1218, #05070a); }
 
 .pp-track {
   display: flex;
@@ -134,7 +137,7 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
   height: var(--fr);
   aspect-ratio: var(--ar, 1.5);
   overflow: hidden;
-  background-color: #2a2118;
+  background-color: #1c222b;
 }
 .pp-frame::before {
   content: "";
@@ -147,16 +150,15 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
 .pp-frame img { opacity: 0; transition: opacity .5s ease; }
 .pp-frame.ready img { opacity: 1; }
 
-.pp-row:hover .pp-title, .pp-row:focus-visible .pp-title { color: #fff1d9; }
-.pp-row:hover .pp-sub, .pp-row:focus-visible .pp-sub { color: #bda987; }
+.pp-row:hover .pp-title, .pp-row:focus-visible .pp-title { color: #fff; }
+.pp-row:hover .pp-sub, .pp-row:focus-visible .pp-sub { color: #a9b5c4; }
 
 @media (hover: hover) and (pointer: fine) {
-  .pp-row:hover { border-color: color-mix(in srgb, var(--sector-color) 40%, transparent); background: linear-gradient(176deg, #2a1d12dd, #120e0add); box-shadow: inset 0 1px #ffe9cc1c, 0 0 0 1px color-mix(in srgb, var(--sector-color) 12%, transparent); }
+  .pp-row:hover { border-color: color-mix(in srgb, var(--sector-color) 40%, transparent); background: linear-gradient(176deg, #1a212cdd, #0d1016dd); box-shadow: inset 0 1px #ffffff1c, 0 0 0 1px color-mix(in srgb, var(--sector-color) 12%, transparent); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pp-film[data-long] { cursor: pointer; }
   .pp-row:hover .pp-film[data-long] .pp-track { transform: translateX(calc(-1 * (var(--fr) * var(--first, 1.5) + var(--gap)))); }
-  .pp-row:hover .pp-film { --f1: 28%; --f2: 56%; --f3: 84%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -168,7 +170,6 @@ html[data-focus="photography"] .pp-row { border-color: color-mix(in srgb, var(--
   .photo-preview { --fh: 3.7rem; --fr: 2.8rem; margin-top: .75rem; gap: .45rem; }
   .pp-rows { --rows-max: none; gap: .4rem; min-height: calc(5 * var(--row-h) + 4 * .4rem); }
   .pp-row { padding: .4rem .5rem .45rem; }
-  .pp-film { --f1: 24%; --f2: 52%; --f3: 78%; }
   .pp-film::before { top: 3px; }
   .pp-film::after { bottom: 3px; }
   .pp-sub { font-size: .52rem; }

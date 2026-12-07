@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=7";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=12";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=13";
 import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=4";
 import { advanceBrush, brushState } from "./dotted-globe.js?v=2";
 import { coverOf, loadAlbums } from "./photo-data.js?v=4";
@@ -20,7 +20,7 @@ const layouts = {
     [.85, 0x899eff, true], [.91, 0x73c1ec], [.73, 0xf6cc83],
   ] },
   "beyond-research": { depth: -26, speed: -.16, color: 0xe2acf5, incline: 59, azimuth: -22, hue: 72, bodies: [
-    [.84, 0xee95d5], [.95, 0xa48af5], [.71, 0xf0a450, true],
+    [.84, 0xee95d5], [.95, 0xa48af5], [.71, 0x80d3cf, true],
   ] },
   "agent-lab": { depth: -27, speed: .16, color: 0xf6be7b, incline: 61, azimuth: 12, hue: 0, tintWhorl: .86, bodies: [
     [.94, 0xffc06c], [.83, 0xf98066], [.88, 0xffde9c, true],
@@ -118,12 +118,12 @@ function pointCloud(data, uniforms) {
 }
 
 const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
-const filmWidth = .22;
+const filmWidth = .42;
 // Two ribbons hugging the planet on tilted orbital planes, scrolling in opposite directions.
 const filmRolls = [
-  { radius: 1.22, tilt: 18, lean: .62, wobble: 10, phase: 0, speed: .22, dir: 1, offset: 0, seed: .4 },
-  { radius: 1.32, tilt: -24, lean: .68, wobble: 12, phase: Math.PI, speed: .18, dir: -1, offset: 4, seed: 2.1 },
-].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .27) }));
+  { radius: 1.1, tilt: 18, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
+  { radius: 1.17, tilt: -24, lean: .68, wobble: 12, phase: Math.PI, speed: .09, dir: -1, offset: 4, seed: 2.1 },
+].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .42) }));
 
 function addFilm(grab, opacity) {
   const holder = new T.Group();
@@ -178,7 +178,7 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     anchor.add(grab);
     grab.add(spin);
     const opacity = uniform(1);
-    const surfaceUniforms = { uTint: uniform(tint(color)), uEmphasis: opacity, uWarm: uniform(body.id === "photography" ? 1 : 0) };
+    const surfaceUniforms = { uTint: uniform(tint(color)), uEmphasis: opacity };
     const cloudUniforms = { ...surfaceUniforms, uViewport: state.viewport, uIntro: state.intro,
       uSeed: uniform((index * 3 + i + 1) * .1031), uRadius: uniform(1), uPointer: uniform(v(-1e4, -1e4, 0)) };
     const { data, ends } = bodyLattice(body.id, state.compact);
@@ -390,12 +390,12 @@ export function createUniverse(canvas, gl, options) {
         }
       }
       if (!picks.length || disposed) return;
-      const tileW = 384, tileH = 256;
+      const tileW = 512, tileH = 352;
       const sheet = document.createElement("canvas");
       sheet.width = tileW * 4;
       sheet.height = tileH * 2;
       const context = sheet.getContext("2d");
-      context.fillStyle = "#2a1608";
+      context.fillStyle = "#15181c";
       context.fillRect(0, 0, sheet.width, sheet.height);
       await Promise.all(Array.from({ length: 8 }, (_, i) => new Promise(resolve => {
         const { album, photo } = picks[i % picks.length];

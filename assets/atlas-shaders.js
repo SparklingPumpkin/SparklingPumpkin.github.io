@@ -4,17 +4,9 @@ import { LOD_RADII } from "./body-patterns.js?v=2";
 
 const palette = `
   uniform vec3 uTint;
-  uniform float uWarm;
   ${GLOBE_COLORS}
-  // uWarm moves a body from the cool ice/violet scheme to the darkroom amber one.
-  #undef HOT_COLOR
-  #undef OCEAN_DEEP
-  #undef OCEAN_LIT
-  #define HOT_COLOR mix(vec3(.92, 1., .99), vec3(1., .88, .62), uWarm)
-  #define OCEAN_DEEP mix(vec3(.012, .018, .04), vec3(.034, .016, .006), uWarm)
-  #define OCEAN_LIT mix(vec3(.03, .07, .11), vec3(.11, .052, .018), uWarm)
-  vec3 ice() { return mix(mix(ICE, uTint, .54), vec3(1., .78, .46), uWarm); }
-  vec3 violet() { return mix(mix(VIOLET, uTint, .57), vec3(.88, .40, .17), uWarm); }
+  vec3 ice() { return mix(ICE, uTint, .54); }
+  vec3 violet() { return mix(VIOLET, uTint, .57); }
 `;
 
 export const surfaceVertex = `
@@ -158,11 +150,10 @@ export const filmVertex = `
   void main() {
     float th = uv.x * 6.2831853;
     float w = (uv.y - .5) * uWidth;
-    float lean = 1.15 + .06 * sin(th * 3. + uTime * .5 + uPhase);
+    // Belt: the film surface stays parallel to the planet, its normal pointing radially outward.
     vec3 radial = vec3(cos(th), 0., sin(th));
-    vec3 across = vec3(0., cos(lean), 0.) + radial * sin(lean);
-    float ripple = .006 * sin(th * 9. + uTime * .8 + uPhase);
-    vec3 p = radial * (uRadius + ripple * .6) + across * w + vec3(0., ripple, 0.);
+    float ripple = .004 * sin(th * 6. + uTime * .6 + uPhase);
+    vec3 p = radial * (uRadius + ripple) + vec3(0., w, 0.);
     vec4 world = modelMatrix * vec4(p, 1.);
     vec3 center = modelMatrix[3].xyz;
     vFront = dot(world.xyz - center, normalize(cameraPosition - center)) / (uRadius * length(modelMatrix[0].xyz));
@@ -176,8 +167,9 @@ export const filmFragment = `
   varying float vFront;
   uniform sampler2D uMap;
   uniform float uHasMap, uOpacity, uScroll, uCount, uOffset, uGlint, uLength, uWidth;
-  const vec3 AMBER = vec3(1., .70, .34);
-  const vec3 BASE = vec3(.102, .071, .039);
+  const vec3 EDGE = vec3(.46, .53, .6);
+  const vec3 BASE = vec3(.045, .05, .058);
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float box(vec2 p, vec2 h, float r) {
     vec2 d = abs(p) - h + r;
     return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r;
@@ -189,29 +181,30 @@ export const filmFragment = `
     float front = smoothstep(-.15, .85, vFront);
     float pitch = uLength / uCount;
     // Sprocket holes: four per frame along both edges, see-through.
-    vec2 hole = vec2((fract(f * 4.) - .5) * pitch / 4., (edge - .1) * uWidth);
-    float holeEdge = box(hole, vec2(.0075, .0055), .0025);
-    float aa = fwidth(holeEdge) + .0006;
+    vec2 hole = vec2((fract(f * 4.) - .5) * pitch / 4., (edge - .09) * uWidth);
+    float holeEdge = box(hole, vec2(.017, .0125), .005);
+    float aa = fwidth(holeEdge) + .0008;
     float open = 1. - smoothstep(-aa, aa, holeEdge);
     // Clean frame window with a thin dark gap to the next frame.
     vec2 fp = vec2((fx - .5) * pitch, (y - .5) * uWidth);
-    float window = box(fp, vec2(.46 * pitch, .31 * uWidth), .002);
+    float window = box(fp, vec2(.46 * pitch, .31 * uWidth), .004);
     float inside = 1. - smoothstep(-aa, aa, window);
     float idx = mod(cell + uOffset, 8.);
     vec2 tile = vec2(mod(idx, 4.), floor(idx / 4.));
     vec2 t = clamp(vec2(1. - (fx - .04) / .92, (y - .19) / .62), .015, .985);
     vec2 uv = vec2((tile.x + t.x) / 4., 1. - (tile.y + 1.) / 2. + t.y / 2.);
     vec3 photo = uHasMap > .5 ? texture2D(uMap, uv).rgb : vec3(.16 + .1 * fract(sin(cell * 12.9898) * 43758.5));
+    // Black-and-white film stock: greyscale, slight contrast, a little grain.
     float lum = dot(photo, vec3(.30, .59, .11));
-    // Natural colour with only a light warm tint.
-    vec3 picture = mix(photo, lum * vec3(1.25, .95, .66), .15);
-    vec3 color = mix(BASE, picture, inside);
-    float amberEdge = 1. - smoothstep(.0, .012, edge);
-    color = mix(color, AMBER * .75, amberEdge * .8);
+    float grain = hash(floor(fp * 520.) + cell * 7.3) - .5;
+    float grey = clamp((lum - .5) * 1.18 + .5 + grain * .07, 0., 1.) * .92;
+    vec3 color = mix(BASE + grain * .015, vec3(grey), inside);
+    float edgeLine = 1. - smoothstep(.0, .011, edge);
+    color = mix(color, EDGE, edgeLine * .85);
     // One soft highlight travelling the front arc.
     float g = abs(fract(vUv.x - uGlint + .5) - .5);
     float glint = exp(-g * g * 900.) * front * front * front;
-    color += vec3(1., .86, .56) * glint * .28;
+    color += vec3(.9, .95, 1.) * glint * .26;
     color *= mix(.55, 1., smoothstep(-.85, .4, vFront));
     float alpha = (1. - open) * mix(.85, .96, inside) * mix(.45, 1., smoothstep(-.8, .35, vFront)) * uOpacity;
     gl_FragColor = vec4(color, alpha);
