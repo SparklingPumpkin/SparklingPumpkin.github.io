@@ -121,7 +121,7 @@ const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
 const filmWidth = .28;
 // Two ribbons hugging the planet on tilted orbital planes, scrolling in opposite directions.
 const filmRolls = [
-  { radius: 1.26, tilt: -20, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
+  { radius: 1.15, tilt: -20, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
   { radius: 1.37, tilt: 26, lean: .68, wobble: 12, phase: Math.PI, speed: .09, dir: -1, offset: 4, seed: 2.1 },
 ].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .28) }));
 
