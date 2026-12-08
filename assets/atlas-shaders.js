@@ -195,27 +195,29 @@ export const filmFragment = `
     float pitch = uLength / uCount;
     float y = vUv.y, edge = min(y, 1. - y);
     float front = smoothstep(-.25, .8, vFront);
-    // A hairline orbit holds the band together where no print hangs.
+    // The orbit line, in the sector's own light rather than neutral grey.
     float spine = 1. - smoothstep(.0, .008, edge);
-    // Only some cells carry a print: an orbit of a few, not a strip of many.
-    float pick = step(.62, hash(vec2(cell, 9.1)));
+    // Most cells carry a print, with a few gaps so the ring still reads as hung, not extruded.
+    float pick = step(.32, hash(vec2(cell, 9.1)));
     vec2 fp = vec2((fx - .5) * pitch, (y - .5) * uWidth);
     float wob = hash(vec2(cell, 2.3));
     vec2 fp2 = fp + vec2(0., (wob - .5) * .10 * uWidth);
-    float field = box(fp2, vec2((.24 + .08 * wob) * pitch, (.19 + .05 * wob) * uWidth), .010 * uWidth);
+    float field = box(fp2, vec2((.26 + .08 * wob) * pitch, (.20 + .05 * wob) * uWidth), .010 * uWidth);
     float aa = fwidth(field) + .0008;
     float inside = 1. - smoothstep(-aa, aa, field);
-    // A mounted print: hairline frame, then the image inside it.
+    // A mounted print: the paper edge picks up the sector tint, the image sits inside it.
     float rim = (1. - smoothstep(.0, .026 * uWidth + aa, abs(field))) * pick;
+    vec3 paper = mix(uTint, vec3(.96), .42);
     vec3 picture = exposure(cell * 1.37 + 4.2, vec2((fx - .22) / .56, (y - .28) / .44));
     // A soft halo so each print sits in its own light instead of on a metal rail.
-    float halo = exp(-dot(fp, fp) / (pitch * pitch * .17)) * .10 * pick;
-    vec3 color = mix(picture, vec3(.92, .93, .96), rim * .85);
+    float halo = exp(-dot(fp, fp) / (pitch * pitch * .17)) * .12 * pick;
+    vec3 color = mix(picture, paper, rim * .9);
+    color = mix(color, mix(uTint, vec3(1.), .3), spine * .75);
     color += uTint * halo;
     float g = abs(fract(vUv.x - uGlint + .5) - .5);
     float glint = exp(-g * g * 42.) * front;
     color += vec3(1.) * glint * .04;
-    float alpha = (inside * pick * mix(.70, 1., front) + rim * .55 + spine * .40 * front + halo) * uOpacity;
+    float alpha = (inside * pick * mix(.70, 1., front) + rim * .70 + spine * .34 * front + halo) * uOpacity;
     gl_FragColor = vec4(color, alpha);
   }
 `;

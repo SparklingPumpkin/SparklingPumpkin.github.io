@@ -26,7 +26,11 @@ function layer() {
   shot.append(picture);
   const caption = make("span", "pp-cap");
   caption.append(make("span", "pp-name"), make("span", "pp-info"));
-  frame.append(shot, caption);
+  // Registration marks at the four corners: invisible at a glance, there on a second look.
+  const marks = make("span", "pp-marks");
+  marks.setAttribute("aria-hidden", "true");
+  marks.append(make("i", "tl"), make("i", "tr"), make("i", "bl"), make("i", "br"));
+  frame.append(shot, marks, caption);
   return frame;
 }
 
