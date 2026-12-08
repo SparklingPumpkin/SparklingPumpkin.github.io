@@ -1,12 +1,13 @@
 /* Photography preview inside the Beyond Research card.
-   One frame is lit; a stack of sheets behind it and a running counter keep the rest of the set
-   present without putting thirty unreadable thumbnails on screen. The frame slides like film
-   through a gate, and the ticks below run with the interval. */
+   One photograph at a time, always shown whole. No box around it: the print's own edge breaks
+   into grain and sheds specks of light, so it settles into the starfield like the planets do. */
 .photo-preview {
   --swap: 900ms;
-  --frame-h: min(19rem, 42vh);
+  --spill: 40px;
+  --frame-h: min(20.5rem, 44vh);
+  --cap-h: 3.1rem;
   display: grid;
-  gap: .5rem;
+  gap: .55rem;
   margin-top: .95rem;
   isolation: isolate;
 }
@@ -30,58 +31,50 @@
   height: var(--frame-h);
   isolation: isolate;
 }
-/* Sheets behind the lit frame: the same print, waiting its turn. */
-.pp-sheets { position: absolute; inset: 0; pointer-events: none; }
-.pp-sheets i {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  background: linear-gradient(176deg, #131a24, #0a0e14);
-  border: 1px solid #dfe8ff14;
-  box-shadow: 0 10px 26px -20px #000;
-  transform-origin: 50% 100%;
-}
-.pp-sheets i:nth-of-type(1) { transform: translateY(5px) scale(.975); opacity: .75; }
-.pp-sheets i:nth-of-type(2) { transform: translateY(10px) scale(.95); opacity: .45; }
 
 .pp-print {
   position: absolute;
   inset: 0;
-  display: block;
-  overflow: hidden;
-  border-radius: 14px;
-  color: inherit;
-  text-decoration: none;
-  border: 1px solid #dfe8ff21;
-  box-shadow: inset 0 1px #eff4ff14, 0 22px 44px -30px #000;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--cap-h);
   opacity: 0;
   visibility: hidden;
   will-change: opacity, transform;
 }
 .pp-print.is-live { opacity: 1; visibility: visible; }
 
-/* Film through a gate: the outgoing frame slides off one side while the next arrives. */
-.pp-print:is(.out-next, .out-prev) .pp-cap { opacity: 0; }
-.pp-print.in-next .pp-cap, .pp-print.in-prev .pp-cap { animation: pp-cap-in .5s ease .18s both; }
-@keyframes pp-cap-in { from { opacity: 0; } to { opacity: 1; } }
+/* The window the photograph is fitted into; the shot itself is sized by script to the photo's ratio. */
+.pp-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
 
-.pp-print.out-next { animation: pp-out-next var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
-.pp-print.out-prev { animation: pp-out-prev var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
+/* Film through a gate: the outgoing print slides off one side while the next arrives. */
+.pp-print.out-next { visibility: visible; animation: pp-out-next var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
+.pp-print.out-prev { visibility: visible; animation: pp-out-prev var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
 .pp-print.in-next { visibility: visible; animation: pp-in-next var(--swap) cubic-bezier(.22, .68, .2, 1) both; }
 .pp-print.in-prev { visibility: visible; animation: pp-in-prev var(--swap) cubic-bezier(.22, .68, .2, 1) both; }
+.pp-print:is(.out-next, .out-prev) .pp-cap { opacity: 0; }
+.pp-print:is(.in-next, .in-prev) .pp-cap { animation: pp-cap-in .5s ease .2s both; }
 
-@keyframes pp-out-next { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-14%) scale(.965); } }
-@keyframes pp-out-prev { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(14%) scale(.965); } }
-@keyframes pp-in-next { from { opacity: 0; transform: translateX(16%) scale(.965); } to { opacity: 1; transform: none; } }
-@keyframes pp-in-prev { from { opacity: 0; transform: translateX(-16%) scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes pp-out-next { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateX(-10%) scale(.97); filter: blur(3px); } }
+@keyframes pp-out-prev { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateX(10%) scale(.97); filter: blur(3px); } }
+@keyframes pp-in-next { from { opacity: 0; transform: translateX(12%) scale(.97); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pp-in-prev { from { opacity: 0; transform: translateX(-12%) scale(.97); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pp-cap-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* The photograph, over its blurred placeholder so nothing flashes while loading. */
+/* The photograph, uncropped, over its blurred placeholder; the dissolving mask is set by script. */
 .pp-shot {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: block;
   overflow: hidden;
   background: #0a0e15 center / cover;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .pp-shot::before {
   content: "";
@@ -98,50 +91,35 @@
   height: 100%;
   object-fit: cover;
 }
-.pp-shot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px #ffffff14, inset 0 0 42px -12px #000a;
-}
 .pp-shot img { opacity: 0; transition: opacity .7s ease; }
 .pp-shot.ready img { opacity: 1; }
 
-.pp-marks {
+/* Dust shed from the print's edge, painted above the photo and below the controls. */
+.pp-dust {
   position: absolute;
-  inset: 10px;
+  z-index: 1;
+  inset: calc(-1 * var(--spill));
+  width: calc(100% + 2 * var(--spill));
+  height: calc(100% + 2 * var(--spill));
   pointer-events: none;
-  opacity: .45;
-  transition: opacity .5s ease;
 }
-.pp-marks i {
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  border: 0 solid color-mix(in srgb, var(--sector-color) 70%, #ffffff);
-}
-.pp-marks .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-.pp-marks .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-.pp-marks .bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-.pp-marks .br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-.pp-print:hover .pp-marks, .pp-print:focus-within .pp-marks { opacity: .8; }
 
+/* Caption sits under the print, aligned with its left edge rather than the panel's. */
 .pp-cap {
-  position: absolute;
-  transition: opacity .22s ease;
-  inset: auto 0 0;
   display: grid;
+  align-content: start;
   gap: .16rem;
-  padding: 3rem 1rem .9rem;
-  background: linear-gradient(180deg, transparent, #05080dd0 56%, #05080df2);
+  padding: .7rem var(--inset, 0) 0;
+  transition: opacity .22s ease;
 }
 .pp-name {
   min-width: 0;
   color: #f4f7fb;
-  font: 400 clamp(1.08rem, 1.55vw, 1.34rem)/1.2 var(--display);
+  font: 400 clamp(1.08rem, 1.55vw, 1.32rem)/1.2 var(--display);
   letter-spacing: -.005em;
-  text-wrap: balance;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pp-info {
   min-width: 0;
@@ -155,7 +133,7 @@
 /* ---------- Controls ---------- */
 .pp-nav {
   position: absolute;
-  top: 50%;
+  top: calc((100% - var(--cap-h)) / 2);
   z-index: 2;
   display: grid;
   place-items: center;
@@ -178,34 +156,13 @@
   border-top: 1.4px solid currentColor;
   border-right: 1.4px solid currentColor;
 }
-.pp-prev { left: .55rem; }
+.pp-prev { left: .2rem; }
 .pp-prev span { transform: translateX(1px) rotate(-135deg); }
-.pp-next { right: .55rem; }
+.pp-next { right: .2rem; }
 .pp-next span { transform: translateX(-1px) rotate(45deg); }
 .pp-stage:hover .pp-nav, .pp-stage:focus-within .pp-nav { opacity: 1; }
 .pp-nav:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--sector-color) 70%, transparent); color: #fff; }
 .pp-nav:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 2px; }
-
-/* The interval, drawn along the foot of the frame. */
-.pp-bar {
-  position: absolute;
-  z-index: 2;
-  inset: auto 0 0;
-  height: 2px;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: .55;
-}
-.pp-bar i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
-  background: color-mix(in srgb, var(--sector-color) 82%, #ffffff);
-  animation: pp-bar-run 4.8s linear both;
-}
-.pp-stage[data-paused] .pp-bar i { animation-play-state: paused; }
-@keyframes pp-bar-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- Foot ---------- */
 .pp-foot {
@@ -213,7 +170,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: .8rem;
-  padding-top: .1rem;
 }
 .pp-index {
   color: #7d8896;
@@ -237,15 +193,11 @@
 .pp-all:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 3px; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pp-print[class*="in-"], .pp-print[class*="out-"] { animation-duration: .01ms; }
-  .pp-bar i { animation: none; transform: scaleX(1); }
+  .pp-print[class*="in-"], .pp-print[class*="out-"], .pp-print .pp-cap { animation-duration: .01ms; }
 }
 
 @media (max-width: 700px) {
-  .photo-preview { --frame-h: min(15.5rem, 36vh); margin-top: .85rem; }
-  .pp-cap { padding: 2.4rem .8rem .75rem; }
+  .photo-preview { --frame-h: min(17rem, 40vh); --spill: 18px; margin-top: .85rem; }
   .pp-info { font-size: .53rem; }
   .pp-nav { width: 30px; height: 30px; opacity: .8; }
-  .pp-sheets i:nth-of-type(1) { transform: translateY(4px) scale(.978); }
-  .pp-sheets i:nth-of-type(2) { transform: translateY(8px) scale(.956); }
 }

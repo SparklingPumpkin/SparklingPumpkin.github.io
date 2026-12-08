@@ -1,8 +1,8 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=7";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=26";
-import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=4";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=28";
+import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=7";
 import { advanceBrush, brushState } from "./dotted-globe.js?v=2";
 
 const tau = Math.PI * 2;
@@ -118,19 +118,19 @@ function pointCloud(data, uniforms) {
 
 const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
 const filmWidth = .40;
-// One slim orbit of fine lights: the band suggests film stock without drawing a photograph.
+// One slim orbit with fourteen evenly spaced prints, tinted in the planet's own colour.
 const filmRolls = [
   { radius: 1.32, tilt: -13, lean: .50, wobble: 9, phase: 0, speed: .05, dir: 1, seed: .4 },
-].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .52) }));
+].map(roll => ({ ...roll, count: 14 }));
 
-function addFilm(grab, opacity) {
+function addFilm(grab, opacity, color) {
   const holder = new T.Group();
   grab.add(holder);
   const rolls = filmRolls.map(roll => {
     const uniforms = {
       uTime: uniform(0), uRadius: uniform(roll.radius), uWidth: uniform(filmWidth), uPhase: uniform(roll.seed),
       uOpacity: uniform(opacity.value), uScroll: uniform(roll.seed * 5), uCount: uniform(roll.count),
-      uGlint: uniform(0), uLength: uniform(tau * roll.radius), uTint: uniform(tint(0xd8cdfa)),
+      uGlint: uniform(0), uLength: uniform(tau * roll.radius), uTint: uniform(tint(color)),
     };
     const mesh = new T.Mesh(filmPlane, shader(filmVertex, filmFragment, uniforms,
       { side: T.DoubleSide, transparent: true, depthWrite: false }));
@@ -191,7 +191,7 @@ function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, 
     }, { side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
     aura.scale.setScalar(atmosphereScale);
     let ring, film;
-    if (body.id === "photography") film = addFilm(grab, opacity);
+    if (body.id === "photography") film = addFilm(grab, opacity, color);
     else if (rings) {
       ring = new T.Mesh(new T.RingGeometry(1.16, 1.75, 96, 7), shader(ringVertex, ringsFragment, {
         uTint: surfaceUniforms.uTint, uOpacity: opacity,

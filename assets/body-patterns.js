@@ -1,5 +1,5 @@
 import { fibonacciAngles } from "./dotted-globe.js";
-import { masks } from "./spherical-masks.js?v=3";
+import { masks } from "./spherical-masks.js?v=6";
 
 const radians = Math.PI / 180;
 export const LOD_RADII = [[0, 0], [13, 30], [31, 62], [65, 123]];

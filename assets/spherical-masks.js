@@ -217,21 +217,40 @@ const irises = currents((r, a, phase, aa) => {
   [[.10, .99, -.17], 1.31, .9, .25], [[.15, -.96, -.22], 1.36, .4, 1.85],
 ]);
 
-const lens = tangentFrame(unit([-.1, .12, 1]));
+// Photography: apertures of different sizes scattered unevenly over the whole globe, with out-of-focus
+// bokeh discs drifting between them, so no hemisphere is the "front" and no stretch is left bare.
+const shash = (i, k) => fract(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453);
+const apertures = sites(9, .21).map((axis, i) => ({
+  ...tangentFrame(axis), twist: shash(i, 1) * tau, turn: shash(i, 2) > .5 ? 1 : -1,
+  iris: .19 + .12 * shash(i, 3), open: .05 + .05 * shash(i, 4), blades: 5 + Math.floor(shash(i, 5) * 3),
+}));
+const bokeh = sites(52, .37).map((axis, i) => ({
+  axis, radius: .04 + .12 * shash(i, 6) ** 1.6, fill: .3 + .32 * shash(i, 7), ring: shash(i, 8) > .3,
+}));
 
-// An aperture iris on the lens hemisphere, faint concentric lens rings, and film grain elsewhere.
 function darkroomLens(p, aa) {
-  const r = Math.acos(Math.max(-1, Math.min(1, dot(p, lens.axis))));
-  const a = Math.atan2(dot(p, lens.north), dot(p, lens.east));
-  const near = 1 - smooth(1.2, 1.5, r);
-  const iris = .42 + .03 * Math.cos(a * 7 + 1);
-  const blade = repeat(a + r * 1.25, tau / 7) * r * .8;
-  const aperture = Math.max(ink(r - iris, .026, aa),
-    smooth(iris, iris + .05 + aa, r) * (1 - smooth(.92, 1.04, r)) * smooth(.012, .075 + aa, blade) * (.62 + .3 * Math.cos((blade - .09) * 11)));
-  const rings = Math.max(ink(r - 1.1, .022, aa) * .66, ink(r - 1.3, .016, aa) * .5, ink(r - 1.46, .012, aa) * .34);
-  const h = fract(Math.sin(dot(p, [127.1, 311.7, 74.7]) * 43.7) * 43758.5453);
-  const grain = h > .8 ? (.14 + .5 * h) * (.5 + .5 * (1 - near)) : 0;
-  return Math.max(near * aperture, near * rings, grain);
+  let value = 0;
+  for (const site of apertures) {
+    const cosine = dot(p, site.axis);
+    if (cosine < Math.cos(site.iris + .2)) continue;
+    const r = Math.acos(Math.min(1, cosine));
+    const a = Math.atan2(dot(p, site.north), dot(p, site.east)) + site.twist;
+    const seam = repeat(a + site.turn * r * 3.1, tau / site.blades) * r;
+    const blades = smooth(site.open, site.open + .03 + aa, r) * (1 - smooth(site.iris - .015, site.iris + aa, r))
+      * (1 - ink(seam, .012, aa)) * (.55 + .25 * smooth(site.open, site.iris, r));
+    const rim = ink(r - site.iris - .032, .014, aa);
+    const halo = ink(r - site.iris - .1, .009, aa) * .34;
+    value = Math.max(value, blades, rim, halo);
+  }
+  for (const disc of bokeh) {
+    const cosine = dot(p, disc.axis);
+    if (cosine < Math.cos(disc.radius + .03)) continue;
+    const r = Math.acos(Math.min(1, cosine));
+    const body = (1 - smooth(disc.radius - .012, disc.radius + aa, r)) * disc.fill;
+    const edge = disc.ring ? ink(r - disc.radius, .011, aa) * .78 : 0;
+    value = Math.max(value, body, edge);
+  }
+  return value;
 }
 
 export const masks = {

@@ -172,22 +172,20 @@ export const filmFragment = `
     vec2 d = abs(p) - h + r;
     return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r;
   }
-  // A photograph reduced to its bones: a light source, a horizon, a dark foreground.
-  // Nothing is copied from the albums — this only has to read as "frames of pictures".
+  // A photograph reduced to its bones: sky, horizon, a dark foreground and one light source,
+  // all in the planet's palette. Nothing comes from the albums; it only has to read as pictures.
   vec3 exposure(float seed, vec2 uv) {
-    float sky = smoothstep(0., 1., uv.y);
-    float horizon = .42 + .16 * hash(vec2(seed, 3.1));
-    float ground = smoothstep(horizon + .05, horizon - .02, uv.y);
-    vec3 air = mix(vec3(.030, .036, .048), uTint * .34, sky);
-    vec3 earth = mix(vec3(.008, .010, .014), vec3(.055, .066, .084), ground);
-    vec3 color = mix(earth, air, ground * .35 + sky * .65) * 1.5;
-    // One soft source, placed differently in each frame.
-    vec2 sun = vec2(.20 + .60 * hash(vec2(seed, 7.7)), horizon + .06 + .30 * hash(vec2(seed, 11.3)));
-    float glow = exp(-dot(uv - sun, uv - sun) * (10. + 26. * hash(vec2(seed, 5.5))));
-    color += mix(uTint, vec3(1.), .45) * glow * .85;
-    // A faint vignette so each frame feels composed rather than cropped.
-    float edge = smoothstep(.0, .10, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y)));
-    return color * (.5 + .5 * edge);
+    float horizon = .36 + .22 * hash(vec2(seed, 3.1));
+    float sky = smoothstep(horizon - .02, 1., uv.y);
+    float ground = 1. - smoothstep(horizon - .015, horizon + .015, uv.y);
+    vec3 deep = uTint * .05 + vec3(.006, .008, .018);
+    vec3 air = mix(uTint * .16, mix(uTint, vec3(.70, .62, .92), .4) * .42, sky);
+    vec3 color = mix(air, deep, ground);
+    vec2 sun = vec2(.18 + .64 * hash(vec2(seed, 7.7)), horizon + .08 + .32 * hash(vec2(seed, 11.3)));
+    float glow = exp(-dot(uv - sun, uv - sun) * (40. + 60. * hash(vec2(seed, 5.5))));
+    color += mix(uTint, vec3(1.), .65) * glow * 1.1;
+    float edge = smoothstep(.0, .12, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y)));
+    return color * (.55 + .45 * edge);
   }
   void main() {
     float f = vUv.x * uCount + uScroll;
@@ -195,29 +193,22 @@ export const filmFragment = `
     float pitch = uLength / uCount;
     float y = vUv.y, edge = min(y, 1. - y);
     float front = smoothstep(-.25, .8, vFront);
-    // The orbit line, in the sector's own light rather than neutral grey.
     float spine = 1. - smoothstep(.0, .008, edge);
-    // Most cells carry a print, with a few gaps so the ring still reads as hung, not extruded.
-    float pick = step(.32, hash(vec2(cell, 9.1)));
+    // Every cell carries one print of the same size: an evenly spaced ring.
     vec2 fp = vec2((fx - .5) * pitch, (y - .5) * uWidth);
-    float wob = hash(vec2(cell, 2.3));
-    vec2 fp2 = fp + vec2(0., (wob - .5) * .10 * uWidth);
-    float field = box(fp2, vec2((.26 + .08 * wob) * pitch, (.20 + .05 * wob) * uWidth), .010 * uWidth);
+    float field = box(fp, vec2(.30 * pitch, .23 * uWidth), .010 * uWidth);
     float aa = fwidth(field) + .0008;
     float inside = 1. - smoothstep(-aa, aa, field);
-    // A mounted print: the paper edge picks up the sector tint, the image sits inside it.
-    float rim = (1. - smoothstep(.0, .026 * uWidth + aa, abs(field))) * pick;
-    vec3 paper = mix(uTint, vec3(.96), .42);
-    vec3 picture = exposure(cell * 1.37 + 4.2, vec2((fx - .22) / .56, (y - .28) / .44));
-    // A soft halo so each print sits in its own light instead of on a metal rail.
-    float halo = exp(-dot(fp, fp) / (pitch * pitch * .17)) * .12 * pick;
-    vec3 color = mix(picture, paper, rim * .9);
-    color = mix(color, mix(uTint, vec3(1.), .3), spine * .75);
+    float rim = 1. - smoothstep(.0, .013 * uWidth + aa, abs(field));
+    vec3 paper = mix(uTint, vec3(1.), .25) * .85;
+    vec3 picture = exposure(mod(cell, uCount) * 1.37 + 4.2, vec2((fx - .2) / .6, (y - .27) / .46));
+    float halo = exp(-dot(fp, fp) / (pitch * pitch * .17)) * .12;
+    vec3 color = mix(picture, paper, rim * .7);
+    color = mix(color, mix(uTint, vec3(1.), .35), spine * .7);
     color += uTint * halo;
     float g = abs(fract(vUv.x - uGlint + .5) - .5);
-    float glint = exp(-g * g * 42.) * front;
-    color += vec3(1.) * glint * .04;
-    float alpha = (inside * pick * mix(.70, 1., front) + rim * .70 + spine * .34 * front + halo) * uOpacity;
+    color += vec3(1.) * exp(-g * g * 42.) * front * .05;
+    float alpha = (inside * mix(.55, .95, front) + rim * .5 + spine * .26 * front + halo * .7) * uOpacity;
     gl_FragColor = vec4(color, alpha);
   }
 `;
