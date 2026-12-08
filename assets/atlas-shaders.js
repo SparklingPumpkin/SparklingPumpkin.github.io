@@ -165,48 +165,57 @@ export const filmVertex = `
 export const filmFragment = `
   varying vec2 vUv;
   varying float vFront;
-  uniform sampler2D uMap;
-  uniform float uHasMap, uOpacity, uScroll, uCount, uOffset, uGlint, uLength, uWidth;
-  const vec3 EDGE = vec3(.46, .53, .6);
-  const vec3 BASE = vec3(.045, .05, .058);
+  uniform float uOpacity, uScroll, uCount, uGlint, uLength, uWidth;
+  uniform vec3 uTint;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float box(vec2 p, vec2 h, float r) {
     vec2 d = abs(p) - h + r;
     return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r;
   }
+  // A photograph reduced to its bones: a light source, a horizon, a dark foreground.
+  // Nothing is copied from the albums — this only has to read as "frames of pictures".
+  vec3 exposure(float seed, vec2 uv) {
+    float sky = smoothstep(0., 1., uv.y);
+    float horizon = .42 + .16 * hash(vec2(seed, 3.1));
+    float ground = smoothstep(horizon + .05, horizon - .02, uv.y);
+    vec3 air = mix(vec3(.030, .036, .048), uTint * .34, sky);
+    vec3 earth = mix(vec3(.008, .010, .014), vec3(.055, .066, .084), ground);
+    vec3 color = mix(earth, air, ground * .35 + sky * .65) * 1.5;
+    // One soft source, placed differently in each frame.
+    vec2 sun = vec2(.20 + .60 * hash(vec2(seed, 7.7)), horizon + .06 + .30 * hash(vec2(seed, 11.3)));
+    float glow = exp(-dot(uv - sun, uv - sun) * (10. + 26. * hash(vec2(seed, 5.5))));
+    color += mix(uTint, vec3(1.), .45) * glow * .85;
+    // A faint vignette so each frame feels composed rather than cropped.
+    float edge = smoothstep(.0, .10, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y)));
+    return color * (.5 + .5 * edge);
+  }
   void main() {
     float f = vUv.x * uCount + uScroll;
     float cell = floor(f), fx = fract(f);
-    float y = vUv.y, edge = min(y, 1. - y);
-    float front = smoothstep(-.15, .85, vFront);
     float pitch = uLength / uCount;
-    // Sprocket holes: four per frame along both edges, see-through.
-    vec2 hole = vec2((fract(f * 4.) - .5) * pitch / 4., (edge - .09) * uWidth);
-    float holeEdge = box(hole, vec2(.035, .026) * uWidth, .01 * uWidth);
-    float aa = fwidth(holeEdge) + .0006;
-    float open = 1. - smoothstep(-aa, aa, holeEdge);
-    // Clean frame window with a thin dark gap to the next frame.
+    float y = vUv.y, edge = min(y, 1. - y);
+    float front = smoothstep(-.25, .8, vFront);
+    // A hairline orbit holds the band together where no print hangs.
+    float spine = 1. - smoothstep(.0, .008, edge);
+    // Only some cells carry a print: an orbit of a few, not a strip of many.
+    float pick = step(.62, hash(vec2(cell, 9.1)));
     vec2 fp = vec2((fx - .5) * pitch, (y - .5) * uWidth);
-    float window = box(fp, vec2(.46 * pitch, .31 * uWidth), .004);
-    float inside = 1. - smoothstep(-aa, aa, window);
-    float idx = mod(cell + uOffset, 8.);
-    vec2 tile = vec2(mod(idx, 4.), floor(idx / 4.));
-    vec2 t = clamp(vec2(1. - (fx - .04) / .92, (y - .19) / .62), .015, .985);
-    vec2 uv = vec2((tile.x + t.x) / 4., 1. - (tile.y + 1.) / 2. + t.y / 2.);
-    vec3 photo = uHasMap > .5 ? texture2D(uMap, uv).rgb : vec3(.16 + .1 * fract(sin(cell * 12.9898) * 43758.5));
-    // Black-and-white film stock: greyscale, slight contrast, a little grain.
-    float lum = dot(photo, vec3(.30, .59, .11));
-    float grain = hash(floor(fp * 520.) + cell * 7.3) - .5;
-    float grey = clamp((lum - .5) * 1.18 + .5 + grain * .07, 0., 1.) * .92;
-    vec3 color = mix(BASE + grain * .015, vec3(grey), inside);
-    float edgeLine = 1. - smoothstep(.0, .011, edge);
-    color = mix(color, EDGE, edgeLine * .85);
-    // One soft highlight travelling the front arc.
+    float wob = hash(vec2(cell, 2.3));
+    vec2 fp2 = fp + vec2(0., (wob - .5) * .10 * uWidth);
+    float field = box(fp2, vec2((.24 + .08 * wob) * pitch, (.19 + .05 * wob) * uWidth), .010 * uWidth);
+    float aa = fwidth(field) + .0008;
+    float inside = 1. - smoothstep(-aa, aa, field);
+    // A mounted print: hairline frame, then the image inside it.
+    float rim = (1. - smoothstep(.0, .026 * uWidth + aa, abs(field))) * pick;
+    vec3 picture = exposure(cell * 1.37 + 4.2, vec2((fx - .22) / .56, (y - .28) / .44));
+    // A soft halo so each print sits in its own light instead of on a metal rail.
+    float halo = exp(-dot(fp, fp) / (pitch * pitch * .17)) * .10 * pick;
+    vec3 color = mix(picture, vec3(.92, .93, .96), rim * .85);
+    color += uTint * halo;
     float g = abs(fract(vUv.x - uGlint + .5) - .5);
-    float glint = exp(-g * g * 900.) * front * front * front;
-    color += vec3(.9, .95, 1.) * glint * .26;
-    color *= mix(.55, 1., smoothstep(-.85, .4, vFront));
-    float alpha = (1. - open) * mix(.85, .96, inside) * mix(.45, 1., smoothstep(-.8, .35, vFront)) * uOpacity;
+    float glint = exp(-g * g * 42.) * front;
+    color += vec3(1.) * glint * .04;
+    float alpha = (inside * pick * mix(.70, 1., front) + rim * .55 + spine * .40 * front + halo) * uOpacity;
     gl_FragColor = vec4(color, alpha);
   }
 `;

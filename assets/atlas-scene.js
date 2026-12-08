@@ -1,10 +1,9 @@
 import * as T from "./vendor/three.module.min.js";
 import { createGlobePass } from "./globe-gl.js?v=6";
 import { sectors } from "./content.mjs?v=7";
-import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=14";
+import { atmosphereFragment, cloudFragment, cloudSurface, cloudVertex, filmFragment, filmVertex, ringVertex, ringsFragment, surfaceVertex } from "./atlas-shaders.js?v=25";
 import { bodyLattice, BODY_POINT_FIELDS, LOD_RADII } from "./body-patterns.js?v=4";
 import { advanceBrush, brushState } from "./dotted-globe.js?v=2";
-import { coverOf, loadAlbums } from "./photo-data.js?v=4";
 
 const tau = Math.PI * 2;
 const v = (x, y, z) => new T.Vector3(x, y, z);
@@ -118,22 +117,20 @@ function pointCloud(data, uniforms) {
 }
 
 const filmPlane = new T.PlaneGeometry(1, 1, 216, 6);
-const filmWidth = .28;
-// Two ribbons hugging the planet on tilted orbital planes, scrolling in opposite directions.
+const filmWidth = .40;
+// One slim orbit of fine lights: the band suggests film stock without drawing a photograph.
 const filmRolls = [
-  { radius: 1.15, tilt: -20, lean: .62, wobble: 10, phase: 0, speed: .11, dir: 1, offset: 0, seed: .4 },
-  { radius: 1.37, tilt: 26, lean: .68, wobble: 12, phase: Math.PI, speed: .09, dir: -1, offset: 4, seed: 2.1 },
-].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .28) }));
+  { radius: 1.32, tilt: -13, lean: .50, wobble: 9, phase: 0, speed: .05, dir: 1, seed: .4 },
+].map(roll => ({ ...roll, count: Math.round(tau * roll.radius / .52) }));
 
 function addFilm(grab, opacity) {
   const holder = new T.Group();
   grab.add(holder);
-  const map = uniform(null), hasMap = uniform(0);
   const rolls = filmRolls.map(roll => {
     const uniforms = {
       uTime: uniform(0), uRadius: uniform(roll.radius), uWidth: uniform(filmWidth), uPhase: uniform(roll.seed),
-      uMap: map, uHasMap: hasMap, uOpacity: opacity, uScroll: uniform(roll.seed * 5), uCount: uniform(roll.count),
-      uOffset: uniform(roll.offset), uGlint: uniform(0), uLength: uniform(tau * roll.radius),
+      uOpacity: uniform(opacity.value), uScroll: uniform(roll.seed * 5), uCount: uniform(roll.count),
+      uGlint: uniform(0), uLength: uniform(tau * roll.radius), uTint: uniform(tint(0xd8cdfa)),
     };
     const mesh = new T.Mesh(filmPlane, shader(filmVertex, filmFragment, uniforms,
       { side: T.DoubleSide, transparent: true, depthWrite: false }));
@@ -142,7 +139,7 @@ function addFilm(grab, opacity) {
     holder.add(mesh);
     return { ...roll, mesh, uniforms, scroll: roll.seed * 5 };
   });
-  return { holder, rolls, map, hasMap, time: 0, speed: 1 };
+  return { holder, rolls, time: 0, speed: 1 };
 }
 
 function addGalaxy(scene, sphere, corePlane, whorlPlane, layout, sector, index, state) {
@@ -358,8 +355,7 @@ export function createUniverse(canvas, gl, options) {
   }
 
   function advanceFilm(film, body, formed, dt) {
-    // Keep the rolls on the screen-aligned orbit planes while the planet is dragged.
-    film.holder.quaternion.copy(body.grab.quaternion).invert();
+    // The orbit belongs to the planet: it turns with it, so dragging the globe carries the band along.
     film.holder.visible = formed;
     const live = moving && formed && body.screen.visible !== false;
     if (live) {
@@ -373,60 +369,6 @@ export function createUniverse(canvas, gl, options) {
       roll.uniforms.uTime.value = film.time;
       roll.uniforms.uScroll.value = roll.scroll;
       roll.uniforms.uGlint.value = film.time * .16 * roll.dir + roll.seed;
-    }
-  }
-
-  let filmRequested = false;
-  async function loadFilmTextures() {
-    if (filmRequested) return;
-    filmRequested = true;
-    try {
-      const albums = (await loadAlbums()).filter(album => album.photos.length);
-      const picks = [];
-      for (let round = 0; round < 8 && picks.length < 8; round++) {
-        for (const album of albums) {
-          const photo = round === 0 ? coverOf(album) : album.photos[round];
-          if (photo && picks.length < 8) picks.push({ album, photo });
-        }
-      }
-      if (!picks.length || disposed) return;
-      const tileW = 512, tileH = 352;
-      const sheet = document.createElement("canvas");
-      sheet.width = tileW * 4;
-      sheet.height = tileH * 2;
-      const context = sheet.getContext("2d");
-      context.fillStyle = "#15181c";
-      context.fillRect(0, 0, sheet.width, sheet.height);
-      await Promise.all(Array.from({ length: 8 }, (_, i) => new Promise(resolve => {
-        const { album, photo } = picks[i % picks.length];
-        const image = new Image();
-        image.onload = () => {
-          const scale = Math.max(tileW / image.naturalWidth, tileH / image.naturalHeight);
-          const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-          const x = (i % 4) * tileW, y = Math.floor(i / 4) * tileH;
-          context.save();
-          context.beginPath();
-          context.rect(x, y, tileW, tileH);
-          context.clip();
-          context.drawImage(image, x + (tileW - w) / 2, y + (tileH - h) / 2, w, h);
-          context.restore();
-          resolve();
-        };
-        image.onerror = resolve;
-        image.src = `/assets/photos/${album.id}/${photo.file}-${photo.sizes[0]}.jpg`;
-      })));
-      if (disposed) return;
-      const texture = new T.CanvasTexture(sheet);
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      texture.generateMipmaps = true;
-      texture.minFilter = T.LinearMipmapLinearFilter;
-      for (const body of bodies) if (body.film) {
-        body.film.map.value = texture;
-        body.film.hasMap.value = 1;
-      }
-      request();
-    } catch (error) {
-      console.warn("The film rolls will use plain frames.", error);
     }
   }
 
@@ -690,7 +632,6 @@ export function createUniverse(canvas, gl, options) {
     route = next;
     activeGalaxy = galaxies.find(galaxy => galaxy.sector === next.sector);
     selectedBody = next.body && anchors.get(next.body.id);
-    if (next.sector?.id === "beyond-research") loadFilmTextures();
     if (!previous || !next.sector) layoutHome();
     const animateRoute = previous && animate && !reduced;
     const sameWheel = previous?.body && selectedBody && previous.sector === next.sector && !flight;

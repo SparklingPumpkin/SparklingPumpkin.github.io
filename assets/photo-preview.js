@@ -1,9 +1,11 @@
-// Hydrates the Beyond Research photography preview from photos/albums.json:
-// one film-strip row per album, each linking straight to that album.
-import { hasFormat, loadAlbums, pick, coverOf } from "./photo-data.js?v=4";
+// Photography preview for the Beyond Research card.
+// One frame is lit at a time; a quiet stack behind it and the counter say the rest are still there.
+import { hasFormat, loadAlbums, pick, srcset } from "./photo-data.js?v=4";
 
 const root = document.querySelector("[data-photo-preview]");
-const MAX_FRAMES = 10;
+const INTERVAL = 4800;
+const SWAP = 900;
+const SIZES = "(max-width: 700px) 86vw, 30rem";
 
 const make = (tag, cls, attrs = {}) => {
   const node = document.createElement(tag);
@@ -12,86 +14,195 @@ const make = (tag, cls, attrs = {}) => {
   return node;
 };
 
-// Smallest derivative only: a tiny WebP with a JPEG fallback, lazy-loaded over the LQIP.
-function frame(album, photo, k) {
-  const edge = photo.sizes[0];
-  const base = `/assets/photos/${album.id}/${photo.file}-${edge}`;
-  const box = make("span", "pp-frame");
-  box.style.setProperty("--ar", (photo.w / photo.h).toFixed(4));
-  box.style.setProperty("--k", k);
-  if (photo.color) box.style.backgroundColor = photo.color;
-  if (photo.lqip) box.style.setProperty("--lqip", `url("${photo.lqip}")`);
+const pad = n => String(n).padStart(2, "0");
+
+// One layer: the photograph with its album printed along the lower edge.
+function layer() {
+  const frame = make("div", "pp-print");
+  const shot = make("span", "pp-shot");
   const picture = make("picture");
-  if (hasFormat(photo, "webp")) picture.append(make("source", "", { type: "image/webp", srcset: `${base}.webp` }));
-  const img = make("img", "", { src: `${base}.jpg`, alt: "", width: photo.w, height: photo.h, decoding: "async", loading: k < 3 ? "eager" : "lazy" });
-  const ready = () => box.classList.add("ready");
-  img.addEventListener("load", ready, { once: true });
+  const img = make("img", "", { alt: "", decoding: "async" });
   picture.append(img);
-  box.append(picture);
+  shot.append(picture);
+  const caption = make("span", "pp-cap");
+  caption.append(make("span", "pp-name"), make("span", "pp-info"));
+  frame.append(shot, caption);
+  return frame;
+}
+
+function load(node, frame) {
+  const { album, photo, title, meta } = frame;
+  const base = `/assets/photos/${album.id}/${photo.file}`;
+  node.setAttribute("role", "group");
+  node.setAttribute("aria-label", `${title}, ${meta}`);
+
+  const shot = node.querySelector(".pp-shot");
+  shot.style.backgroundColor = photo.color || "#0a0e15";
+  shot.style.setProperty("--lqip", photo.lqip ? `url("${photo.lqip}")` : "none");
+  shot.classList.remove("ready");
+
+  const img = node.querySelector("img");
+  const webp = hasFormat(photo, "webp") ? srcset(album, photo, "webp", 1600) : "";
+  img.src = `${base}-${photo.sizes[1] ?? photo.sizes[0]}.jpg`;
+  img.srcset = srcset(album, photo, "jpg", 1600);
+  img.sizes = SIZES;
+  img.width = photo.w;
+  img.height = photo.h;
+  const ready = () => shot.classList.add("ready");
+  img.addEventListener("load", ready, { once: true });
+  let source = node.querySelector("source");
+  if (webp) {
+    if (!source) { source = make("source"); node.querySelector("picture").prepend(source); }
+    source.type = "image/webp";
+    source.srcset = webp;
+    source.sizes = SIZES;
+  } else if (source) source.remove();
   if (img.complete && img.naturalWidth) ready();
-  return box;
-}
 
-function row(album, prefix, fmtFrames) {
-  const cover = coverOf(album);
-  const photos = [cover, ...album.photos.filter(photo => photo !== cover)].slice(0, MAX_FRAMES);
-  const title = pick(album.title) || album.id;
-  const meta = [pick(album.date).replace(/^(Photographed|拍摄于)\s*/i, ""), fmtFrames(album.photos.length)].filter(Boolean).join(" · ");
-  const link = make("a", "pp-row", { href: `${prefix}/photography/#photography/${album.id}`, "aria-label": `${title}, ${meta}` });
-  link.style.setProperty("--first", (cover.w / cover.h).toFixed(4));
-  const label = make("span", "pp-label");
-  label.append(make("span", "pp-title"), make("span", "pp-sub"));
-  label.firstChild.textContent = title;
-  label.lastChild.textContent = meta;
-  const track = make("span", "pp-track");
-  photos.forEach((photo, k) => track.append(frame(album, photo, k)));
-  const film = make("span", "pp-film", { "aria-hidden": "true" });
-  film.append(track);
-  link.append(label, film);
-  return link;
-}
-
-// Slide on hover only when frames overflow the strip, so short albums never reveal blank film.
-const watchOverflow = film => {
-  const sync = () => film.toggleAttribute("data-long", film.scrollWidth > film.clientWidth + 1);
-  new ResizeObserver(sync).observe(film);
-  sync();
-};
-
-// Soft bottom fade only while more rows are scrolled out of view.
-function watchScroll(rows) {
-  const sync = () => rows.toggleAttribute("data-more", rows.scrollHeight - rows.scrollTop - rows.clientHeight > 4);
-  rows.addEventListener("scroll", sync, { passive: true });
-  new ResizeObserver(sync).observe(rows);
-  sync();
-}
-
-function showFallback() {
-  const prefix = root.dataset.prefix || "";
-  const zh = prefix.startsWith("/zh");
-  root.dataset.fallback = "";
-  root.querySelector(".pp-count").textContent = zh ? "进入暗房" : "Enter the darkroom";
-  const link = make("a", "pp-row pp-row-empty", { href: `${prefix}/photography/` });
-  const label = make("span", "pp-label");
-  label.append(make("span", "pp-title"));
-  label.firstChild.textContent = zh ? "摄影" : "Photography";
-  link.append(label, make("span", "pp-film", { "aria-hidden": "true" }));
-  root.querySelector(".pp-rows").replaceChildren(link);
+  node.querySelector(".pp-name").textContent = title;
+  node.querySelector(".pp-info").textContent = meta;
 }
 
 async function hydrate() {
   const albums = (await loadAlbums()).filter(album => album.photos?.length);
-  if (!albums.length) { showFallback(); return; }
+  if (!albums.length) return;
+
   const prefix = root.dataset.prefix || "";
-  const fmtFrames = n => (root.dataset.fmtFrames || "{f} frames").replace("{f}", n);
-  const rows = root.querySelector(".pp-rows");
-  rows.replaceChildren(...albums.map(album => row(album, prefix, fmtFrames)));
-  rows.querySelectorAll(".pp-film").forEach(watchOverflow);
-  watchScroll(rows);
-  const frames = albums.reduce((sum, album) => sum + album.photos.length, 0);
+  const zh = prefix.startsWith("/zh");
+  const label = (key, fallback) => root.dataset[key] || fallback;
+  const frames = [];
+  for (const album of albums) {
+    const title = pick(album.title) || album.id;
+    const date = pick(album.date).replace(/^(Photographed|拍摄于)\s*/i, "");
+    album.photos.forEach((photo) => {
+      frames.push({ album, photo, title, meta: [date, `${album.photos.length} ${zh ? "张" : "frames"}`].filter(Boolean).join(" · ") });
+    });
+  }
+  if (!frames.length) return;
+
+  const stage = root.querySelector(".pp-stage");
+  const sheets = make("span", "pp-sheets");
+  sheets.setAttribute("aria-hidden", "true");
+  sheets.append(make("i"), make("i"));
+  const layers = [layer(), layer()];
+  const prev = make("button", "pp-nav pp-prev", { type: "button", "aria-label": label("prevLabel", "Previous photo") });
+  const next = make("button", "pp-nav pp-next", { type: "button", "aria-label": label("nextLabel", "Next photo") });
+  prev.append(make("span", "", { "aria-hidden": "true" }));
+  next.append(make("span", "", { "aria-hidden": "true" }));
+  const bar = make("span", "pp-bar");
+  bar.setAttribute("aria-hidden", "true");
+  bar.append(make("i"));
+  stage.append(sheets, layers[0], layers[1], prev, next, bar);
+  stage.style.setProperty("--swap", `${SWAP}ms`);
+
+  const foot = make("div", "pp-foot");
+  const count = make("span", "pp-index");
+  const all = make("a", "pp-all", { href: `${prefix}/photography/` });
+  all.append(make("span"), make("span", "", { "aria-hidden": "true" }));
+  all.firstChild.textContent = label("allLabel", "View full album");
+  all.lastChild.textContent = "↗";
+  foot.append(count, all);
+  root.append(foot);
+
+  const total = frames.length;
+  let index = 0, live = 0, timer = 0, paused = false, pending = null;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Position in the whole set, so the panel always admits how much is behind it.
+  const showCount = () => { count.textContent = `${pad(index + 1)} / ${pad(total)}`; };
+
+  function paint(from, to, direction, animated) {
+    // A second click mid-swap settles the first one at once, so the panel never stacks states.
+    if (pending) { const finish = pending; pending = null; finish(); }
+    load(layers[to], frames[index]);
+    layers[from].classList.add(`out-${direction}`);
+    layers[to].classList.add(`in-${direction}`);
+    layers[from].removeAttribute("inert");
+    layers[to].removeAttribute("inert");
+    if (!animated) return settle(from, to);
+    const done = () => {
+      if (pending !== done) return;
+      pending = null;
+      layers[to].removeEventListener("animationend", done);
+      clearTimeout(fallback);
+      settle(from, to);
+    };
+    pending = done;
+    layers[to].addEventListener("animationend", done);
+    // Fallback in case the animation is skipped.
+    const fallback = setTimeout(done, SWAP + 160);
+  }
+
+  function settle(from, to) {
+    layers[from].className = "pp-print";
+    layers[from].setAttribute("inert", "");
+    layers[to].className = "pp-print is-live";
+    layers[to].removeAttribute("inert");
+    live = to;
+    restartBar();
+  }
+
+  function restartBar() {
+    const i = bar.firstChild;
+    i.style.animation = "none";
+    void i.offsetWidth;
+    i.style.animation = "";
+  }
+
+  function advance(step) {
+    const to = 1 - live;
+    const direction = step > 0 ? "next" : "prev";
+    index = (index + step + total) % total;
+    showCount();
+    all.href = `${prefix}/photography/#photography/${frames[index].album.id}`;
+    paint(live, to, direction, !calm);
+    schedule();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || calm || total < 2) return;
+    timer = setTimeout(() => advance(1), INTERVAL);
+  }
+
+  prev.addEventListener("click", () => advance(-1));
+  next.addEventListener("click", () => advance(1));
+
+  const pause = () => {
+    paused = true;
+    stage.dataset.paused = "";
+    schedule();
+  };
+  const resume = () => {
+    paused = false;
+    delete stage.dataset.paused;
+    restartBar();
+    schedule();
+  };
+  root.addEventListener("pointerenter", pause);
+  root.addEventListener("pointerleave", resume);
+  root.addEventListener("focusin", pause);
+  root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) resume(); });
+  document.addEventListener("visibilitychange", () => (document.hidden ? pause() : resume()));
+
+  // Keyboard: arrows move the set, without stealing the page's own arrow keys outside the panel.
+  root.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    event.stopPropagation();
+    advance(event.key === "ArrowRight" ? 1 : -1);
+  });
+
+  load(layers[0], frames[0]);
+  layers[0].className = "pp-print is-live";
+  layers[1].setAttribute("inert", "");
+  showCount();
+  all.href = `${prefix}/photography/#photography/${frames[0].album.id}`;
   const fmt = albums.length === 1 ? root.dataset.fmtOne : root.dataset.fmt;
-  root.querySelector(".pp-count").textContent = fmt.replace("{a}", albums.length).replace("{f}", frames);
+  root.querySelector(".pp-count").textContent = (fmt || "{a} albums · {f} frames")
+    .replace("{a}", albums.length).replace("{f}", total);
   root.dataset.ready = "";
+  schedule();
 }
 
-if (root) hydrate().catch(error => { showFallback(); console.error(error); });
+if (root) hydrate().catch(error => console.error(error));

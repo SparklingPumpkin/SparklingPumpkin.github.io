@@ -106,9 +106,9 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="stylesheet" href="/assets/site.css?v=19">
   <link rel="stylesheet" href="/assets/atlas.css?v=16">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-  <link rel="stylesheet" href="/assets/photo-preview.css?v=6">
-${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=24" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <script type="module" src="/assets/photo-preview.js?v=6"></script>
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=11">
+${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=25" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  <script type="module" src="/assets/photo-preview.js?v=11"></script>
   <link rel="stylesheet" href="/assets/msr-video.css?v=2">
   <script type="module" src="/assets/msr-video.js?v=1"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>
@@ -220,15 +220,15 @@ const msrVideo = lang => `                <div class="msr-video" data-msr-video 
                 </div>\n`;
 
 const photoPreviewText = {
-  en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames", frames: "{f} frames" },
-  zh: { cta: "摄影：走进暗房", fmt: "{a} 本相册 · {f} 张", one: "{a} 本相册 · {f} 张", frames: "{f} 张" },
+  en: { cta: "Photography — enter the darkroom", fmt: "{a} albums · {f} frames", one: "{a} album · {f} frames", frames: "{f} frames", prev: "Previous photo", next: "Next photo", all: "View full album" },
+  zh: { cta: "摄影：走进暗房", fmt: "{a} 本相册 · {f} 张", one: "{a} 本相册 · {f} 张", frames: "{f} 张", prev: "上一张", next: "下一张", all: "查看完整相册" },
 };
 const photoPreview = lang => {
   const t = photoPreviewText[lang];
   const prefix = lang === "zh" ? "/zh" : "";
-  return `                <div class="photo-preview" data-photo-preview data-prefix="${prefix}" data-fmt="${escape(t.fmt)}" data-fmt-one="${escape(t.one)}" data-fmt-frames="${escape(t.frames)}">
+  return `                <div class="photo-preview" data-photo-preview data-prefix="${prefix}" data-fmt="${escape(t.fmt)}" data-fmt-one="${escape(t.one)}" data-fmt-frames="${escape(t.frames)}" data-prev-label="${escape(t.prev)}" data-next-label="${escape(t.next)}" data-all-label="${escape(t.all)}">
                   <a class="pp-meta" href="${prefix}/photography/" aria-label="${escape(t.cta)}"><span class="pp-count">&nbsp;</span></a>
-                  <div class="pp-rows"></div>
+                  <div class="pp-stage"></div>
                 </div>\n`;
 };
 
