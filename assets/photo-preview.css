@@ -1,11 +1,12 @@
 /* Photography preview inside the Beyond Research card.
-   One photograph at a time, always shown whole. No box around it: the print's own edge breaks
-   into grain and sheds specks of light, so it settles into the starfield like the planets do. */
+   One album at a time, presented as a darkroom print under its own light: the photograph stays
+   crisp and whole, its final pixels melt into the dark, and a few grains drift in the beam. */
 .photo-preview {
   --swap: 900ms;
   --spill: 40px;
   --frame-h: min(30rem, 58vh);
   --cap-h: 3.4rem;
+  --feather: 14px;
   display: grid;
   gap: .55rem;
   margin-top: .95rem;
@@ -43,7 +44,6 @@
 }
 .pp-print.is-live { opacity: 1; visibility: visible; }
 
-/* The window the photograph is fitted into; the shot itself is sized by script to the photo's ratio. */
 .pp-window {
   position: relative;
   display: grid;
@@ -51,38 +51,70 @@
   min-height: 0;
 }
 
-/* Film through a gate: the outgoing print slides off one side while the next arrives. */
-.pp-print.out-next { visibility: visible; animation: pp-out-next var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
-.pp-print.out-prev { visibility: visible; animation: pp-out-prev var(--swap) cubic-bezier(.3, .6, .2, 1) both; }
-.pp-print.in-next { visibility: visible; animation: pp-in-next var(--swap) cubic-bezier(.22, .68, .2, 1) both; }
-.pp-print.in-prev { visibility: visible; animation: pp-in-prev var(--swap) cubic-bezier(.22, .68, .2, 1) both; }
-.pp-print:is(.out-next, .out-prev) .pp-cap { opacity: 0; }
-.pp-print:is(.in-next, .in-prev) .pp-cap { animation: pp-cap-in .5s ease .2s both; }
+/* Album switch: the old print settles back into the dark, the new one comes up out of it. */
+.pp-print.out-next { visibility: visible; animation: pp-out var(--swap) cubic-bezier(.4, 0, .25, 1) both; }
+.pp-print.out-prev { visibility: visible; animation: pp-out var(--swap) cubic-bezier(.4, 0, .25, 1) both; }
+.pp-print.in-next { visibility: visible; animation: pp-in var(--swap) cubic-bezier(.22, .72, .2, 1) both; }
+.pp-print.in-prev { visibility: visible; animation: pp-in var(--swap) cubic-bezier(.22, .72, .2, 1) both; }
+.pp-print:is(.out-next, .out-prev) .pp-cap,
+.pp-print:is(.out-next, .out-prev) .pp-glow { opacity: 0; }
+.pp-print:is(.in-next, .in-prev) .pp-cap { animation: pp-cap-in .55s ease .3s both; }
 
-@keyframes pp-out-next { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateX(-10%) scale(.97); filter: blur(3px); } }
-@keyframes pp-out-prev { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateX(10%) scale(.97); filter: blur(3px); } }
-@keyframes pp-in-next { from { opacity: 0; transform: translateX(12%) scale(.97); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes pp-in-prev { from { opacity: 0; transform: translateX(-12%) scale(.97); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes pp-cap-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pp-out { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: scale(.975); filter: blur(2px); } }
+@keyframes pp-in { from { opacity: 0; transform: scale(1.012); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pp-cap-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
 
-/* The photograph, uncropped, over its blurred placeholder; the dissolving mask is set by script. */
+/* The spotlight the print sits in; it blooms a little as a new album arrives. */
+.pp-glow {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: calc(50% - var(--cap-h) / 2);
+  width: min(112%, 44rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--sector-color) 15%, transparent),
+    color-mix(in srgb, var(--sector-color) 6%, transparent) 46%,
+    transparent 72%);
+  transition: opacity .4s ease;
+}
+.pp-print:is(.in-next, .in-prev) .pp-glow { animation: pp-bloom 1.4s ease-out both; }
+@keyframes pp-bloom { from { opacity: 0; scale: .86; } 40% { opacity: 1; } to { opacity: 1; scale: 1; } }
+
+/* The print: crisp, uncropped, its outer pixels feathered into the background. */
 .pp-shot {
   position: relative;
+  z-index: 1;
   display: block;
   overflow: hidden;
   background: #0a0e15 center / cover;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  box-shadow: 0 34px 70px -38px #000, 0 8px 26px -18px #000;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+  mask-composite: intersect;
 }
 .pp-shot::before {
   content: "";
   position: absolute;
   inset: -6%;
   background: var(--lqip, none) center / cover;
-  filter: blur(16px);
-  transform: scale(1.06);
+  filter: blur(14px);
+  transform: scale(1.05);
+}
+/* A whisper of vignette so the print's own corners sit down in the dark. */
+.pp-shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 120% 120% at 50% 50%, transparent 62%, #05080d66 100%);
 }
 .pp-shot picture, .pp-shot img {
   position: relative;
@@ -94,28 +126,28 @@
 .pp-shot img { opacity: 0; transition: opacity .7s ease; }
 .pp-shot.ready img { opacity: 1; }
 
-/* Dust shed from the print's edge, painted above the photo and below the controls. */
+/* Grains drifting in the beam, above the print and below the controls. */
 .pp-dust {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   inset: calc(-1 * var(--spill));
   width: calc(100% + 2 * var(--spill));
   height: calc(100% + 2 * var(--spill));
   pointer-events: none;
 }
 
-/* Caption sits under the print, aligned with its left edge rather than the panel's. */
+/* Caption under the print, aligned with its left edge rather than the panel's. */
 .pp-cap {
   display: grid;
   align-content: start;
   gap: .16rem;
-  padding: .7rem var(--inset, 0) 0;
-  transition: opacity .22s ease;
+  padding: .75rem var(--inset, 0) 0;
+  transition: opacity .25s ease;
 }
 .pp-name {
   min-width: 0;
   color: #f4f7fb;
-  font: 400 clamp(1.08rem, 1.55vw, 1.32rem)/1.2 var(--display);
+  font: 400 clamp(1.1rem, 1.6vw, 1.36rem)/1.2 var(--display);
   letter-spacing: -.005em;
   white-space: nowrap;
   overflow: hidden;
@@ -134,7 +166,7 @@
 .pp-nav {
   position: absolute;
   top: calc((100% - var(--cap-h)) / 2);
-  z-index: 2;
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 34px;
@@ -146,7 +178,7 @@
   background: #05080db8;
   color: #dfe8f4;
   cursor: pointer;
-  opacity: .62;
+  opacity: .55;
   backdrop-filter: blur(10px);
   transition: opacity .3s ease, border-color .3s ease, color .3s ease;
 }
@@ -156,9 +188,9 @@
   border-top: 1.4px solid currentColor;
   border-right: 1.4px solid currentColor;
 }
-.pp-prev { left: .2rem; }
+.pp-prev { left: .1rem; }
 .pp-prev span { transform: translateX(1px) rotate(-135deg); }
-.pp-next { right: .2rem; }
+.pp-next { right: .1rem; }
 .pp-next span { transform: translateX(-1px) rotate(45deg); }
 .pp-stage:hover .pp-nav, .pp-stage:focus-within .pp-nav { opacity: 1; }
 .pp-nav:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--sector-color) 70%, transparent); color: #fff; }
@@ -193,11 +225,11 @@
 .pp-all:focus-visible { outline: 2px solid var(--sector-color); outline-offset: 3px; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pp-print[class*="in-"], .pp-print[class*="out-"], .pp-print .pp-cap { animation-duration: .01ms; }
+  .pp-print[class*="in-"], .pp-print[class*="out-"], .pp-print .pp-cap, .pp-print .pp-glow { animation-duration: .01ms; }
 }
 
 @media (max-width: 700px) {
-  .photo-preview { --frame-h: min(20rem, 46vh); --spill: 18px; margin-top: .85rem; }
+  .photo-preview { --frame-h: min(20rem, 46vh); --spill: 18px; --feather: 10px; margin-top: .85rem; }
   .pp-info { font-size: .53rem; }
   .pp-nav { width: 30px; height: 30px; opacity: .8; }
 }
