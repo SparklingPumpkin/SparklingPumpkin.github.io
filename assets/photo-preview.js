@@ -35,23 +35,26 @@ function dissolveMask(w, h) {
   canvas.height = H;
   const context = canvas.getContext("2d");
   const image = context.createImageData(W, H);
-  const band = Math.max(16, Math.min(38, Math.min(w, h) * .13)) * scale;
-  // Soft core: a smooth falloff whose edge wavers a little, so it never reads as a ruled line.
+  const band = Math.max(18, Math.min(44, Math.min(w, h) * .15)) * scale;
+  // A clean rounded-rectangle falloff: even on every side, no ragged wobble.
+  const r0 = .5;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      const waver = (Math.sin(x * .045 / scale + y * .011) + Math.sin(y * .05 / scale - x * .013)) * .09;
-      const d = Math.min(x, W - 1 - x, y, H - 1 - y) / band + waver;
-      const t = Math.max(0, Math.min(1, (d - .5) / .5));
+      const ax = Math.min(x, W - 1 - x) / band;
+      const ay = Math.min(y, H - 1 - y) / band;
+      const cx = ax - r0, cy = ay - r0;
+      const d = cx > 0 && cy > 0 ? r0 + Math.hypot(cx, cy) : Math.min(ax, ay);
+      const t = Math.max(0, Math.min(1, (d - .52) / .46));
       image.data[(y * W + x) * 4 + 3] = 255 * t * t * (3 - 2 * t);
     }
   }
   context.putImageData(image, 0, 0);
   // Fine grain across the dissolving band: dense where the picture is solid, thinning toward the edge.
-  const specks = Math.round((W + H) * 3.4 / scale);
+  const specks = Math.round((W + H) * 5.2 / scale);
   for (let i = 0; i < specks; i++) {
     const side = hash(i, 1.3) * 4 | 0;
     const along = hash(i, 2.7);
-    const depth = band * (1 - hash(i, 4.1) ** .55);
+    const depth = band * (.18 + .62 * hash(i, 4.1) ** .7);
     const x = side < 2 ? along * W : side === 2 ? depth : W - depth;
     const y = side === 0 ? depth : side === 1 ? H - depth : along * H;
     const near = depth / band;
@@ -149,7 +152,7 @@ function createDust(stage, calm) {
   const sampler = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   let palette = null, rect = null, frame = 0, last = 0, ratio = 1, width = 0, height = 0;
   const specks = [];
-  const TARGET = 380;
+  const TARGET = 470;
 
   function resize() {
     ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -188,7 +191,7 @@ function createDust(stage, calm) {
     else if (side < 2 * rect.w) { u = (side - rect.w) / rect.w; v = 1; nx = 0; ny = 1; }
     else if (side < 2 * rect.w + rect.h) { u = 0; v = (side - 2 * rect.w) / rect.h; nx = -1; ny = 0; }
     else { u = 1; v = (side - 2 * rect.w - rect.h) / rect.h; nx = 1; ny = 0; }
-    const out = -5 + -Math.log(1 - Math.random() * .995) * 9;
+    const out = -7 + -Math.log(1 - Math.random() * .992) * 5.5;
     const slide = (Math.random() - .5) * Math.min(18, out * .8);
     const x = SPILL + rect.x + u * rect.w + nx * out + ny * slide;
     const y = SPILL + rect.y + v * rect.h + ny * out + nx * slide;

@@ -62,21 +62,21 @@ ${venue ? `              <span class="marker-venue venue-tag" id="venue-${id}" l
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
               <div class="planet-title">
                 <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
-${venue ? `                <p class="planet-venue venue-tag" lang="en" aria-hidden="true" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></p>\n` : ""}              </div>
+${venue ? `                <p class="planet-venue venue-tag" lang="en" aria-hidden="true" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></p>\n` : ""}${id === "photography" ? `                <a class="planet-cta" href="${lang === "zh" ? "/zh" : ""}/photography/"><span class="cta-ring" aria-hidden="true"></span><span class="cta-text" ${text(`${id}.links.0`)}>${value(`${id}.links.0`)}</span><span class="cta-arrow" aria-hidden="true">→</span></a>\n` : ""}              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id">${code}</p>
 ${notes ? `                  <p class="body-meta">${notes}</p>\n` : ""}                </header>
-${links?.length ? `                <div class="body-links">
+${links?.length && id !== "photography" ? `                <div class="body-links">
 ${links.map(({ url }, i) => url.startsWith("/")
     ? `                  <a class="body-link" href="${lang === "zh" ? "/zh" : ""}${escape(url)}">${span(`${id}.links.${i}`)}<span aria-hidden="true">→</span></a>`
     : `                  <a class="body-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${span(`${id}.links.${i}`)}<span aria-hidden="true">↗</span></a>`).join("\n")}
-                </div>\n` : ""}${id === "photography" ? photoPreview(lang) : ""}${id === "msr-3d" ? msrVideo(lang) : ""}                <div class="body-cards" role="region" ${label("contents")}>
+                </div>\n` : ""}${id === "photography" ? photoPreview(lang) : ""}${id === "msr-3d" ? msrVideo(lang) : ""}${id === "photography" ? "" : `                <div class="body-cards" role="region" ${label("contents")}>
 ${cards.map((_, i) => `                  <section class="body-card">
                     <h4 ${text(`${id}.${i}.title`)}>${value(`${id}.${i}.title`)}</h4>
                     <p ${text(`${id}.${i}.text`)}>${value(`${id}.${i}.text`)}</p>
                   </section>`).join("\n")}
-                </div>
+                </div>`}
               </div>
             </article>
           </li>`;
@@ -104,11 +104,11 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=16">
+  <link rel="stylesheet" href="/assets/atlas.css?v=18">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
-  <link rel="stylesheet" href="/assets/photo-preview.css?v=13">
+  <link rel="stylesheet" href="/assets/photo-preview.css?v=14">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=27" onerror="document.documentElement.classList.remove('scene-loading')"></script>
-  <script type="module" src="/assets/photo-preview.js?v=17"></script>
+  <script type="module" src="/assets/photo-preview.js?v=18"></script>
   <link rel="stylesheet" href="/assets/msr-video.css?v=2">
   <script type="module" src="/assets/msr-video.js?v=1"></script>
   <title data-field="${sector ? `sectors.${sector.id}.pageTitle` : "ui.pageTitle"}">${escape(title)}</title>

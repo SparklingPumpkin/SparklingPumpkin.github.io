@@ -4,8 +4,8 @@
 .photo-preview {
   --swap: 900ms;
   --spill: 40px;
-  --frame-h: min(20.5rem, 44vh);
-  --cap-h: 3.1rem;
+  --frame-h: min(30rem, 58vh);
+  --cap-h: 3.4rem;
   display: grid;
   gap: .55rem;
   margin-top: .95rem;
@@ -197,7 +197,7 @@
 }
 
 @media (max-width: 700px) {
-  .photo-preview { --frame-h: min(17rem, 40vh); --spill: 18px; margin-top: .85rem; }
+  .photo-preview { --frame-h: min(20rem, 46vh); --spill: 18px; margin-top: .85rem; }
   .pp-info { font-size: .53rem; }
   .pp-nav { width: 30px; height: 30px; opacity: .8; }
 }
