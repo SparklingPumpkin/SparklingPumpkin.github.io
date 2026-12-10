@@ -62,7 +62,7 @@ ${venue ? `              <span class="marker-venue venue-tag" id="venue-${id}" l
             <article class="body-detail" id="${id}" tabindex="-1" aria-labelledby="title-${id}">
               <div class="planet-title">
                 <h3 class="hero-title" id="title-${id}" ${text(`${id}.name`)}>${value(`${id}.name`)}</h3>
-${venue ? `                <p class="planet-venue venue-tag" lang="en" aria-hidden="true" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></p>\n` : ""}${id === "photography" ? `                <a class="planet-cta" href="${lang === "zh" ? "/zh" : ""}/photography/"><span class="cta-ring" aria-hidden="true"></span><span class="cta-text" ${text(`${id}.links.0`)}>${value(`${id}.links.0`)}</span><span class="cta-arrow" aria-hidden="true">→</span></a>\n` : ""}              </div>
+${venue ? `                <p class="planet-venue venue-tag" lang="en" aria-hidden="true" data-venue-status="${venue.status}"><span class="venue-mark" aria-hidden="true"></span>${venueText} <span class="venue-status${accepted ? " visually-hidden" : ""}" data-l10n="${id}.venue.status">${escape(copy[`${id}.venue.status`])}</span></p>\n` : ""}${id === "photography" ? `                <a class="planet-cta" href="${lang === "zh" ? "/zh" : ""}/photography/"><span class="cta-ring" aria-hidden="true"></span><span class="cta-face"><span class="cta-text" ${text(`${id}.links.0`)}>${value(`${id}.links.0`)}</span><span class="cta-arrow" aria-hidden="true">→</span></span></a>\n` : ""}              </div>
               <div class="body-panel">
                 <header class="body-notes">
                   <p class="detail-id">${code}</p>
@@ -104,7 +104,7 @@ ${cards.map((_, i) => `                  <section class="body-card">
   <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css?v=19">
-  <link rel="stylesheet" href="/assets/atlas.css?v=20">
+  <link rel="stylesheet" href="/assets/atlas.css?v=22">
   <link rel="stylesheet" href="/assets/atlas-home.css?v=9">
   <link rel="stylesheet" href="/assets/photo-preview.css?v=16">
 ${sector ? "" : '  <script>document.documentElement.classList.add("scene-loading");</script>\n'}  <script type="module" src="/assets/atlas.js?v=27" onerror="document.documentElement.classList.remove('scene-loading')"></script>
