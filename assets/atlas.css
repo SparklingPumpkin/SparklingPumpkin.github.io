@@ -368,6 +368,8 @@ html:not(.immersive) #sector-markers { order: -2; }
   bottom: calc(100% + var(--hero-radius) * .22 + 1.15rem);
   translate: -50% 0;
   margin: 0;
+  /* The immersive overlay is pointer-events:none; the pill opts back in so it can be clicked. */
+  pointer-events: auto;
 }
 .cta-face {
   position: relative;
@@ -408,23 +410,10 @@ html:not(.immersive) #sector-markers { order: -2; }
   opacity: 0;
   pointer-events: none;
 }
-/* A light that crosses the face on its own schedule, so the pill reads as alive at rest. */
-.cta-face::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(105deg, transparent 34%, color-mix(in srgb, var(--sector-color) 30%, #ffffff) 50%, transparent 66%);
-  translate: -120% 0;
-  opacity: 0;
-  pointer-events: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   html.immersive[data-focus="photography"] .planet-cta { animation: cta-in .8s cubic-bezier(.2, .8, .2, 1) both; }
   .immersive .cta-face { animation: cta-float 7s ease-in-out infinite; }
   .immersive .planet-cta .cta-ring { animation: cta-ring 3.6s ease-out infinite; }
-  .immersive .cta-face::after { animation: cta-sweep 7s ease-in-out 1.2s infinite; }
   .planet-cta:hover .cta-arrow, .planet-cta:focus-visible .cta-arrow { translate: 3px 0; }
 }
 @media (hover: hover) {
@@ -448,11 +437,6 @@ html:not(.immersive) #sector-markers { order: -2; }
   0% { opacity: 1; scale: 1; }
   78% { opacity: 0; scale: 1.5; }
   100% { opacity: 0; scale: 1.5; }
-}
-@keyframes cta-sweep {
-  0%, 62% { opacity: 0; translate: -120% 0; }
-  70% { opacity: 1; }
-  92%, 100% { opacity: 0; translate: 120% 0; }
 }
 
 .immersive .planet-title .planet-venue::before {
